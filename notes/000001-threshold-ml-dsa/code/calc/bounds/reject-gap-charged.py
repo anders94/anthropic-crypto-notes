@@ -57,6 +57,26 @@ def slack(events, scale):
     return rel
 
 
+def rel_choice(events, scale, mod_events, mod_scale):
+    """A relative error rel at which the count and modulus failures sum to at most FAIL."""
+    rel = slack(events, scale)
+    need = math.sqrt(math.log(mod_events / (FAIL / 2)) / mod_scale)
+    rel = max(rel, need)
+    for _ in range(200):
+        fail = events(rel) * math.exp(-rel * rel * scale) + mod_events * math.exp(-rel * rel * mod_scale)
+        if fail <= FAIL:
+            break
+        rel *= 1.05
+    assert rel <= 0.1 and fail <= FAIL
+    return rel
+
+
+def modulus_choice(p, k):
+    """The least mean modulus of c(zeta) on passes with density at most k/p, under the simplex model."""
+    q = p / k
+    return math.sqrt(TAU) * (127 / 128) * (2 / 3) * (1 - q) * math.sqrt(q)
+
+
 def forced(t, length, passes, tails, rel, top):
     """The largest ln(1/p) up to 'top' at which some l_h is positive. length(loss) is b_E at p = exp(-loss)."""
     def falls(loss):
@@ -75,14 +95,18 @@ def forced(t, length, passes, tails, rel, top):
     return lo
 
 
-def watching(t, length, top, bits, q=Q):
+def watching(t, length, top, bits, q=Q, mu=None):
     """The best of a small family of caps: the first parties to be cut share the room, in a geometric ratio."""
     best = 0.0
     for passes in (2.0 ** b for b in bits):
         room = math.log(q / (2 * t * passes))
         if room <= 0:
             continue
-        rel = slack(lambda e: 132 * t + 20 * math.log(q) / e, passes / 160)
+        events = lambda e: 132 * t + 20 * math.log(q) / e
+        if mu is None:
+            rel = slack(events, passes / 160)
+        else:
+            rel = rel_choice(lambda e: 4 * t + 20 * math.log(q) / e, passes / 160, 128 * t, passes * mu / (2 * TAU))
         for cut in sorted({t - 1, 3 * t // 4}):
             for slant in (0, 1, 2):
                 weights = [math.exp(-slant * h / cut) for h in range(cut)]
@@ -92,15 +116,27 @@ def watching(t, length, top, bits, q=Q):
     return best
 
 
-def free_inputs(t, length, top, plays=24):
+def free_inputs(t, length, top, plays=24, mu=None):
     passes = Q / (2 * t)
-    rel = slack(lambda e: 30 * plays * t / e, passes / (320 * plays))
+    events = lambda e: 30 * plays * t / e
+    if mu is None:
+        rel = slack(events, passes / (320 * plays))
+    else:
+        rel = rel_choice(events, passes / (320 * plays), 128 * t, passes * mu / (2 * TAU))
     return forced(t, length, passes, [2.0 ** -plays] * (t - 1), rel, top)
 
 
-def local_tests(t, length):
+def local_tests(t, length, mu=None):
     passes = Q / 2
-    rel = slack(lambda e: 129, passes / 160)
+    if mu is None:
+        rel = slack(lambda e: 129, passes / 160)
+    else:
+        rel = rel_choice(lambda e: 1, passes / 160, 128, passes * mu / (2 * TAU))
+    if callable(length):
+        loss = 0.0
+        for _ in range(40):
+            loss = t * plain_lift((1 - rel) * length(loss) * math.sqrt(t) - math.sqrt(8 * t * D / passes))
+        return loss
     return t * plain_lift((1 - rel) * length * math.sqrt(t) - math.sqrt(8 * t * D / passes))
 
 
@@ -125,9 +161,21 @@ for k, name in ((2 ** 21, "a choice among 2^21 challenges"), (1, "no choice")):
         free.append(loss)
     show(f"heuristic set, {name}, free reading", free, 4)
     show(f"heuristic set, {name}, 2^64 attempts watched", [watching(t, heuristic(k), -math.log(0.6), range(32, 46, 2)) for t in SIZES], 4)
+    if k > 1:
+        mu = modulus_choice(0.6, k)
+        show(f"heuristic set, {name}, 2^64 attempts watched, modulus charged", [watching(t, heuristic(k), -math.log(0.6), range(32, 46, 2), mu=mu) for t in SIZES], 4)
+        show(f"heuristic set, {name}, free inputs, modulus charged", [free_inputs(t, heuristic(k), -math.log(0.6), mu=mu) for t in SIZES], 4)
+        show(f"heuristic set, {name}, local tests, modulus charged", [local_tests(t, heuristic(k), mu=mu) for t in SIZES], 4)
 show("control, 2^24 attempts watched", [watching(t, heuristic(1), -math.log(0.6), range(20, 24), 2.0 ** 24) for t in SIZES], 4)
 
 print("least mean modulus at p >= 0.6:", round((math.sqrt(0.5) - math.sqrt(0.4)) * math.sqrt(TAU) / 0.6, 4), "; Chernoff needs", round(2 * TAU / 160, 4))
+for k in (2 ** 21,):
+    for p in (0.6, 0.98):
+        q = p / k
+        mu = modulus_choice(p, k)
+        d = math.log(k / p)
+        gamma = 2 / math.e * math.exp(-d / 128)
+        print(f"choice among 2^21, p >= {p}: q = {q:.6g}, least modulus {mu:.6g}, smoothing gamma' >= {gamma:.6f}, b_E / b0 >= {math.sqrt(gamma):.6f}")
 print("log2 of 6 times the corrections with room 5, 6, 7:", *(round(math.log2(6 * corrections(r)), 1) for r in (5, 6, 7)))
 modulus = (math.sqrt(0.5) - math.sqrt(0.02)) * math.sqrt(TAU)
 solved = modulus * math.sqrt(2.1) / WIDTH2
@@ -136,3 +184,9 @@ top = math.log(1.02)
 show("   local tests", [local_tests(t, solved) for t in SIZES], 6)
 show("   free inputs", [free_inputs(t, lambda loss: solved, top) for t in SIZES], 6)
 show("   2^64 attempts watched", [watching(t, lambda loss: solved, top, range(44, 58, 2)) for t in SIZES], 6)
+mu = modulus_choice(0.98, 2 ** 21)
+solved_choice = mu * math.sqrt(2.1) / WIDTH2
+print(f"rounding and linear algebra, choice among 2^21, p >= 0.98: modulus {mu:.7f}, b_E {solved_choice:.7e}, b0 / b_E {B0 / solved_choice:.0f}")
+show("   local tests", [local_tests(t, lambda loss: solved_choice, mu=mu) for t in SIZES], 6)
+show("   free inputs", [free_inputs(t, lambda loss: solved_choice, top, mu=mu) for t in SIZES], 6)
+show("   2^64 attempts watched", [watching(t, lambda loss: solved_choice, top, range(44, 58, 2), mu=mu) for t in SIZES], 6)
