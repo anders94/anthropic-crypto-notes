@@ -97,6 +97,27 @@ The $`\mathbf{s}_1`$ block can be left out. Its states average out, and six poly
 
 For a tilt by $`K`$ deviations, $`\mathbb{E}W^2`$ is close to $`e^{K^2}`$, whereas for a cut at $`K`$ it is about $`e^{K^2/2}`$. This reduces $`K`$ by a factor of roughly $`\sqrt{2}`$, from 8 to 5.8. The main term then has the constant $`K\Gamma = 5.4`$, and the other terms of $`U`$ and the factor $`(1 - x)^2`$ bring it down to 4.7. The size of this loss can be gauged from the last row of Table 1. At that row's width of 124,000 on the $`\mathbf{s}_1`$ block, the third row gives 45, 706 and 16,400 with the grid's best $`K`$ and weight.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
 
+## Local tests
+
+Theorems 1 and 2 also hold without free inputs for local tests under honest play, in the sense of [the continuous file](reject-gauss.md#local-tests-need-no-free-inputs): each party keeps or drops its state alone, by independent coins and with no shared dealt secret, and the attempt passes when all keep theirs, with no further check on the sum. Let $`U_j`$ be the per-party factor whose product the proof bounds: $`e^{\xi-\kappa}`$ in Theorem 1 and $`Ue^{\bar n/2^{112}}`$ in Theorem 2. If $`Tx \lt 1`$, the same hypotheses give
+
+```math
+p \le \frac{(e^{\xi-\kappa}/(1-x))^T}{1-Tx}
+\quad\text{and}\quad
+p \le \frac{(Ue^{\bar n/2^{112}}/(1-x))^T}{1-Tx}.
+```
+
+**Proof.** At fixed data let $`m_j`$ be the chance that party $`j`$ keeps. The chance of a pass is $`\prod_j m_j`$. For party $`j`$, the others' chance of a pass is $`M = \prod_{i\ne j}m_i`$, and $`p' = m_jM`$. When $`M \gt 0`$, the intermediate inequality of step 5, before its last division by $`1-x`$, is $`p' \le U_jM/(1-x) + xp'`$; it gives $`m_j \le U_j/(1-x) + xm_j`$. Put $`a_j = U_j/(1-x)`$. Then $`(m_j - a_j)_+ \le xm_j`$; when $`M = 0`$ the same term vanishes. A product exceeds another by at most what each factor adds, so
+
+```math
+\prod_jm_j \le \prod_ja_j + \sum_j(m_j - a_j)_+\prod_{i\ne j}m_i
+\le \prod_ja_j + xT\prod_jm_j.
+```
+
+Hence $`\prod_jm_j \le \prod_ja_j/(1-Tx)`$. Averaging over the data and using $`\prod_jU_j \le e^{T(\xi-\kappa)}`$ in Theorem 1 or $`\prod_jU_j \le (Ue^{\bar n/2^{112}})^T`$ in Theorem 2 gives the bounds. $`\square`$
+
+At the parameters of Table 1, the local-test bounds give at least 50, 910 and 26,000 attempts for the second row, 44, 660 and 14,000 for the third, and 400, 33,000 and 5,800,000 for the fourth, at $`T = 9, 13, 17`$.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup> The first row is the continuous bound and keeps its counts.
+
 ## How tight, and what is left out
 
 The cut test of the continuous file works on the integers. Its moments are at most the continuous ones whenever $`\mathcal{M}(\zeta) \le e^{\rho^2\zeta^2/2}`$, since the exponential of a square is a Gaussian mean of exponentials of linear forms. With equal pieces and discrete Gaussian key parts at the hard pair $`(1.41, 6.3)`$ it passes at least once in 250, 15,200 and 1,950,000 attempts at $`T = 9`$, 13 and 17, and for stock key parts, at the widest budget of $`2^{19}`$ on $`\mathbf{s}_1`$, once in 7,400 at $`T = 9`$, for every challenge. With checked inputs, at the same hard pair, a joint test passes at least once in 5, 11 and 22 attempts, and with key parts equal to 0 every attempt may pass. For stock key parts the joint test passes at least once in 11, 31 and 90 attempts, so the third row needs free inputs too.<sup>[Lean](../../lean/LowerBounds/Reject/Discrete/Witness/Mldsa.lean)</sup> Under half of the gap between 40 and 7,400, in the exponent, is the worst challenge: on 100 random ones the cut passes once in 760 attempts or fewer.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
@@ -107,9 +128,9 @@ The following cases are not covered.
 - With a hidden commitment, only the five $`\mathbf{s}_1`$ polynomials are revealed, and the counts there are much smaller.
 - The second row does not cover hard pairs with a width below 1.41, or with several widths on one block.
 - Each interval other than $`[-4, 4]`$ needs constants $`\rho`$ and $`\delta`$ specific to it. Independent values that tilt well have a sum that tilts well: the functions $`\mathcal{M}`$ multiply, so $`g`$, $`\rho^2`$ and $`\delta\rho^4`$ add. Lean proves only the case of the lemma.
-- The Gaussian bounds for checked inputs, and for local tests under honest play, are proved only on the reals. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
+- The Gaussian bounds for checked inputs are proved only on the reals. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
 - As in the continuous case, the model does not cover steered challenges or keys screened at generation.
 
 ## What Lean covers
 
-[The statement](../../lean/LowerBounds/Reject/Discrete/Statement.lean) formalises the model as written. Both theorems, the lemma, the six counts and [five examples](../../lean/LowerBounds/Reject/Discrete/Witness/Mldsa.lean) from the section above are proved: the local cut and the joint test, each on both kinds of key part, and key parts equal to 0. The theorems are proved for all splits of the variance among parties and polynomials, and the examples at equal pieces. The widths are hypotheses, as is the line of hard pairs for the second row.
+[The statement](../../lean/LowerBounds/Reject/Discrete/Statement.lean) formalises the model as written. Both theorems, the lemma, the six counts and [five examples](../../lean/LowerBounds/Reject/Discrete/Witness/Mldsa.lean) from the section above are proved: the local cut and the joint test, each on both kinds of key part, and key parts equal to 0. The theorems are proved for all splits of the variance among parties and polynomials, and the examples at equal pieces. The widths are hypotheses, as is the line of hard pairs for the second row. The local-test corollary is not formalized in Lean.

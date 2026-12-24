@@ -54,7 +54,7 @@ def ripple(sigma):
     return exp(-2 * pi * pi * sigma * sigma)
 
 
-def log_lower(t, k, sigma, b0, share, low, free=False):
+def log_lower(t, k, sigma, b0, share, low, free=False, local=False):
     """The logarithm of the lower bound on attempts; sigma = 0 gives the continuous bound. free: kappa with no cap."""
     q = ripple(sigma) if sigma else 0
     drift = 13 * q * sigma ** 2 * sqrt(COEFFS / (low * low - sigma * sigma))
@@ -64,14 +64,20 @@ def log_lower(t, k, sigma, b0, share, low, free=False):
     if free:
         return kappa
     extra = t * (1.7 * N * TAU * sigma ** 2 + 7) * sum(p / (s * s) for p, s in zip(POLYS, WIDTH)) if sigma else 0
-    return t * (min(kappa, 1.5) - extra + 2 * log(1 - gain)) if gain < 1 else -1e9
+    if gain >= 1:
+        return -1e9
+    if local:
+        if t * gain >= 1:
+            return -1e9
+        return t * (min(kappa, 1.5) - extra + log(1 - gain)) - log(1 - t * gain)
+    return t * (min(kappa, 1.5) - extra + 2 * log(1 - gain))
 
 
 ETA = 5 if CONTROLS else 4
 VAR, BEND = ETA * (ETA + 1) / 3, ((ETA + 0.5) ** 4 - 0.5 ** 4) / 45 / (ETA * (ETA + 1) / 3) ** 2
 
 
-def log_tilt(t, tilt, first, width):
+def log_tilt(t, tilt, first, width, local=False):
     """The bound for key parts uniform on [-ETA, ETA], with the weight 'first' on the first block; also its parts.
     With first = 0 the first block is dropped."""
     share, POLYS = ((first, 1 - first), (5, 6)) if first else ((1,), (6,))
@@ -85,7 +91,12 @@ def log_tilt(t, tilt, first, width):
     main = exp(-kappa + 9 / 32 * kappa * (1 / discount - 1) + 3 * t * sum(p / (s * s) for p, s in zip(POLYS, width)))
     tails = 4.67 * BEND * tilt ** 3 / N * sum(p * y * y * sqrt(27 / 8 * t * b / y) for p, b, y in zip(POLYS, sq, w))
     square = exp(0.87 * t * sum(p * b for p, b in zip(POLYS, sq))) - 1
-    value = t * (2 * log(1 - gain) - log(main + tails + square)) if gain < 1 else -1e9
+    if gain >= 1 or (local and t * gain >= 1):
+        value = -1e9
+    elif local:
+        value = t * (log(1 - gain) - log(main + tails + square)) - log(1 - t * gain)
+    else:
+        value = t * (2 * log(1 - gain) - log(main + tails + square))
     return value, b0, discount, gain, main, tails, square
 
 
@@ -165,6 +176,15 @@ for t, printed in ((9, (66, 44, 40, 328)), (13, (1500, 740, 580, 24600)), (17, (
     for name, x, p in zip(("real Gaussian", "discrete Gaussian", "stock", "width 2.58"),
                           (rows[t][1], rows[t][0], tilt[t][0], rows[t][2]), printed):
         bound(f"T = {t}, {name}: at least {p:,}", x, p, True)
+print("Local tests under honest play")
+for t, p2, p3, p4 in ((9, 50, 44, 400), (13, 910, 660, 33000), (17, 26000, 14000, 5800000)):
+    bound(f"T = {t}, local test, discrete Gaussian: at least {p2:,}",
+          exp(log_lower(t, 7.9, SIGMA, b_disc, SHARE, LOW, local=True)), p2, True)
+    bound(f"T = {t}, local test, stock: at least {p3:,}",
+          exp(log_tilt(t, 5.8, 0.005, WIDE, local=True)[0]), p3, True, 1.1 if t == 17 else 1.05)
+    bound(f"T = {t}, local test, width 2.58: at least {p4:,}",
+          exp(log_lower(t, 8, SIGMA, shift(stock, SIGMA, stock_share), stock_share, stock[0], local=True)),
+          p4, True)
 for t, p in ((9, 40), (13, 580), (17, 12000)):
     bound(f"T = {t}, the s1 block dropped: at least {p:,}", exp(log_tilt(t, 5.8, 0, WIDE)[0]), p, True)
 for t, printed in ((9, (4.76, 45, 30, 21)), (13, (4.71, 706, 340, 200)), (17, (4.66, 16400, 5700, 2500))):
