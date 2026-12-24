@@ -53,7 +53,7 @@ If that MLWE instance is hard, a proof by indistinguishable simulation therefore
 
 The lemma gives no count, and it leaves two cases:
 
-- *$`S`$ statistically close to the real signer.* Here Part 1 derives $`\mathsf{HINT}_S`$ from MLWE alone. For what reading $`\mathbf{t}`$ can save, the only bound is [Theorem 14 of the gap file](reject-gap.md): 900 to 30,000 attempts at $`T = 17`$ and an error of $`2^{-64}`$. The theorem is stated for local tests, equal pieces, Gaussian key parts and a simulator that carries no state from one attempt to the next, and the range depends on the strength of a premise whose cost the theorem leaves out. No simulator of this sort that we know of gains anything.
+- *$`S`$ statistically close to the real signer.* Here Part 1 derives $`\mathsf{HINT}_S`$ from MLWE alone. For what reading $`\mathbf{t}`$ can save, the only bound is [Theorem 14 of the gap file](reject-gap.md): 900 to 30,000 attempts at $`T = 17`$ and an error of $`2^{-64}`$. The theorem is stated for local tests, Gaussian key parts, pieces whose tail bound holds at every party and a simulator that carries no state from one attempt to the next, and the range depends on the strength of a premise whose cost the theorem leaves out. No simulator of this sort that we know of gains anything.
 - *$`S`$ only computationally close.* Then $`\mathsf{HINT}_S`$ needs a premise of its own, and a published problem is of use only if those hints fall within it. This case occupies the remainder of the note.
 
 Lemma 1 applies to proofs by simulation. A proof that keeps the real key may be carried by a search problem with hints or by a one-more problem, and such proofs fall outside the lemma (section 7).
