@@ -78,7 +78,7 @@ BLUR = 0.8  # the blur width of the checked-input theorem
 
 def checked_parts(t, j, k, blur, sharp=False):
     """The checked-input bound and its pieces: logarithm, kappa, xi, x, b0, c.
-    sharp: equal pieces, with the exact inverse-moment constant and xi; otherwise worst over splits."""
+    sharp: equal pieces, with the sharper xi; c is the product bound for every split."""
     q = ripple(blur)
     b0 = hard_shift(blur)
     drift = 13 * q * blur ** 2 * sqrt(t * COEFFS / (LOW * LOW - blur * blur))
@@ -86,12 +86,11 @@ def checked_parts(t, j, k, blur, sharp=False):
     gain = sqrt(t * EPS) * (1 + sqrt(V * exp(2.1 * t * COEFFS * q)))
     depth = k * (1 + j / (k * k + j)) ** (1 / j)
     discount = exp(sum(w * log(1 - 2 * j * TAU * (w / p) / (N * t)) for w, p in zip(SHARE, POLYS)))
+    c = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(SHARE, WIDTH)))
     if sharp:
-        c = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(SHARE, WIDTH)))
         xi = t * COEFFS / 2 ** 112 + N * TAU * blur ** 2 / 2 * sum(
             p * t * t / (s * s + 9 * t) for p, s in zip(POLYS, WIDTH))
     else:
-        c = 35 / 27 + 9 * t / min(WIDTH) ** 2
         xi = t * COEFFS / 2 ** 112 + N * TAU * blur ** 2 / 2 * (27 * t * t / 8) * sum(
             p / (s * s) for p, s in zip(POLYS, WIDTH))
     kappa = min(2 * j, depth * (1 - drift / k) * sqrt(discount) * t * b0 / sqrt(c))
@@ -132,6 +131,47 @@ def log_tilt(t, tilt, first, width, local=False):
 
 def best_tilt(t, width):
     return max(log_tilt(t, x / 100, w / 1000, width)[0] for x in range(500, 620, 5) for w in range(1, 100, 2))
+
+
+STOCK = (0.005, 0.995)  # block weights for tilt-well key parts
+
+
+def tilt_checked_parts(t, k, c0, j, sharp=False):
+    """The checked-input bound for tilt-well key parts, and its pieces.
+    sharp: equal pieces, with the sharper square and tail terms; otherwise every split."""
+    w = [s / p for s, p in zip(STOCK, POLYS)]
+    B = [N * TAU * VAR / (s * s) for s in WIDTH]
+    b0 = exp(sum(s / 2 * log(b / x) for s, b, x in zip(STOCK, B, w)))
+    gamma = exp(sum(p * x * log(1 - 2 * j * TAU * x / (N * t)) for p, x in zip(POLYS, w)))
+    c = exp(sum(s * log(1 + 9 * t / (W * W)) for s, W in zip(STOCK, WIDTH)))
+    if sharp:
+        square = exp(0.25 * 1.031 * t * t * sum(
+            p * b * W * W / (W * W + 9 * t) for p, b, W in zip(POLYS, B, WIDTH))) - 1
+        tails_base = 3.03 / N * sum(
+            p * x ** 1.5 * sqrt(b / (1 + 9 * t / (W * W))) for p, x, b, W in zip(POLYS, w, B, WIDTH))
+    else:
+        square = exp(0.87 * t * t * sum(p * b for p, b in zip(POLYS, B))) - 1
+        tails_base = 3.03 / N * sqrt(27 / 8) * sum(p * x ** 1.5 * sqrt(b) for p, x, b in zip(POLYS, w, B))
+    tails = BEND * k ** 3 * c0 ** -1.5 * tails_base
+    wmax = max(w)
+    x = sqrt(t * EPS) * (1 + exp(k * k / 2))
+
+    def D(q):
+        return sqrt(c) * ((1 + 2 * q * TAU * wmax / (N * t)) ** (q / 2) + c0 ** (q / 2))
+
+    rhs, lo, hi = k * gamma * t * b0, 0.0, j / 2
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if mid * D(mid) <= rhs:
+            lo = mid
+        else:
+            hi = mid
+    kappa = lo
+    if x >= 1 or kappa <= 0:
+        return -1e9, 0, 0, 0, 0, x, b0, gamma, c
+    total = exp(-kappa) + tails + square
+    value = 2 * log(1 - x) - log(total) - t * 11 * N / 2 ** 112
+    return value, kappa, exp(-kappa), tails, square, x, b0, gamma, c
 
 
 def log_cut(t, var, width, joint=False):
@@ -241,16 +281,16 @@ for t, j in ((9, 2), (13, 2), (17, 2), (67, 6)):
 for sharp, name in ((False, "worst split"), (True, "equal pieces")):
     _, kappa, xi, gain, b0c, cc = checked_parts(67, 6, 8, BLUR, sharp)
     print(f"T = 67, {name}: kappa {kappa:.4f}, xi {xi:.4f}, x {gain:.4f}, "
-          f"b0 {b0c:.5f}, c {cc:.5f}")
-for t, p in ((9, 2.9), (13, 4.7), (17, 7.6), (67, 1900)):
+          f"b0 {b0c:.5f}, c {cc:.9f}")
+for t, p in ((9, 3.4), (13, 5.9), (17, 10.3), (67, 6400)):
     bound(f"T = {t}, checked inputs, worst split: at least {p:g}", checked[t][0], p, True)
 for t, p in ((9, 3.4), (13, 6.0), (17, 10.6), (67, 10000)):
     bound(f"T = {t}, checked inputs, equal pieces: at least {p:g}", checked[t][1], p, True)
 check("checked inputs: x at T = 67 is 0.146", checked_parts(67, 6, 8, BLUR)[3], 0.146, 3)
 check("checked inputs: b0 at blur 0.8 is 0.01793", checked_parts(67, 6, 8, BLUR)[4], 0.01793, 4)
-check("checked inputs: kappa at T = 67 is 8.53", checked_parts(67, 6, 8, BLUR)[1], 8.53, 3)
+check("checked inputs: kappa at T = 67 is 9.72", checked_parts(67, 6, 8, BLUR)[1], 9.72, 3)
 check("checked inputs: xi at T = 67 is 0.628", checked_parts(67, 6, 8, BLUR)[2], 0.628, 3)
-check("checked inputs: kappa at equal pieces is 9.72", checked_parts(67, 6, 8, BLUR, True)[1], 9.72, 3)
+check("checked inputs: log c at T = 67 is 6.25e-7", log(checked_parts(67, 6, 8, BLUR)[5]), 6.25e-7, 3)
 check("checked inputs: xi at equal pieces is 0.186", checked_parts(67, 6, 8, BLUR, True)[2], 0.186, 3)
 check("checked inputs: 14 T blur^2 tau^2 stays under the narrower width squared up to T = 27,901",
       WIDTH[1] ** 2 // (14 * BLUR ** 2 * TAU ** 2), 27901, 5)
@@ -264,13 +304,38 @@ print("Best on a grid of blur 0.75 to 0.85 and K 7.90 to 8.08")
 print("   T | worst split | equal pieces")
 for t in (9, 13, 17, 67):
     print(f"{t:4d} | {grid[t, False]:11.4g} | {grid[t, True]:11.4g}")
-for t, p in ((9, 2.96), (13, 4.80), (17, 7.74), (67, 1998)):
+for t, p in ((9, 3.47), (13, 6.03), (17, 10.4), (67, 6480)):
     bound(f"T = {t}, checked inputs, best on the grid, worst split: at least {p:g}", grid[t, False], p, True)
 for t, p in ((9, 3.49), (13, 6.13), (17, 10.7), (67, 10200)):
     bound(f"T = {t}, checked inputs, best on the grid, equal pieces: at least {p:g}", grid[t, True], p, True)
 check("checked inputs: best on the grid stays within 2%",
       max(grid[t, sh] / checked[t][sh] if checked[t][sh] > 0 else 0
           for t in (9, 13, 17, 67) for sh in (False, True)), 1.02, 3)
+print("Checked inputs for tilt-well key parts, K = 5.75, c0 = 0.2")
+print("   T | J | worst split | equal pieces | kappa | main | tails, worst / equal | square, worst / equal | x")
+tilt_checked = {}
+for t, j in ((9, 3), (13, 4), (17, 5), (25, 7), (35, 9), (67, 15)):
+    worst = tilt_checked_parts(t, 5.75, 0.2, j)
+    equal = tilt_checked_parts(t, 5.75, 0.2, j, True)
+    tilt_checked[t] = (exp(worst[0]), exp(equal[0]))
+    print(f"{t:4d} | {j:2d} | {tilt_checked[t][0]:11.4g} | {tilt_checked[t][1]:11.4g} | {worst[1]:.3f} | "
+          f"{worst[2]:.4f} | {worst[3]:.4f} / {equal[3]:.4f} | {worst[4]:.4f} / {equal[4]:.4f} | {worst[5]:.5f}")
+for t, p in ((9, 2.09), (13, 2.66), (17, 2.58), (25, 1.43)):
+    bound(f"T = {t}, tilt-well key parts, checked inputs, worst split: at least {p:g}", tilt_checked[t][0], p, True)
+for t, p in ((9, 2.43), (13, 3.93), (17, 5.40), (25, 4.73), (35, 2.74)):
+    bound(f"T = {t}, tilt-well key parts, checked inputs, equal pieces: at least {p:g}", tilt_checked[t][1], p, True)
+for t, p in ((35, 0.613), (67, 0.0335)):
+    check(f"tilt-well checked inputs: T = {t}, worst split, {p:g}", tilt_checked[t][0], p, 3)
+check("tilt-well checked inputs: T = 67, equal pieces, 0.542", tilt_checked[67][1], 0.542, 3)
+v9 = tilt_checked_parts(9, 5.75, 0.2, 3)
+check("tilt-well checked inputs: b0 0.02912046", v9[6], 0.02912046, 7)
+check("tilt-well checked inputs: x at T = 9 is 0.01056", v9[5], 0.01056, 4)
+check("tilt-well checked inputs: kappa at T = 9 is 1.022", v9[1], 1.022, 4)
+check("tilt-well checked inputs: tails at T = 9, worst split, 0.0453", v9[3], 0.0453, 3)
+check("tilt-well checked inputs: square at T = 9, worst split, 0.0627", v9[4], 0.0627, 3)
+v9e = tilt_checked_parts(9, 5.75, 0.2, 3, True)
+check("tilt-well checked inputs: tails at T = 9, equal pieces, 0.0247", v9e[3], 0.0247, 3)
+check("tilt-well checked inputs: square at T = 9, equal pieces, 0.0182", v9e[4], 0.0182, 3)
 print("Ranges")
 last1 = max(t for t in range(2, 400) if log_lower(t, 7.9, SIGMA, b_disc // 1e-5 * 1e-5, SHARE, LOW, True) <= 1.5)
 last2 = max(t for t in range(2, 400) if 5.8 * disc * sqrt(t) * b0 <= 2 / 3)

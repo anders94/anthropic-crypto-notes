@@ -4,7 +4,7 @@
 
 Real Gaussians cannot be sampled, and ML-DSA keys are uniform on a short interval. The cost of about $`\exp(0.15 \cdot T^{1.5})`$ attempts (an attempt being one nonce paired with one challenge) does not rely on the continuous model.
 
-Here the bound is proved on the integers for key parts with discrete Gaussian coefficients and for key parts distributed like an ML-DSA-65 key, and a third theorem covers checked inputs for the first kind of key part. Each is a bound on proofs. Consider $`T`$ signers, each of which draws its own discrete Gaussian piece of the nonce (the short part known to the signer that drew it). Let them run any test, local or joint, and suppose inputs are free. With all signers but one corrupt and the commitment opened, a key-free proof then needs the attempts of Table 1 for each pass.
+Here the bound is proved on the integers for key parts with discrete Gaussian coefficients and for key parts distributed like an ML-DSA-65 key. A third theorem covers checked inputs for the first kind of key part, and a fourth covers checked inputs for the second kind, up to the signer counts where its square term stays below one. Each is a bound on proofs. Consider $`T`$ signers, each of which draws its own discrete Gaussian piece of the nonce (the short part known to the signer that drew it). Let them run any test, local or joint, and suppose inputs are free. With all signers but one corrupt and the commitment opened, a key-free proof then needs the attempts of Table 1 for each pass.
 
 No estimate of hardness enters the second proof. Because it fixes the distribution of each key part, the group's key is $`\sqrt{T}`$ times the width of a key of unmodified FIPS 204. Bounded parts that are narrower give smaller counts.
 
@@ -123,11 +123,11 @@ c = \frac{T^2}{\prod_{j,m}(T\sigma_m^2/v_{jm})^{w_m/T}}.
 The model and the conditions on $`\rho`$, $`\varsigma`$ and the widths are those of Theorem 1, and the error is at most $`\varepsilon p`$ for each party under honest play, as in [the continuous checked file](reject-checked.md). The quantities $`\xi`$ and $`c`$ are bounded without regard to how the nonce's variance is split:
 
 ```math
-c \le \frac{35}{27} + \frac{9T}{\sigma_{\min}^2}, \qquad
-\xi \le \frac{T\bar{n}}{2^{112}} + \frac{27T^2}{8}\cdot\frac{n\tau\varsigma^2}{2}\sum_m\frac{1}{\sigma_m^2},
+c \le \prod_m\Big(1 + \frac{9T}{\sigma_m^2}\Big)^{w_m}, \qquad
+\xi \le \frac{T\bar{n}}{2^{112}} + \frac{27T^2}{8}\cdot\frac{n\tau\varsigma^2}{2}\sum_m\frac{1}{\sigma_m^2}.
 ```
 
-where $`\sigma_{\min} = \min_m\sigma_m`$. When every piece has its equal share, $`s_{jm}^2 = \sigma_m^2/T`$, the bounds improve to $`c = \prod_m(1 + 9T/\sigma_m^2)^{w_m}`$ and $`\xi = T\bar{n}/2^{112} + (n\tau\varsigma^2/2)\sum_m T^2/(\sigma_m^2 + 9T)`$.
+When every piece has its equal share, $`s_{jm}^2 = \sigma_m^2/T`$, the bound on $`\xi`$ improves to $`\xi = T\bar{n}/2^{112} + (n\tau\varsigma^2/2)\sum_m T^2/(\sigma_m^2 + 9T)`$; the bound on $`c`$ is the same product and is sharp for every split.
 
 **The lift.** Add real Gaussian noise of variance $`v_{jm} - s_{jm}^2`$ to each response coefficient, as in the free-input proof. The noisy density of the whole response is at most $`e^{T\bar{n}/2^{112}}\phi(\mathbf{z})e^{\langle\mathbf{a},\mathbf{u}\rangle}`$, with $`\phi`$ the product Gaussian of variances $`v_{jm}`$ and $`\mathbf{a}_{jm} = \mathbf{C}^\top\mathbf{z}_{jm}/v_{jm}`$. The same noise acts on the simulations and on the error, and Minkowski's inequality keeps the error at most $`T\varepsilon p`$. Draw a real centre $`\bar{\mathbf{u}}`$ with independent Gaussian coefficients of variance $`\rho_{jm}^2 - \varsigma^2`$, and then an integer key part from the discrete Gaussian of width $`\varsigma`$ around the centre. The two-step draw gives every integer key part at most $`\beta`$ times its true chance. Let $`\chi^2 = \sum_{j,m}(\rho_{jm}^2 - \varsigma^2)\lVert\mathbf{a}_{jm}\rVert^2`$, the variance of $`\langle\mathbf{a},\bar{\mathbf{u}}\rangle`$, and let $`Y = -\langle\mathbf{a},\bar{\mathbf{u}}\rangle/\chi`$ be standard normal. Weight the centre by $`W = Y/\varphi(K)`$ where $`Y \gt K`$ and by 0 elsewhere. Then $`\mathbb{E}W = 1`$ and $`\mathbb{E}W^2 \le V`$. Let $`G(\mathbf{z})`$ be the square of $`\Psi_0`$ from the Efron–Stein step and $`e_{\mathbf{u}}(\mathbf{z}) = (\sqrt{\Phi_{\mathbf{u}}(\mathbf{z})} - \sqrt{G(\mathbf{z})})^2`$. The two-step draw bounds the mean of $`e_{\mathbf{u}}(\mathbf{z})`$ under the centre and integer draw by $`\beta`$ times its mean over the true key part. The pointwise inequality of [the continuous file](reject-checked.md#step-3-rare-key-parts-bound-the-density), with the lift, then gives at each response
 
@@ -162,11 +162,147 @@ where $`Q = \sum_{j,m}\vartheta_{jm}\lVert\mathbf{C}^\top\mathbf{w}_{jm}\rVert^2
 
 The first product is at least $`b_0^2`$ by the key-wide condition, and the second is $`T^2/c`$ by the definition of $`c`$. Jensen's inequality then bounds $`\mathbb{E}Q^{-\kappa/2}`$ by $`I^\kappa \le (c/(\Gamma T^2 b_0^2))^\kappa`$ since $`\kappa \le 2J`$. The hypothesis on $`\kappa`$ makes the factor at most 1, so the weighted square integrates to at most $`e^{\xi - \kappa}`$.
 
-**The constants.** For $`c`$, put $`\alpha'_{jm} = (s_{jm}^2 + 9)/\sigma_m^2`$, so $`\sum_j\alpha'_{jm} \le 1 + 9T/\sigma_m^2`$. Since $`v_{jm} = \max(s_{jm}^2 + 9, 8\sigma_m^2/(27T))`$, we have $`T\sigma_m^2/v_{jm} \ge T/(\alpha'_{jm} + 8/(27T))`$. The inequality of means over the $`T`$ parties gives $`\prod_j(\alpha'_{jm} + 8/(27T)) \le (35/27 + 9T/\sigma_m^2)^T/T^T`$, so $`\prod_j(T\sigma_m^2/v_{jm}) \ge T^{2T}/(35/27 + 9T/\sigma_m^2)^T`$. Raising to $`w_m/T`$, multiplying over $`m`$, and using $`\sum_m w_m = 1`$ gives $`c \le 35/27 + 9T/\sigma_{\min}^2`$. The bound on $`\xi`$ follows from $`1/v_{jm} \le 27T/(8\sigma_m^2)`$. For equal pieces, $`v_{jm} = \sigma_m^2/T + 9`$, and the definitions give the stated $`c`$ and $`\xi`$.
+**The constants.** Put $`x_{jm} = T(s_{jm}^2 + 9)/\sigma_m^2`$, so $`x_{jm} \ge a_m = 9T/\sigma_m^2`$ and $`\sum_j x_{jm} \le T(1 + a_m)`$. Since $`v_{jm} = (\sigma_m^2/T)\max(x_{jm}, 8/27)`$, we have $`T\sigma_m^2/v_{jm} = T^2/\max(x_{jm}, 8/27)`$, so $`c = \prod_{j,m}\max(x_{jm}, 8/27)^{w_m/T}`$. The lemma below, with $`a = a_m`$, gives $`\prod_j\max(x_{jm}, 8/27) \le (1 + a_m)^T`$. Raising to $`w_m/T`$, multiplying over $`m`$, and using $`\sum_m w_m = 1`$ gives $`c \le \prod_m(1 + 9T/\sigma_m^2)^{w_m}`$. The bound on $`\xi`$ follows from $`1/v_{jm} \le 27T/(8\sigma_m^2)`$. For equal pieces, $`v_{jm} = \sigma_m^2/T + 9`$, and the definitions give the stated $`\xi`$; the bound on $`c`$ is unchanged.
+
+**Lemma.** Let $`c_* = 8/27`$. If $`a \ge 0`$ and $`x_1, \dots, x_T \ge a`$ satisfy $`\sum_j x_j \le T(1 + a)`$, then $`\prod_j\max(x_j, c_*) \le (1 + a)^T`$.
+
+**Proof.** If $`a \ge c_*`$, then $`\max(x_j, c_*) = x_j`$ and AM-GM gives the claim. Suppose $`a \lt c_*`$. Let $`A = \{j : x_j \ge c_*\}`$ and $`r = |A|/T`$. If $`r = 0`$ the left side is $`c_*^T \le (1 + a)^T`$, and if $`r = 1`$ AM-GM again gives the claim. For $`0 \lt r \lt 1`$, the terms outside $`A`$ contribute $`c_*`$, while $`\sum_{j \in A}x_j \le T(1 + a) - (T - |A|)a = T(1 + ra)`$, so AM-GM on $`A`$ gives $`\prod_j\max(x_j, c_*) \le ((1 + ra)/r)^{rT}c_*^{(1-r)T}`$. It suffices to show $`((1 + ra)/r)^r c_*^{1-r} \le 1 + a`$. Its logarithm $`g(a) = \ln(1 + a) - r\ln(1 + ra) + r\ln r - (1 - r)\ln c_*`$ has derivative $`1/(1 + a) - r^2/(1 + ra) \ge 0`$, since $`r^2(1 + a) \le r(1 + a) \le 1 + ra`$. Thus $`g(a) \ge g(0) = -r\ln(1/r) + (1 - r)\ln(27/8) \ge 0`$, because $`r\ln(1/r) \le 1 - r \le (1 - r)\ln(27/8)`$. $`\square`$
 
 **The end.** Steps 2 to 4 give $`p \le (1 + \eta)e^{\xi - \kappa} + (1 + 1/\eta)(1 + \sqrt{V\beta})^2 T\varepsilon p`$. Take $`\eta = x/(1 - x)`$. Then $`1 + \eta = 1/(1 - x)`$ and the second term is $`xp`$, because $`x = \sqrt{T\varepsilon}(1 + \sqrt{V\beta})`$. Hence $`p \le e^{\xi - \kappa}/(1 - x)^2`$. $`\square`$
 
-At $`\varepsilon = 2^{-64}`$, widths 124,000 and 24,500, the hard pair $`(6.3, 1.41)`$, block shares $`11/28`$ and $`17/28`$ split evenly over their 5 and 6 polynomials, $`\varsigma = 0.8`$ and $`K = 8`$, Theorem 3 gives at least 2.9, 4.7, 7.6 and 1,900 attempts at $`T = 9, 13, 17, 67`$ for every split, and at least 3.4, 6.0, 10.6 and 10,000 at equal pieces. The order is $`J = 2`$ for the first three and $`J = 6`$ for $`T = 67`$. At $`T = 67`$ the worst split has $`\kappa = 8.53`$, $`\xi = 0.628`$, $`x = 0.146`$, $`b_0 = 0.01793`$ and $`c = 1.30`$; equal pieces have $`\kappa = 9.72`$, $`\xi = 0.186`$ and $`c = 1.0000006`$. The side conditions hold: $`2\varsigma^2 = 1.28 \le 1.41^2`$, and $`14T\varsigma^2\tau^2 \le 24,500^2`$ up to $`T = 27,901`$. The best $`K`$ and $`\varsigma`$ on a grid from 7.90 to 8.08 and 0.75 to 0.85 raise the counts by under 2%.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
+At $`\varepsilon = 2^{-64}`$, widths 124,000 and 24,500, the hard pair $`(6.3, 1.41)`$, block shares $`11/28`$ and $`17/28`$ split evenly over their 5 and 6 polynomials, $`\varsigma = 0.8`$ and $`K = 8`$, Theorem 3 gives at least 3.4, 5.9, 10.3 and 6,400 attempts at $`T = 9, 13, 17, 67`$ for every split, and at least 3.4, 6.0, 10.6 and 10,000 at equal pieces. The order is $`J = 2`$ for the first three and $`J = 6`$ for $`T = 67`$. At $`T = 67`$ both splits have $`\kappa = 9.72`$, $`x = 0.146`$, $`b_0 = 0.01793`$ and $`c = 1.0000006`$; $`\xi = 0.628`$ for every split and $`0.186`$ for equal pieces. The side conditions hold: $`2\varsigma^2 = 1.28 \le 1.41^2`$, and $`14T\varsigma^2\tau^2 \le 24,500^2`$ up to $`T = 27,901`$. The best $`K`$ and $`\varsigma`$ on a grid from 7.90 to 8.08 and 0.75 to 0.85 raise the counts by under 2%.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
+
+**Key parts drawn like ML-DSA keys.** A variant of the argument covers key parts that tilt well. Let all coefficients on polynomial $`m`$ tilt well with $`\rho_m`$ and $`\delta`$, and put $`B_m = n\tau\rho_m^2/\sigma_m^2`$. Take weights $`w_m \gt 0`$ that sum to 1, with $`2J\tau w_m \lt nT`$ for an integer $`J \ge 2`$, and ask that
+
+```math
+\prod_m \Big(\frac{B_m}{w_m}\Big)^{w_m} \ge b_0^2.
+```
+
+Assume each column of $`\mathbf C`$ has squared length at most $`\tau`$ and that $`57T\rho_m^2\tau^2 \le \sigma_m^2`$. For $`K \gt 0`$ and $`c_0 \gt 0`$, put $`w_{\max} = \max_m w_m`$ and
+
+```math
+x = \sqrt{T\varepsilon}(1 + e^{K^2/2}), \quad
+\Gamma = \prod_m\Big(1 - \frac{2J\tau w_m}{nT}\Big)^{w_m}, \quad
+c = \prod_m\Big(1 + \frac{9T}{\sigma_m^2}\Big)^{w_m},
+```
+
+```math
+D(\kappa) = \sqrt c\,\Big[\Big(1 + \frac{2\kappa\tau w_{\max}}{nT}\Big)^{\kappa/2} + c_0^{\kappa/2}\Big],
+```
+
+```math
+U = e^{-\kappa} + \delta K^3 c_0^{-3/2}\frac{3.03}{n}\sqrt{\frac{27}{8}}\sum_m w_m^{3/2}\sqrt{B_m}
++ \Big(e^{0.87T^2\sum_m B_m} - 1\Big).
+```
+
+**Theorem 4.** If $`x \lt 1`$ and $`0 \lt \kappa \le J/2`$ with $`\kappa D(\kappa) \le K\Gamma Tb_0`$, then $`p \le e^{T\bar n/2^{112}}U/(1 - x)^2`$.
+
+When every piece has its equal share, $`s_{jm}^2 = \sigma_m^2/T`$, the last two terms of $`U`$ improve to
+
+```math
+\delta K^3 c_0^{-3/2}\frac{3.03}{n}\sum_m w_m^{3/2}\sqrt{\frac{B_m}{1 + 9T/\sigma_m^2}}
++ \Big(e^{\frac{1.031}{4}T^2\sum_m \frac{B_m\sigma_m^2}{\sigma_m^2 + 9T}} - 1\Big).
+```
+
+**The lift.** Add real Gaussian noise of variance $`v_{jm} - s_{jm}^2`$ to each response coefficient, as in the free-input proof. The noisy density is at most $`e^{T\bar n/2^{112}}\phi(\mathbf z)e^{\langle\mathbf a,\mathbf u\rangle}`$, with $`\mathbf a_{jm} = \mathbf C^\top\mathbf z_{jm}/v_{jm}`$, and the error is at most $`T\varepsilon p`$. Let $`\Psi = \sqrt{\Phi_{\mathbf u}(\mathbf z)}`$, and let $`\mathcal E(\mathbf z)`$ be the Efron–Stein error of the proof of Theorem 3, so that $`\int\mathcal E(\mathbf z)\,d\mathbf z \le T\varepsilon p`$. Define the weight $`W`$ on the true key part below. Then $`\mathbb E W = 1`$ and $`\mathbb E W^2 \le e^{K^2}`$. Step 3 of the continuous proof, with the weight on the true key part, gives at each response and for every $`\eta \gt 0`$
+
+```math
+\mathbb E_{\mathbf u}\Phi_{\mathbf u}(\mathbf z)
+\le (1 + \eta)\big(\mathbb E_{\mathbf u}[W\Psi]\big)^2
++ \Big(1 + \frac{1}{\eta}\Big)(1 + e^{K^2/2})^2\mathcal E(\mathbf z).
+```
+
+**The weight.** Put
+
+```math
+\psi_{jm}^2 = \frac{n\tau\rho_m^2T}{v_{jm}w_m}, \quad
+\hat a_{jmi} = \frac{\rho_m a_{jmi}}{\psi_{jm}}, \quad
+Q = \sum_{j,m,i}\hat a_{jmi}^2, \quad
+\tilde\chi^2 = \max(Q, c_0),
+```
+
+```math
+\zeta_{jmi} = \frac{K\hat a_{jmi}}{\rho_m\tilde\chi}, \qquad
+W = \prod_{j,m,i}\frac{e^{-\zeta_{jmi}u_{jmi}}}{\mathcal M_m(-\zeta_{jmi})}.
+```
+
+Then $`\mathbb E W = 1`$. The first tilt inequality at $`h = \pm\zeta_{jmi}`$ gives $`\mathcal M_m(-2\zeta_{jmi}) \le \mathcal M_m(-\zeta_{jmi})^2e^{\rho_m^2\zeta_{jmi}^2}`$, so $`\mathbb E W^2 \le e^{\sum\rho_m^2\zeta_{jmi}^2} \le e^{K^2}`$, because $`\sum\rho_m^2\zeta_{jmi}^2 = K^2Q/\tilde\chi^2 \le K^2`$.
+
+**What is kept at one response.** The first tilt inequality at $`h = a_{jmi}/2`$ gives $`(\mathbb E[W e^{\langle\mathbf a,\mathbf u\rangle/2}])^2 \le ye^{S/4}`$, with $`S = \sum\rho_m^2a_{jmi}^2`$ and $`y = \exp(\sum a_{jmi}g(-\zeta_{jmi}))`$. The second gives $`y \le 1`$ and $`y \le e^{-A+A'}`$, for
+
+```math
+A = \frac{K}{\tilde\chi}P, \quad P = \sum_{j,m,i}\psi_{jm}\hat a_{jmi}^2, \qquad
+A' = \frac{\delta K^3}{\tilde\chi^3}X, \quad X = \sum_{j,m,i}\psi_{jm}\hat a_{jmi}^4.
+```
+
+Hence $`ye^{S/4} \le e^{-A} + A' + (e^{S/4} - 1)`$: if $`A' \ge A`$ the left side is at most $`e^{S/4}`$; otherwise use $`e^{-A} \le e^{-A'}`$ and $`1 - e^{-A'} \le A'`$. Since $`\sqrt{\Phi_{\mathbf u}(\mathbf z)} \le e^{T\bar n/2^{224}}\sqrt{\phi(\mathbf z)}e^{\langle\mathbf a,\mathbf u\rangle/2}`$,
+
+```math
+\big(\mathbb E_{\mathbf u}[W\Psi]\big)^2
+\le e^{T\bar n/2^{112}}\phi(\mathbf z)\big(e^{-A} + A' + (e^{S/4} - 1)\big).
+```
+
+**The means.** Under $`\phi`$, $`\hat a_{jm} = \sqrt{w_m/(n\tau T)}\,\mathbf C^\top\mathbf w_{jm}`$ with $`\mathbf w_{jm}`$ standard normal. Since $`e^{-A} \le e^{-\kappa}(\kappa\tilde\chi/(KP))^\kappa`$, Cauchy–Schwarz and the bounds below give $`\int\phi e^{-A} \le e^{-\kappa}(\kappa D/(K\Gamma Tb_0))^\kappa \le e^{-\kappa}`$ under the hypothesis on $`\kappa`$.
+
+For $`P`$, Step 4 of the continuous proof applies with $`\theta_{jm} = \psi_{jm}w_m/(n\tau T)`$ and weights $`w_m/T`$, giving $`\mathbb E[P^{-J}] \le I^J`$ with
+
+```math
+\frac{1}{I} = \Gamma\prod_{j,m}\psi_{jm}^{w_m/T}
+= \Gamma\prod_m\Big(\frac{B_m}{w_m}\Big)^{w_m/2}\prod_{j,m}\Big(\frac{T\sigma_m^2}{v_{jm}}\Big)^{w_m/(2T)}
+\ge \frac{\Gamma Tb_0}{\sqrt c}.
+```
+
+The last step uses the wide-key condition and the bound $`T^2/\prod_{j,m}(T\sigma_m^2/v_{jm})^{w_m/T} \le c`$ from the lemma in the proof of Theorem 3. Since $`2\kappa \le J`$, Jensen gives $`(\mathbb E P^{-2\kappa})^{1/2} \le (\sqrt c/(\Gamma Tb_0))^\kappa`$.
+
+For $`Q`$, write $`Q = \sum_i\lambda_iw_i^2`$ with $`\lambda_i \in [0, w_{\max}\tau/(nT)]`$ and $`\sum_i\lambda_i = 1`$. Then $`\ln\mathbb E e^{tQ} = -\frac12\sum_i\ln(1 - 2t\lambda_i) \le t/(1 - ct)`$ with $`c = 2\tau w_{\max}/(nT)`$. For $`s \gt 0`$, $`Q^\kappa \le (\kappa/(es))^\kappa e^{sQ}`$; taking $`s = \kappa/(1 + c\kappa)`$ gives $`\mathbb E Q^\kappa \le (1 + c\kappa)^\kappa`$. Hence $`\mathbb E\tilde\chi^{2\kappa} \le \mathbb E Q^\kappa + c_0^\kappa`$ and
+
+```math
+\mathbb E[P^{-\kappa}\tilde\chi^\kappa]
+\le (\mathbb E P^{-2\kappa})^{1/2}(\mathbb E\tilde\chi^{2\kappa})^{1/2}
+\le \Big(\frac{D}{\Gamma Tb_0}\Big)^\kappa.
+```
+
+**The tails.** Since $`\tilde\chi^2 \ge c_0`$, $`\mathbb E A' \le \delta K^3 c_0^{-3/2}\mathbb E X`$. For each coordinate $`i`$, $`(\mathbf C^\top\mathbf w)_i`$ is Gaussian with variance the squared length of column $`i`$ of $`\mathbf C`$, at most $`\tau`$. With the fourth moment $`3.03`$ times the square of the variance,
+
+```math
+\mathbb E\sum_i\hat a_{jmi}^4 \le \frac{3.03w_m^2}{nT^2}.
+```
+
+Since $`\psi_{jm} \le T\sqrt{27/8}\sqrt{B_m/w_m}`$,
+
+```math
+\mathbb E X = \sum_{j,m}\psi_{jm}\mathbb E\sum_i\hat a_{jmi}^4
+\le \frac{3.03}{n}\sqrt{\frac{27}{8}}\sum_m w_m^{3/2}\sqrt{B_m}.
+```
+
+For equal pieces, $`\psi_{jm} = T\sqrt{B_m/(w_m(1 + 9T/\sigma_m^2))}`$, which gives the stated sharper term.
+
+**The square.** Under $`\phi`$, $`S/4 = \sum_{j,m}(\rho_m^2/(4v_{jm}))\lVert\mathbf C^\top\mathbf w_{jm}\rVert^2`$. The Gaussian integral gives
+
+```math
+\ln\mathbb E e^{S/4}
+= -\frac12\sum_{j,m}\ln\det\Big(I - \frac{\rho_m^2}{2v_{jm}}\mathbf C\mathbf C^\top\Big)
+\le \sum_{j,m}\frac{n\tau\rho_m^2}{4v_{jm}(1 - \rho_m^2\tau^2/(2v_{jm}))}.
+```
+
+The condition $`57T\rho_m^2\tau^2 \le \sigma_m^2`$ and $`v_{jm} \ge 8\sigma_m^2/(27T)`$ give $`\rho_m^2\tau^2/(2v_{jm}) \le 0.03`$, so the last factor is at most 1.031. Also $`n\tau\rho_m^2/(4v_{jm}) \le (27/32)TB_m`$. Summing over $`j`$ and $`m`$ gives $`\mathbb E e^{S/4} \le e^{0.87T^2\sum_m B_m}`$. For equal pieces, $`v_{jm} = \sigma_m^2/T + 9`$ gives $`n\tau\rho_m^2/(4v_{jm}) = (T/4)B_m\sigma_m^2/(\sigma_m^2 + 9T)`$, which yields the stated sharper term.
+
+**The end.** Take $`\eta = x/(1 - x)`$ in the lift. Then $`1 + \eta = 1/(1 - x)`$ and $`(1 + 1/\eta)(1 + e^{K^2/2})^2T\varepsilon = x`$. Integrating the lift and using $`\int\mathcal E(\mathbf z)\,d\mathbf z \le T\varepsilon p`$ gives $`p \le e^{T\bar n/2^{112}}U/(1 - x) + xp`$, hence $`p \le e^{T\bar n/2^{112}}U/(1 - x)^2`$. $`\square`$
+
+For key parts uniform on $`[-4, 4]`$, the lemma gives $`\rho_m^2 = 20/3`$ and $`\delta = 0.205`$ on every polynomial. At $`\varepsilon = 2^{-64}`$, widths 124,000 and 24,500, block weights 0.005 and 0.995 split evenly over their 5 and 6 polynomials, $`K = 5.75`$ and $`c_0 = 0.2`$, the theorem gives the counts of Table 2.
+
+| $`T`$ | $`J`$ | every split | equal pieces |
+|-|-|-|-|
+| 9 | 3 | 2.09 | 2.43 |
+| 13 | 4 | 2.67 | 3.94 |
+| 17 | 5 | 2.58 | 5.40 |
+| 25 | 7 | 1.43 | 4.73 |
+| 35 | 9 | 0.61 | 2.75 |
+| 67 | 15 | 0.03 | 0.54 |
+
+**Table 2.** Attempts for one pass under checked inputs for key parts uniform on $`[-4, 4]`$. The block weights are 0.005 on $`\mathbf s_1`$ and 0.995 on $`\mathbf s_2`$, split evenly over their 5 and 6 polynomials; $`b_0 = 0.02912`$. Entries below 1 give no bound.
+
+The square term grows as $`e^{0.87T^2\sum_m B_m}`$ and limits the theorem to moderate $`T`$. At $`T = 9`$ the pieces are $`\kappa = 1.02`$, main $`0.360`$, tails $`0.0453`$ (every split) or $`0.0247`$ (equal pieces), square $`0.0627`$ or $`0.0182`$, and $`x = 0.0106`$; at $`T = 25`$ the cap $`\kappa = J/2 = 3.5`$ binds, and the square term is $`0.60`$ or $`0.15`$. At $`T = 35`$ the square term is $`1.51`$ for every split and $`0.31`$ at equal pieces, and at $`T = 67`$ it is $`28.1`$ and $`1.71`$. Thus the theorem gives a nontrivial bound for every split through $`T = 25`$ and at equal pieces through $`T = 35`$, and is vacuous at $`T = 67`$. The side conditions hold: $`2J\tau w_m \lt nT`$ and $`57T\rho_m^2\tau^2 \le 24,500^2`$ up to $`T = 657`$.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
 
 ## Local tests
 
@@ -199,9 +335,9 @@ The following cases are not covered.
 - With a hidden commitment, only the five $`\mathbf{s}_1`$ polynomials are revealed, and the counts there are much smaller.
 - The second row does not cover hard pairs with a width below 1.41, or with several widths on one block.
 - Each interval other than $`[-4, 4]`$ needs constants $`\rho`$ and $`\delta`$ specific to it. Independent values that tilt well have a sum that tilts well: the functions $`\mathcal{M}`$ multiply, so $`g`$, $`\rho^2`$ and $`\delta\rho^4`$ add. Lean proves only the case of the lemma.
-- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts, and not for key parts drawn like ML-DSA keys. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
+- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts and by Theorem 4 for key parts drawn like ML-DSA keys. The latter holds only up to the signer counts where its square term stays below one: through $`T = 25`$ for every split and $`T = 35`$ at equal pieces for the parameters of Table 2, and not at $`T = 67`$. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
 - As in the continuous case, the model does not cover steered challenges or keys screened at generation.
 
 ## What Lean covers
 
-[The statement](../../lean/LowerBounds/Reject/Discrete/Statement.lean) formalises the model as written. Both theorems, the lemma, the six counts and [five examples](../../lean/LowerBounds/Reject/Discrete/Witness/Mldsa.lean) from the section above are proved: the local cut and the joint test, each on both kinds of key part, and key parts equal to 0. The theorems are proved for all splits of the variance among parties and polynomials, and the examples at equal pieces. The widths are hypotheses, as is the line of hard pairs for the second row. The local-test corollary and Theorem 3 are not formalized in Lean; the lift lemmas of Theorem 3 are.
+[The statement](../../lean/LowerBounds/Reject/Discrete/Statement.lean) formalises the model as written. Both theorems, the lemma, the six counts and [five examples](../../lean/LowerBounds/Reject/Discrete/Witness/Mldsa.lean) from the section above are proved: the local cut and the joint test, each on both kinds of key part, and key parts equal to 0. The theorems are proved for all splits of the variance among parties and polynomials, and the examples at equal pieces. The widths are hypotheses, as is the line of hard pairs for the second row. The local-test corollary and Theorems 3 and 4 are not formalized in Lean; the lift lemmas of Theorem 3 are.
