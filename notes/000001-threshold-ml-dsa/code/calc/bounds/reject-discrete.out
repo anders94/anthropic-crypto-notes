@@ -75,6 +75,44 @@ ok   T = 17, local cut, stock: once in 1.6e+10 (1.5417e+10)
 ok   T = 17, joint cut, hard pair: once in 22 (20.98)
 ok   T = 17, joint cut, stock: once in 90 (89.681)
 ok   T = 9, local cut, stock, worst of 100 random challenges: once in 760 (754.29)
+Checked inputs, K = 8, blur 0.8
+   T | worst split | equal pieces
+   9 |       2.923 |       3.453
+  13 |       4.738 |        6.06
+  17 |       7.651 |       10.63
+  67 |        1979 |   1.004e+04
+T = 67, worst split: kappa 8.5332, xi 0.6277, x 0.1459, b0 0.01793, c 1.29630
+T = 67, equal pieces: kappa 9.7155, xi 0.1860, x 0.1459, b0 0.01793, c 1.00000
+ok   T = 9, checked inputs, worst split: at least 2.9 (2.9226)
+ok   T = 13, checked inputs, worst split: at least 4.7 (4.7377)
+ok   T = 17, checked inputs, worst split: at least 7.6 (7.6509)
+ok   T = 67, checked inputs, worst split: at least 1900 (1978.8)
+ok   T = 9, checked inputs, equal pieces: at least 3.4 (3.4529)
+ok   T = 13, checked inputs, equal pieces: at least 6 (6.0603)
+ok   T = 17, checked inputs, equal pieces: at least 10.6 (10.63)
+ok   T = 67, checked inputs, equal pieces: at least 10000 (10039)
+ok   checked inputs: x at T = 67 is 0.146
+ok   checked inputs: b0 at blur 0.8 is 0.01793
+ok   checked inputs: kappa at T = 67 is 8.53
+ok   checked inputs: xi at T = 67 is 0.628
+ok   checked inputs: kappa at equal pieces is 9.72
+ok   checked inputs: xi at equal pieces is 0.186
+ok   checked inputs: 14 T blur^2 tau^2 stays under the narrower width squared up to T = 27,901
+Best on a grid of blur 0.75 to 0.85 and K 7.90 to 8.08
+   T | worst split | equal pieces
+   9 |       2.962 |       3.497
+  13 |       4.801 |        6.13
+  17 |       7.743 |       10.73
+  67 |        1999 |    1.02e+04
+ok   T = 9, checked inputs, best on the grid, worst split: at least 2.96 (2.962)
+ok   T = 13, checked inputs, best on the grid, worst split: at least 4.8 (4.8008)
+ok   T = 17, checked inputs, best on the grid, worst split: at least 7.74 (7.7435)
+ok   T = 67, checked inputs, best on the grid, worst split: at least 1998 (1998.5)
+ok   T = 9, checked inputs, best on the grid, equal pieces: at least 3.49 (3.4972)
+ok   T = 13, checked inputs, best on the grid, equal pieces: at least 6.13 (6.1304)
+ok   T = 17, checked inputs, best on the grid, equal pieces: at least 10.7 (10.726)
+ok   T = 67, checked inputs, best on the grid, equal pieces: at least 10200 (10204)
+ok   checked inputs: best on the grid stays within 2%
 Ranges
 ok   at b0 = 0.01853, kappa reaches 3/2 after T = 106
 ok   kappa reaches 2/3 after T = 18

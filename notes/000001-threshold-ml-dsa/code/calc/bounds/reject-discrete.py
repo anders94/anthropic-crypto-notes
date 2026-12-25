@@ -73,6 +73,36 @@ def log_lower(t, k, sigma, b0, share, low, free=False, local=False):
     return t * (min(kappa, 1.5) - extra + 2 * log(1 - gain))
 
 
+BLUR = 0.8  # the blur width of the checked-input theorem
+
+
+def checked_parts(t, j, k, blur, sharp=False):
+    """The checked-input bound and its pieces: logarithm, kappa, xi, x, b0, c.
+    sharp: equal pieces, with the exact inverse-moment constant and xi; otherwise worst over splits."""
+    q = ripple(blur)
+    b0 = hard_shift(blur)
+    drift = 13 * q * blur ** 2 * sqrt(t * COEFFS / (LOW * LOW - blur * blur))
+    V = (k + 1 / k) * sqrt(2 * pi) * exp(k * k / 2)
+    gain = sqrt(t * EPS) * (1 + sqrt(V * exp(2.1 * t * COEFFS * q)))
+    depth = k * (1 + j / (k * k + j)) ** (1 / j)
+    discount = exp(sum(w * log(1 - 2 * j * TAU * (w / p) / (N * t)) for w, p in zip(SHARE, POLYS)))
+    if sharp:
+        c = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(SHARE, WIDTH)))
+        xi = t * COEFFS / 2 ** 112 + N * TAU * blur ** 2 / 2 * sum(
+            p * t * t / (s * s + 9 * t) for p, s in zip(POLYS, WIDTH))
+    else:
+        c = 35 / 27 + 9 * t / min(WIDTH) ** 2
+        xi = t * COEFFS / 2 ** 112 + N * TAU * blur ** 2 / 2 * (27 * t * t / 8) * sum(
+            p / (s * s) for p, s in zip(POLYS, WIDTH))
+    kappa = min(2 * j, depth * (1 - drift / k) * sqrt(discount) * t * b0 / sqrt(c))
+    value = -1e9 if gain >= 1 or drift >= k else kappa - xi + 2 * log(1 - gain)
+    return value, kappa, xi, gain, b0, c
+
+
+def log_checked(t, j, k, blur, sharp=False):
+    return checked_parts(t, j, k, blur, sharp)[0]
+
+
 ETA = 5 if CONTROLS else 4
 VAR, BEND = ETA * (ETA + 1) / 3, ((ETA + 0.5) ** 4 - 0.5 ** 4) / 45 / (ETA * (ETA + 1) / 3) ** 2
 
@@ -202,6 +232,45 @@ for t, printed in ((9, (250, 7400, 5, 11)), (13, (15200, 6e6, 11, 31)), (17, (19
 rng = random.Random(1)
 worst = max(log_cut_given(9, (VAR, VAR), WIDE, spectrum(rng)) for _ in range(100))
 bound("T = 9, local cut, stock, worst of 100 random challenges: once in 760", exp(worst), 760, False)
+print("Checked inputs, K = 8, blur 0.8")
+print("   T | worst split | equal pieces")
+checked = {}
+for t, j in ((9, 2), (13, 2), (17, 2), (67, 6)):
+    checked[t] = (exp(log_checked(t, j, 8, BLUR)), exp(log_checked(t, j, 8, BLUR, True)))
+    print(f"{t:4d} | {checked[t][0]:11.4g} | {checked[t][1]:11.4g}")
+for sharp, name in ((False, "worst split"), (True, "equal pieces")):
+    _, kappa, xi, gain, b0c, cc = checked_parts(67, 6, 8, BLUR, sharp)
+    print(f"T = 67, {name}: kappa {kappa:.4f}, xi {xi:.4f}, x {gain:.4f}, "
+          f"b0 {b0c:.5f}, c {cc:.5f}")
+for t, p in ((9, 2.9), (13, 4.7), (17, 7.6), (67, 1900)):
+    bound(f"T = {t}, checked inputs, worst split: at least {p:g}", checked[t][0], p, True)
+for t, p in ((9, 3.4), (13, 6.0), (17, 10.6), (67, 10000)):
+    bound(f"T = {t}, checked inputs, equal pieces: at least {p:g}", checked[t][1], p, True)
+check("checked inputs: x at T = 67 is 0.146", checked_parts(67, 6, 8, BLUR)[3], 0.146, 3)
+check("checked inputs: b0 at blur 0.8 is 0.01793", checked_parts(67, 6, 8, BLUR)[4], 0.01793, 4)
+check("checked inputs: kappa at T = 67 is 8.53", checked_parts(67, 6, 8, BLUR)[1], 8.53, 3)
+check("checked inputs: xi at T = 67 is 0.628", checked_parts(67, 6, 8, BLUR)[2], 0.628, 3)
+check("checked inputs: kappa at equal pieces is 9.72", checked_parts(67, 6, 8, BLUR, True)[1], 9.72, 3)
+check("checked inputs: xi at equal pieces is 0.186", checked_parts(67, 6, 8, BLUR, True)[2], 0.186, 3)
+check("checked inputs: 14 T blur^2 tau^2 stays under the narrower width squared up to T = 27,901",
+      WIDTH[1] ** 2 // (14 * BLUR ** 2 * TAU ** 2), 27901, 5)
+grid = {}
+for t, j in ((9, 2), (13, 2), (17, 2), (67, 6)):
+    for sharp in (False, True):
+        vals = [exp(log_checked(t, j, k / 100, s / 100, sharp))
+                for s in range(75, 86) for k in range(790, 809)]
+        grid[t, sharp] = max(v for v in vals if v > 1e-6)
+print("Best on a grid of blur 0.75 to 0.85 and K 7.90 to 8.08")
+print("   T | worst split | equal pieces")
+for t in (9, 13, 17, 67):
+    print(f"{t:4d} | {grid[t, False]:11.4g} | {grid[t, True]:11.4g}")
+for t, p in ((9, 2.96), (13, 4.80), (17, 7.74), (67, 1998)):
+    bound(f"T = {t}, checked inputs, best on the grid, worst split: at least {p:g}", grid[t, False], p, True)
+for t, p in ((9, 3.49), (13, 6.13), (17, 10.7), (67, 10200)):
+    bound(f"T = {t}, checked inputs, best on the grid, equal pieces: at least {p:g}", grid[t, True], p, True)
+check("checked inputs: best on the grid stays within 2%",
+      max(grid[t, sh] / checked[t][sh] if checked[t][sh] > 0 else 0
+          for t in (9, 13, 17, 67) for sh in (False, True)), 1.02, 3)
 print("Ranges")
 last1 = max(t for t in range(2, 400) if log_lower(t, 7.9, SIGMA, b_disc // 1e-5 * 1e-5, SHARE, LOW, True) <= 1.5)
 last2 = max(t for t in range(2, 400) if 5.8 * disc * sqrt(t) * b0 <= 2 / 3)

@@ -111,7 +111,7 @@ The joint cut test complies with every condition of the theorem, and its attempt
 - [Local tests](reject-gauss.md#local-tests-need-no-free-inputs) on independent coins incur $`T^{1.5}`$ even with checked inputs. This cost is shared by [tests that only send messages](reject-talk.md) under the conditions of that file, the main one being that the proof simulates the messages statistically. No higher cost than the present bound is proved for [inputs bound before the challenge](reject-gauss.md#inputs-bound-before-the-challenge).
 - More than $`T`$ signers, and [a proof that prices each leak](reject-gap.md#2-proofs-that-price-the-leak), lie outside the model. If some term is jointly secret, the bound still holds on the polynomials that stay local. If one nonce is used with $`K`$ challenges, the bound holds for $`p/K`$ at error $`K\varepsilon`$ ([section 4 of the first file](reject.md#4-an-error-and-free-inputs)).
 - The numbers in Table 1 presuppose the reference deviations, an estimated list of hard key deviations, and the heuristic that each party's key part must be hard to recover. Each of the three is given in [the bound for free inputs](reject-gauss.md). None of them enters the closed form of the theorem.
-- The model is a continuous one, in which key parts and pieces are real Gaussians with independent coefficients.
+- The model is a continuous one, in which key parts and pieces are real Gaussians with independent coefficients. On the integers, [Theorem 3 of the discrete file](reject-discrete.md#checked-inputs) proves the bound for discrete Gaussian key parts and pieces; key parts drawn like ML-DSA keys are not covered there under checked inputs.
 
 ## What Lean covers
 
