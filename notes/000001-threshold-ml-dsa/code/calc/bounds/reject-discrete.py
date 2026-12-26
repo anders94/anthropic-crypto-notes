@@ -102,8 +102,18 @@ def log_checked(t, j, k, blur, sharp=False):
     return checked_parts(t, j, k, blur, sharp)[0]
 
 
-ETA = 5 if CONTROLS else 4
-VAR, BEND = ETA * (ETA + 1) / 3, ((ETA + 0.5) ** 4 - 0.5 ** 4) / 45 / (ETA * (ETA + 1) / 3) ** 2
+SHIFT = 1 if CONTROLS else 0  # controls shifts the key's range by one
+
+
+def tilt_constants(eta):
+    """The variance and bending constant of a uniform value on [-eta, eta]."""
+    eta += SHIFT
+    var = eta * (eta + 1) / 3
+    return var, ((eta + 0.5) ** 4 - 0.5 ** 4) / 45 / var ** 2
+
+
+ETA = 4
+VAR, BEND = tilt_constants(ETA)
 
 
 def log_tilt(t, tilt, first, width, local=False):
@@ -136,11 +146,14 @@ def best_tilt(t, width):
 STOCK = (0.005, 0.995)  # block weights for tilt-well key parts
 
 
-def tilt_checked_parts(t, k, c0, j, sharp=False):
+def tilt_checked_parts(t, k, c0, j, sharp=False, eta=None):
     """The checked-input bound for tilt-well key parts, and its pieces.
-    sharp: equal pieces, with the sharper square and tail terms; otherwise every split."""
+    sharp: equal pieces, with the sharper square and tail terms; otherwise every split.
+    eta: the key parts are uniform on [-eta, eta]."""
+    eta = ETA if eta is None else eta
+    var, bend = tilt_constants(eta)
     w = [s / p for s, p in zip(STOCK, POLYS)]
-    B = [N * TAU * VAR / (s * s) for s in WIDTH]
+    B = [N * TAU * var / (s * s) for s in WIDTH]
     b0 = exp(sum(s / 2 * log(b / x) for s, b, x in zip(STOCK, B, w)))
     gamma = exp(sum(p * x * log(1 - 2 * j * TAU * x / (N * t)) for p, x in zip(POLYS, w)))
     c = exp(sum(s * log(1 + 9 * t / (W * W)) for s, W in zip(STOCK, WIDTH)))
@@ -152,7 +165,7 @@ def tilt_checked_parts(t, k, c0, j, sharp=False):
     else:
         square = exp(0.87 * t * t * sum(p * b for p, b in zip(POLYS, B))) - 1
         tails_base = 3.03 / N * sqrt(27 / 8) * sum(p * x ** 1.5 * sqrt(b) for p, x, b in zip(POLYS, w, B))
-    tails = BEND * k ** 3 * c0 ** -1.5 * tails_base
+    tails = bend * k ** 3 * c0 ** -1.5 * tails_base
     wmax = max(w)
     x = sqrt(t * EPS) * (1 + exp(k * k / 2))
 
@@ -336,6 +349,58 @@ check("tilt-well checked inputs: square at T = 9, worst split, 0.0627", v9[4], 0
 v9e = tilt_checked_parts(9, 5.75, 0.2, 3, True)
 check("tilt-well checked inputs: tails at T = 9, equal pieces, 0.0247", v9e[3], 0.0247, 3)
 check("tilt-well checked inputs: square at T = 9, equal pieces, 0.0182", v9e[4], 0.0182, 3)
+print("Checked inputs for tilt-well key parts on narrower intervals, K = 5.75, c0 = 0.2")
+ETAS = (1, 2, 3, 4)
+print(" eta |   T | worst split | equal pieces | delta")
+eta_counts = {}
+for eta in ETAS:
+    _, bend = tilt_constants(eta)
+    for t, j in ((9, 3), (13, 4), (17, 5), (25, 7), (35, 9), (67, 15)):
+        worst = exp(tilt_checked_parts(t, 5.75, 0.2, j, eta=eta)[0])
+        equal = exp(tilt_checked_parts(t, 5.75, 0.2, j, True, eta=eta)[0])
+        eta_counts[eta, t] = (worst, equal)
+        print(f"{eta:4d} | {t:3d} | {worst:11.4g} | {equal:11.4g} | {bend:.6f}")
+eta_printed = {
+    1: ((1.23, 1.25), (1.38, 1.41), (1.55, 1.61), (1.99, 2.18), (2.60, 3.28), (2.06, 6.14)),
+    2: ((1.48, 1.53), (1.82, 1.97), (2.23, 2.59), (2.85, 4.42), (2.39, 6.09), (0.530, 2.57)),
+    3: ((1.77, 1.92), (2.33, 2.82), (2.75, 4.10), (2.31, 5.92), (1.22, 4.54), (0.143, 1.12)),
+    4: ((2.09, 2.43), (2.67, 3.94), (2.58, 5.40), (1.43, 4.73), (0.613, 2.75), (0.0335, 0.542)),
+}
+for eta in ETAS:
+    for (t, _), (pw, pe) in zip(((9, 3), (13, 4), (17, 5), (25, 7), (35, 9), (67, 15)), eta_printed[eta]):
+        check(f"tilt-well eta = {eta}, T = {t}, worst split: {pw:g}", eta_counts[eta, t][0], pw, 3)
+        check(f"tilt-well eta = {eta}, T = {t}, equal pieces: {pe:g}", eta_counts[eta, t][1], pe, 3)
+for eta, printed in ((1, 0.25), (2, 13 / 60), (3, 5 / 24), (4, 0.205)):
+    check(f"tilt-well delta at eta = {eta}: {printed:.6f}", tilt_constants(eta)[1], printed, 4)
+for eta, printed in ((1, 2 / 3), (2, 2), (3, 4), (4, 20 / 3)):
+    check(f"tilt-well variance at eta = {eta}: {printed:.6f}", tilt_constants(eta)[0], printed, 4)
+WMAX = max(s / p for s, p in zip(STOCK, POLYS))
+
+
+def best_tilt_checked(t, sharp, eta):
+    """The best checked-input bound over integer J satisfying the side condition."""
+    return max(tilt_checked_parts(t, 5.75, 0.2, j, sharp, eta=eta)[0]
+               for j in range(2, 31) if 2 * j * TAU * WMAX < N * t)
+
+
+def first_fail(eta, sharp):
+    for t in range(2, 201):
+        if best_tilt_checked(t, sharp, eta) <= 0:
+            return t
+    return None
+
+
+crossing_printed = {False: {1: 92, 2: 53, 3: 37, 4: 29},
+                    True: {1: 169, 2: 98, 3: 69, 4: 54}}
+for eta in ETAS:
+    for sharp, label in ((False, "every split"), (True, "equal pieces")):
+        fail = first_fail(eta, sharp)
+        last = fail - 1 if fail else None
+        check(f"tilt-well eta = {eta}, {label}: nontrivial through T = {crossing_printed[sharp][eta]}",
+              last, crossing_printed[sharp][eta], 3)
+for eta, printed in ((1, 6578), (2, 2192), (3, 1096), (4, 657)):
+    check(f"tilt-well eta = {eta}: 57 T rho^2 tau^2 stays under the narrower width squared up to T = {printed}",
+          WIDTH[1] ** 2 // (57 * tilt_constants(eta)[0] * TAU ** 2), printed, 5)
 print("Ranges")
 last1 = max(t for t in range(2, 400) if log_lower(t, 7.9, SIGMA, b_disc // 1e-5 * 1e-5, SHARE, LOW, True) <= 1.5)
 last2 = max(t for t in range(2, 400) if 5.8 * disc * sqrt(t) * b0 <= 2 / 3)

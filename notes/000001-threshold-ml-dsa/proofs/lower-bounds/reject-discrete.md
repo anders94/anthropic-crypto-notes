@@ -71,7 +71,32 @@ A bounded key has no Gaussian centre, so we tilt it directly. Let $`\mathcal{M}(
 
 One may read $`g(\zeta)`$ as the mean after reweighting by $`e^{\zeta u}`$, although the definition requires only some function satisfying the two inequalities. Under that reading, the first inequality holds when no such reweighting pushes the variance above $`\rho^2`$, and the second states that this mean agrees with a Gaussian's up to a cubic term.
 
-**Lemma.** A uniform value on $`[-4, 4]`$ tilts well with $`\rho^2 = 20/3`$ and $`\delta = 0.205`$.<sup>[Lean](../../lean/LowerBounds/Reject/Discrete/Main.lean)</sup> It is $`u_1 + 3u_2`$ for independent uniform $`u_1, u_2`$ on $`\{-1, 0, 1\}`$. For these, the second derivative of $`\ln\mathcal{M}`$ is $`(2\cosh\zeta + 4)/(1 + 2\cosh\zeta)^2`$, which lies between $`2/3 - \zeta^2/3`$ and $`2/3`$. Integrate, and add the two parts.
+**Lemma.** Let $`\eta \ge 1`$ be an integer, and let $`u`$ be uniform on $`\{-\eta, \dots, \eta\}`$. Then $`u`$ tilts well with
+
+```math
+\rho^2 = \frac{\eta(\eta+1)}{3}, \qquad
+\delta = \frac{(\eta + 1/2)^4 - (1/2)^4}{45\rho^4}.
+```
+
+For $`\eta = 4`$ this is $`\rho^2 = 20/3`$ and $`\delta = 0.205`$.<sup>[Lean](../../lean/LowerBounds/Reject/Discrete/Main.lean)</sup>
+
+**Proof.** Put $`a = \eta + 1/2`$. Then $`\mathcal{M}(\zeta) = \sinh(a\zeta)/((2\eta+1)\sinh(\zeta/2))`$, and $`v = (\ln\mathcal{M})''`$ is
+
+```math
+v(\zeta) = \frac14\operatorname{csch}^2(\zeta/2) - a^2\operatorname{csch}^2(a\zeta).
+```
+
+At zero, $`v(0) = a^2/3 - 1/12 = \rho^2`$. Since $`v'(\zeta) = 2a^3\varphi(a\zeta) - \frac14\varphi(\zeta/2)`$ with $`\varphi(x) = \operatorname{csch}^2x\coth x`$, putting $`\zeta = 2x`$ gives $`v'(2x) = \frac14x^{-3}(\psi(2ax) - \psi(x))`$, where $`\psi(x) = x^3\cosh x/\sinh^3x`$. And $`\psi`$ decreases: $`\psi'/\psi = -F(x)`$ with $`F(x) = 3\coth x - 3/x - \tanh x = 2[(\cosh y + 2)/\sinh y - 3/y]`$ for $`y = 2x`$, while $`H(y) = y(\cosh y + 2) - 3\sinh y`$ has $`H(0) = H'(0) = H''(0) = 0`$ and $`H'''(y) = y\sinh y \ge 0`$. Hence $`v`$ decreases, and $`v(\zeta) \le \rho^2`$.
+
+For the other side, the Laurent series $`\operatorname{csch}^2x = x^{-2} - 1/3 + x^2/15 - 2x^4/189 + \cdots`$ alternates with decreasing terms for $`0 \lt x \le \sqrt5 \lt \pi`$. So $`\operatorname{csch}^2x \le x^{-2} - 1/3 + x^2/15`$ there, and $`\operatorname{csch}^2x \ge x^{-2} - 1/3 + x^2/15 - 2x^4/189`$ for $`x \le 1/\sqrt2`$. Apply the first to $`a\zeta`$ and the second to $`\zeta/2`$; this gives
+
+```math
+v(\zeta) \ge \rho^2 - c\zeta^2 - \zeta^4/6048 \ge \rho^2 - c\zeta^2, \qquad c = a^4/15 - 1/240.
+```
+
+This uses $`a\zeta \le \sqrt5`$ and $`\zeta/2 \le 1/\sqrt2`$, which hold when $`\zeta^2 \le \rho^2/c`$, because $`a^2\rho^2/c = 5a^2/(a^2 + 1/4) \le 5`$ and $`\rho^2/(4c) = 5/(4a^2 + 1) \le 1/2`$. For $`\zeta^2 \gt \rho^2/c`$ the bound is trivial since $`v \ge 0`$. Thus $`v \ge \rho^2 - c\zeta^2`$ for all $`\zeta`$. Integrating $`g(\zeta) = \int_0^\zeta v`$ gives $`\ln\mathcal{M}(\zeta+h) - \ln\mathcal{M}(\zeta) - hg(\zeta) = \int_0^h (h-t)v(\zeta+t)\,dt \le \rho^2h^2/2`$ and $`\zeta g(\zeta) = \zeta\int_0^\zeta v(t)\,dt \ge \rho^2\zeta^2 - \frac{c}{3}\zeta^4`$. With $`\delta = c/(3\rho^4) = (a^4 - 1/16)/(45\rho^4)`$ this is the lemma. $`\square`$
+
+**Sum.** If independent $`u_i`$ tilt well with $`(\rho_i, \delta_i)`$, then $`\sum_i u_i`$ tilts well with $`\rho^2 = \sum_i\rho_i^2`$ and $`\delta\rho^4 = \sum_i\delta_i\rho_i^4`$. The functions $`\mathcal{M}`$ multiply, so $`g = \sum_i g_i`$ and the first inequality adds. For the second, $`\zeta g(\zeta) = \sum_i\zeta g_i(\zeta) \ge \sum_i\max(0, \rho_i^2\zeta^2 - \delta_i\rho_i^4\zeta^4) \ge \max(0, \rho^2\zeta^2 - \delta\rho^4\zeta^4)`$.
 
 Let all coefficients on polynomial $`m`$ tilt well with $`\rho_m`$ and $`\delta`$. Put $`B_m = n\tau\rho_m^2/\sigma_m^2`$, take weights $`w_m \gt 0`$ that sum to 1, with $`2\tau w_m \lt n`$ and $`b_0^2 \le \prod_m(B_m/w_m)^{w_m}`$, and assume that each column of $`\mathbf{C}`$ has squared length at most $`\tau`$ and that $`57T\rho_m^2\tau^2 \le \sigma_m^2`$. In this part $`K`$ is the size of the tilt in deviations, and $`x`$ changes with it. Put $`x = \sqrt{\varepsilon}(1 + e^{K^2/2})`$ and
 
@@ -302,7 +327,20 @@ For key parts uniform on $`[-4, 4]`$, the lemma gives $`\rho_m^2 = 20/3`$ and $`
 
 **Table 2.** Attempts for one pass under checked inputs for key parts uniform on $`[-4, 4]`$. The block weights are 0.005 on $`\mathbf s_1`$ and 0.995 on $`\mathbf s_2`$, split evenly over their 5 and 6 polynomials; $`b_0 = 0.02912`$. Entries below 1 give no bound.
 
-The square term grows as $`e^{0.87T^2\sum_m B_m}`$ and limits the theorem to moderate $`T`$. At $`T = 9`$ the pieces are $`\kappa = 1.02`$, main $`0.360`$, tails $`0.0453`$ (every split) or $`0.0247`$ (equal pieces), square $`0.0627`$ or $`0.0182`$, and $`x = 0.0106`$; at $`T = 25`$ the cap $`\kappa = J/2 = 3.5`$ binds, and the square term is $`0.60`$ or $`0.15`$. At $`T = 35`$ the square term is $`1.51`$ for every split and $`0.31`$ at equal pieces, and at $`T = 67`$ it is $`28.1`$ and $`1.71`$. Thus the theorem gives a nontrivial bound for every split through $`T = 25`$ and at equal pieces through $`T = 35`$, and is vacuous at $`T = 67`$. The side conditions hold: $`2J\tau w_m \lt nT`$ and $`57T\rho_m^2\tau^2 \le 24,500^2`$ up to $`T = 657`$.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
+The square term grows as $`e^{0.87T^2\sum_m B_m}`$ and limits the theorem to moderate $`T`$. At $`T = 9`$ the pieces are $`\kappa = 1.02`$, main $`0.360`$, tails $`0.0453`$ (every split) or $`0.0247`$ (equal pieces), square $`0.0627`$ or $`0.0182`$, and $`x = 0.0106`$; at $`T = 25`$ the cap $`\kappa = J/2 = 3.5`$ binds, and the square term is $`0.60`$ or $`0.15`$. At $`T = 35`$ the square term is $`1.51`$ for every split and $`0.31`$ at equal pieces, and at $`T = 67`$ it is $`28.1`$ and $`1.71`$. Thus the tabulated counts give a nontrivial bound for every split through $`T = 25`$ and at equal pieces through $`T = 35`$, and are vacuous at $`T = 67`$. The side conditions hold: $`2J\tau w_m \lt nT`$ and $`57T\rho_m^2\tau^2 \le 24,500^2`$ up to $`T = 657`$.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
+
+The lemma also covers narrower key parts: ML-DSA-44 and ML-DSA-87 have $`\eta = 2`$, and $`\eta = 1, 3`$ lie between. At the same parameters, Table 3 gives the counts. Narrower key parts have smaller $`\rho^2`$ and slightly larger $`\delta`$, so the main term is weaker at small $`T`$ but the square term shrinks faster; the theorem then stays useful to larger $`T`$.
+
+| $`\eta`$ | $`T = 9`$ | 13 | 17 | 25 | 35 | 67 |
+|-|-|-|-|-|-|-|
+| 1 | 1.23 / 1.25 | 1.38 / 1.41 | 1.55 / 1.61 | 1.99 / 2.18 | 2.60 / 3.28 | 2.06 / 6.14 |
+| 2 | 1.48 / 1.53 | 1.82 / 1.97 | 2.23 / 2.59 | 2.85 / 4.42 | 2.39 / 6.09 | 0.530 / 2.57 |
+| 3 | 1.77 / 1.92 | 2.33 / 2.82 | 2.75 / 4.10 | 2.31 / 5.92 | 1.22 / 4.54 | 0.143 / 1.12 |
+| 4 | 2.09 / 2.43 | 2.67 / 3.94 | 2.58 / 5.40 | 1.43 / 4.73 | 0.613 / 2.75 | 0.0335 / 0.542 |
+
+**Table 3.** Attempts for one pass under checked inputs for key parts uniform on $`[-\eta, \eta]`$, with every split / equal pieces. The other parameters, including $`J`$, are those of Table 2. The bending constant is $`\delta = 0.25, 13/60, 5/24, 0.205`$ for $`\eta = 1, 2, 3, 4`$.
+
+Choosing the integer $`J`$ to maximize the bound, the theorem is nontrivial through $`T = 92, 53, 37, 29`$ for every split and through $`T = 169, 98, 69, 54`$ at equal pieces for $`\eta = 1, 2, 3, 4`$. The side condition $`57T\rho^2\tau^2 \le 24,500^2`$ holds up to $`T = 6578, 2192, 1096, 657`$ for these $`\eta`$.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
 
 ## Local tests
 
@@ -334,10 +372,10 @@ The following cases are not covered.
 - Nonces on balls or boxes, and pieces narrower than 3, make up a separate class. Boxes are treated in [the case of no error](reject.md), and real pieces of any distribution in [a further file](any-law.md).
 - With a hidden commitment, only the five $`\mathbf{s}_1`$ polynomials are revealed, and the counts there are much smaller.
 - The second row does not cover hard pairs with a width below 1.41, or with several widths on one block.
-- Each interval other than $`[-4, 4]`$ needs constants $`\rho`$ and $`\delta`$ specific to it. Independent values that tilt well have a sum that tilts well: the functions $`\mathcal{M}`$ multiply, so $`g`$, $`\rho^2`$ and $`\delta\rho^4`$ add. Lean proves only the case of the lemma.
-- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts and by Theorem 4 for key parts drawn like ML-DSA keys. The latter holds only up to the signer counts where its square term stays below one: through $`T = 25`$ for every split and $`T = 35`$ at equal pieces for the parameters of Table 2, and not at $`T = 67`$. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
+- Key parts uniform on $`[-\eta, \eta]`$ are covered for every integer $`\eta \ge 1`$ by the lemma, and sums of independent tilt-well values by the sum lemma. Lean proves only the case $`\eta = 4`$ of the lemma.
+- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts and by Theorem 4 for key parts drawn like ML-DSA keys. The latter holds only up to the signer counts where its square term stays below one: for the parameters of Table 2 ($`\eta = 4`$) and the best integer $`J`$, through $`T = 29`$ for every split and $`T = 54`$ at equal pieces, and vacuous at $`T = 67`$. Narrower key parts extend this, as Table 3 records. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
 - As in the continuous case, the model does not cover steered challenges or keys screened at generation.
 
 ## What Lean covers
 
-[The statement](../../lean/LowerBounds/Reject/Discrete/Statement.lean) formalises the model as written. Both theorems, the lemma, the six counts and [five examples](../../lean/LowerBounds/Reject/Discrete/Witness/Mldsa.lean) from the section above are proved: the local cut and the joint test, each on both kinds of key part, and key parts equal to 0. The theorems are proved for all splits of the variance among parties and polynomials, and the examples at equal pieces. The widths are hypotheses, as is the line of hard pairs for the second row. The local-test corollary and Theorems 3 and 4 are not formalized in Lean; the lift lemmas of Theorem 3 are.
+[The statement](../../lean/LowerBounds/Reject/Discrete/Statement.lean) formalises the model as written. Both theorems, the lemma for $`\eta = 4`$, the six counts and [five examples](../../lean/LowerBounds/Reject/Discrete/Witness/Mldsa.lean) from the section above are proved: the local cut and the joint test, each on both kinds of key part, and key parts equal to 0. The theorems are proved for all splits of the variance among parties and polynomials, and the examples at equal pieces. The widths are hypotheses, as is the line of hard pairs for the second row. The general interval lemma, its sum, the local-test corollary and Theorems 3 and 4 are not formalized in Lean; the lift lemmas of Theorem 3 are.
