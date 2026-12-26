@@ -146,28 +146,45 @@ def best_tilt(t, width):
 STOCK = (0.005, 0.995)  # block weights for tilt-well key parts
 
 
-def tilt_checked_parts(t, k, c0, j, sharp=False, eta=None):
+def floor_factor(lam):
+    """M(lam) = max_{0<=r<=1} r^{-r} lam^{1-r}: 1 for lam <= 1/e, lam*exp(1/(e*lam)) otherwise."""
+    return 1.0 if lam <= 1 / e else lam * exp(1 / (e * lam))
+
+
+def tilt_checked_parts(t, k, c0, j, sharp=False, eta=None, lam=8 / 27):
     """The checked-input bound for tilt-well key parts, and its pieces.
-    sharp: equal pieces, with the sharper square and tail terms; otherwise every split.
-    eta: the key parts are uniform on [-eta, eta]."""
+    sharp: equal pieces, with the exact variance and constants; otherwise every split.
+    eta: the key parts are uniform on [-eta, eta]. lam: the floor in v = max(s^2 + 9, lam sigma^2/T)."""
     eta = ETA if eta is None else eta
     var, bend = tilt_constants(eta)
     w = [s / p for s, p in zip(STOCK, POLYS)]
     B = [N * TAU * var / (s * s) for s in WIDTH]
     b0 = exp(sum(s / 2 * log(b / x) for s, b, x in zip(STOCK, B, w)))
     gamma = exp(sum(p * x * log(1 - 2 * j * TAU * x / (N * t)) for p, x in zip(POLYS, w)))
-    c = exp(sum(s * log(1 + 9 * t / (W * W)) for s, W in zip(STOCK, WIDTH)))
+    basec = exp(sum(s * log(1 + 9 * t / (W * W)) for s, W in zip(STOCK, WIDTH)))
+    x = sqrt(t * EPS) * (1 + exp(k * k / 2))
     if sharp:
-        square = exp(0.25 * 1.031 * t * t * sum(
-            p * b * W * W / (W * W + 9 * t) for p, b, W in zip(POLYS, B, WIDTH))) - 1
+        M = [max(1 + 9 * t / (W * W), lam) for W in WIDTH]
+        c = exp(sum(s * log(m) for s, m in zip(STOCK, M)))
+        r = [t * TAU * b / (2 * N * m) for b, m in zip(B, M)]
         tails_base = 3.03 / N * sum(
-            p * x ** 1.5 * sqrt(b / (1 + 9 * t / (W * W))) for p, x, b, W in zip(POLYS, w, B, WIDTH))
+            p * x ** 1.5 * sqrt(b / m) for p, x, b, m in zip(POLYS, w, B, M))
     else:
-        square = exp(0.87 * t * t * sum(p * b for p, b in zip(POLYS, B))) - 1
-        tails_base = 3.03 / N * sqrt(27 / 8) * sum(p * x ** 1.5 * sqrt(b) for p, x, b in zip(POLYS, w, B))
+        c = floor_factor(lam) * basec
+        r = [t * TAU * b / (2 * N * lam) for b in B]
+        tails_base = 3.03 / N * sqrt(1 / lam) * sum(
+            p * x ** 1.5 * sqrt(b) for p, x, b in zip(POLYS, w, B))
+    if max(r) >= 1:
+        return -1e9, 0, 0, 0, 0, 0, b0, gamma, c
+    M = M if sharp else [lam, lam]
+    sqexp = t * t * sum(p * b / (4 * m * (1 - y)) for p, b, m, y in zip(POLYS, B, M, r))
+    if sqexp > 700:
+        return -1e9, 0, 0, 0, 0, 0, b0, gamma, c
+    square = exp(sqexp) - 1
     tails = bend * k ** 3 * c0 ** -1.5 * tails_base
     wmax = max(w)
-    x = sqrt(t * EPS) * (1 + exp(k * k / 2))
+    if x >= 1:
+        return -1e9, 0, 0, 0, 0, x, b0, gamma, c
 
     def D(q):
         return sqrt(c) * ((1 + 2 * q * TAU * wmax / (N * t)) ** (q / 2) + c0 ** (q / 2))
@@ -337,18 +354,18 @@ for t, p in ((9, 2.09), (13, 2.66), (17, 2.58), (25, 1.43)):
     bound(f"T = {t}, tilt-well key parts, checked inputs, worst split: at least {p:g}", tilt_checked[t][0], p, True)
 for t, p in ((9, 2.43), (13, 3.93), (17, 5.40), (25, 4.73), (35, 2.74)):
     bound(f"T = {t}, tilt-well key parts, checked inputs, equal pieces: at least {p:g}", tilt_checked[t][1], p, True)
-for t, p in ((35, 0.613), (67, 0.0335)):
+for t, p in ((35, 0.639), (67, 0.0369)):
     check(f"tilt-well checked inputs: T = {t}, worst split, {p:g}", tilt_checked[t][0], p, 3)
-check("tilt-well checked inputs: T = 67, equal pieces, 0.542", tilt_checked[67][1], 0.542, 3)
+check("tilt-well checked inputs: T = 67, equal pieces, 0.568", tilt_checked[67][1], 0.568, 3)
 v9 = tilt_checked_parts(9, 5.75, 0.2, 3)
 check("tilt-well checked inputs: b0 0.02912046", v9[6], 0.02912046, 7)
 check("tilt-well checked inputs: x at T = 9 is 0.01056", v9[5], 0.01056, 4)
 check("tilt-well checked inputs: kappa at T = 9 is 1.022", v9[1], 1.022, 4)
 check("tilt-well checked inputs: tails at T = 9, worst split, 0.0453", v9[3], 0.0453, 3)
-check("tilt-well checked inputs: square at T = 9, worst split, 0.0627", v9[4], 0.0627, 3)
+check("tilt-well checked inputs: square at T = 9, worst split, 0.0608", v9[4], 0.0608, 3)
 v9e = tilt_checked_parts(9, 5.75, 0.2, 3, True)
 check("tilt-well checked inputs: tails at T = 9, equal pieces, 0.0247", v9e[3], 0.0247, 3)
-check("tilt-well checked inputs: square at T = 9, equal pieces, 0.0182", v9e[4], 0.0182, 3)
+check("tilt-well checked inputs: square at T = 9, equal pieces, 0.0176", v9e[4], 0.0176, 3)
 print("Checked inputs for tilt-well key parts on narrower intervals, K = 5.75, c0 = 0.2")
 ETAS = (1, 2, 3, 4)
 print(" eta |   T | worst split | equal pieces | delta")
@@ -361,10 +378,10 @@ for eta in ETAS:
         eta_counts[eta, t] = (worst, equal)
         print(f"{eta:4d} | {t:3d} | {worst:11.4g} | {equal:11.4g} | {bend:.6f}")
 eta_printed = {
-    1: ((1.23, 1.25), (1.38, 1.41), (1.55, 1.61), (1.99, 2.18), (2.60, 3.28), (2.06, 6.14)),
-    2: ((1.48, 1.53), (1.82, 1.97), (2.23, 2.59), (2.85, 4.42), (2.39, 6.09), (0.530, 2.57)),
-    3: ((1.77, 1.92), (2.33, 2.82), (2.75, 4.10), (2.31, 5.92), (1.22, 4.54), (0.143, 1.12)),
-    4: ((2.09, 2.43), (2.67, 3.94), (2.58, 5.40), (1.43, 4.73), (0.613, 2.75), (0.0335, 0.542)),
+    1: ((1.23, 1.25), (1.38, 1.41), (1.56, 1.62), (1.99, 2.18), (2.62, 3.29), (2.13, 6.28)),
+    2: ((1.48, 1.54), (1.83, 1.97), (2.24, 2.59), (2.89, 4.45), (2.45, 6.20), (0.556, 2.66)),
+    3: ((1.78, 1.92), (2.34, 2.83), (2.79, 4.12), (2.37, 6.02), (1.26, 4.67), (0.153, 1.17)),
+    4: ((2.10, 2.44), (2.70, 3.95), (2.64, 5.46), (1.48, 4.84), (0.639, 2.83), (0.0369, 0.568)),
 }
 for eta in ETAS:
     for (t, _), (pw, pe) in zip(((9, 3), (13, 4), (17, 5), (25, 7), (35, 9), (67, 15)), eta_printed[eta]):
@@ -390,17 +407,108 @@ def first_fail(eta, sharp):
     return None
 
 
-crossing_printed = {False: {1: 92, 2: 53, 3: 37, 4: 29},
-                    True: {1: 169, 2: 98, 3: 69, 4: 54}}
+crossing_printed = {False: {1: 94, 2: 54, 3: 38, 4: 29},
+                    True: {1: 172, 2: 100, 3: 71, 4: 55}}
 for eta in ETAS:
     for sharp, label in ((False, "every split"), (True, "equal pieces")):
         fail = first_fail(eta, sharp)
         last = fail - 1 if fail else None
         check(f"tilt-well eta = {eta}, {label}: nontrivial through T = {crossing_printed[sharp][eta]}",
               last, crossing_printed[sharp][eta], 3)
-for eta, printed in ((1, 6578), (2, 2192), (3, 1096), (4, 657)):
-    check(f"tilt-well eta = {eta}: 57 T rho^2 tau^2 stays under the narrower width squared up to T = {printed}",
-          WIDTH[1] ** 2 // (57 * tilt_constants(eta)[0] * TAU ** 2), printed, 5)
+for eta, printed in ((1, 222222), (2, 74074), (3, 37037), (4, 22222)):
+    check(f"tilt-well eta = {eta}: r_m < 1 at lambda = 8/27 up to T = {printed}",
+          int(2 * (8 / 27) * WIDTH[1] ** 2 / (tilt_constants(eta)[0] * TAU ** 2)), printed, 5)
+
+
+def best_lam(t, j, sharp, eta):
+    """The best floor lambda for the checked-input bound, by ternary search in log lambda."""
+    lo, hi = log(1e-4), log(1e8)
+    for _ in range(60):
+        a = lo + (hi - lo) / 3
+        b = hi - (hi - lo) / 3
+        if (tilt_checked_parts(t, 5.75, 0.2, j, sharp, eta=eta, lam=exp(a))[0]
+                <= tilt_checked_parts(t, 5.75, 0.2, j, sharp, eta=eta, lam=exp(b))[0]):
+            lo = a
+        else:
+            hi = b
+    lam = exp((lo + hi) / 2)
+    return tilt_checked_parts(t, 5.75, 0.2, j, sharp, eta=eta, lam=lam)[0], lam
+
+
+def best_tilt_checked_opt(t, sharp, eta, jmax=12):
+    """The best checked-input bound over integer J and lambda, subject to r_m < 1."""
+    best, args = -float("inf"), (2, 1.0)
+    for j in range(2, jmax + 1):
+        if 2 * j * TAU * WMAX >= N * t:
+            continue
+        v, lam = best_lam(t, j, sharp, eta)
+        if v > best:
+            best, args = v, (j, lam)
+    if best <= 0:
+        return best, (0, 0.0)
+    return best, args
+
+
+print("Checked inputs for tilt-well key parts with the best floor, eta = 4")
+print("   T | worst split | J | lambda | equal pieces | J | lambda")
+opt_printed = {
+    (9, False): (2.24, 2, 0.51), (9, True): (2.44, 3, 1.0),
+    (13, False): (3.23, 4, 0.586), (13, True): (3.95, 4, 1.0),
+    (17, False): (4.15, 4, 0.893), (17, True): (5.46, 5, 1.0),
+    (25, False): (5.23, 5, 1.69), (25, True): (6.05, 6, 1.65),
+    (35, False): (5.83, 6, 3.17), (35, True): (6.28, 6, 3.22),
+    (67, False): (6.40, 6, 11.6), (67, True): (6.53, 6, 11.7),
+    (100, False): (6.52, 6, 25.9), (100, True): (6.58, 6, 26.0),
+    (200, False): (6.51, 6, 104), (200, True): (6.52, 6, 104),
+    (1000, False): (5.80, 7, 2580), (1000, True): (5.81, 7, 2580),
+    (10000, False): (3.10, 7, 258000), (10000, True): (3.10, 7, 258000),
+}
+opt_table = {}
+for t in (9, 13, 17, 25, 35, 67, 100, 200, 1000, 10000):
+    (vw, (jw, lw)), (ve, (je, le)) = (best_tilt_checked_opt(t, sh, 4) for sh in (False, True))
+    vw, ve = exp(vw), exp(ve)
+    opt_table[t] = (vw, jw, lw, ve, je, le)
+    print(f"{t:5d} | {vw:11.4g} | {jw:2d} | {lw:8.3g} | {ve:11.4g} | {je:2d} | {le:8.3g}")
+for t in (9, 13, 17, 25, 35, 67, 100, 200, 1000, 10000):
+    for sharp, i in ((False, 0), (True, 3)):
+        pw, pj, pl = opt_printed[t, sharp]
+        row = opt_table[t]
+        label = f"tilt-well best floor, T = {t}, {'equal pieces' if sharp else 'worst split'}"
+        check(f"{label}: {pw:g}", row[i], pw, 3)
+        v_ok = float(f"{row[i]:.2e}") == float(f"{pw:.2e}")
+        check(f"{label}: J = {pj}", row[i + 1] if v_ok else -1, pj, 2)
+        check(f"{label}: lambda {pl:g}", row[i + 2] if v_ok else -1, pl, 3)
+for t, p in ((9, 2.23), (13, 3.22), (17, 4.14), (25, 5.21), (35, 5.80), (67, 6.38)):
+    bound(f"T = {t}, tilt-well checked inputs, best floor, worst split: at least {p:g}",
+          opt_table[t][0], p, True)
+for t, p in ((9, 2.43), (13, 3.94), (17, 5.44), (25, 6.03), (35, 6.26), (67, 6.51)):
+    bound(f"T = {t}, tilt-well checked inputs, best floor, equal pieces: at least {p:g}",
+          opt_table[t][3], p, True)
+
+
+def opt_crossing(eta, sharp):
+    """The last T with a positive best-floor bound, found by exponential then binary search."""
+    lo = 2
+    hi = 4
+    while best_tilt_checked_opt(hi, sharp, eta)[0] > 0:
+        lo, hi = hi, 2 * hi
+        if hi > 10 ** 7:
+            return None
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if best_tilt_checked_opt(mid, sharp, eta)[0] > 0:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+opt_crossing_printed = {False: 32236, True: 32242}
+for eta in ETAS:
+    for sharp, label in ((False, "every split"), (True, "equal pieces")):
+        last = opt_crossing(eta, sharp)
+        check(f"tilt-well best floor, eta = {eta}, {label}: nontrivial through T = {opt_crossing_printed[sharp]}",
+              last, opt_crossing_printed[sharp], 5)
 print("Ranges")
 last1 = max(t for t in range(2, 400) if log_lower(t, 7.9, SIGMA, b_disc // 1e-5 * 1e-5, SHARE, LOW, True) <= 1.5)
 last2 = max(t for t in range(2, 400) if 5.8 * disc * sqrt(t) * b0 <= 2 / 3)
@@ -413,7 +521,8 @@ for t, p in ((25, 0.583), (50, 0.568), (300, 0.267)):
 print("Side conditions")
 check("14 T sigma^2 tau^2 stays under the narrower width squared up to T = 36,443",
       WIDTH[1] ** 2 // (14 * SIGMA ** 2 * TAU ** 2), 36443, 5)
-check("57 T rho^2 tau^2 stays under it up to T = 657", WIDTH[1] ** 2 // (57 * VAR * TAU ** 2), 657, 3)
+check("r_m < 1 at lambda = 8/27 stays under it up to T = 22,222",
+      int(2 * (8 / 27) * WIDTH[1] ** 2 / (VAR * TAU ** 2)), 22222, 5)
 check("2 sigma^2 is 0.49 of 1.41^2", 2 * SIGMA ** 2 / LOW ** 2, 0.49, 2)
 assert SIGMA >= 0.5 and all(2 * TAU * w / p < N for w, p in zip(SHARE + (0.005, 0.995, 1), POLYS + POLYS + (6,)))
 check("ripple 6.3e-5", q, 6.3e-5, 2)
