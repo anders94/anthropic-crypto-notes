@@ -76,9 +76,10 @@ def log_lower(t, k, sigma, b0, share, low, free=False, local=False):
 BLUR = 0.8  # the blur width of the checked-input theorem
 
 
-def checked_parts(t, j, k, blur, sharp=False):
+def checked_parts(t, j, k, blur, sharp=False, lam=8 / 27):
     """The checked-input bound and its pieces: logarithm, kappa, xi, x, b0, c.
-    sharp: equal pieces, with the sharper xi; c is the product bound for every split."""
+    sharp: equal pieces, with the sharper xi and exact c; otherwise every split.
+    lam: the floor in v = max(s^2 + 9, lam sigma^2 / T)."""
     q = ripple(blur)
     b0 = hard_shift(blur)
     drift = 13 * q * blur ** 2 * sqrt(t * COEFFS / (LOW * LOW - blur * blur))
@@ -86,20 +87,23 @@ def checked_parts(t, j, k, blur, sharp=False):
     gain = sqrt(t * EPS) * (1 + sqrt(V * exp(2.1 * t * COEFFS * q)))
     depth = k * (1 + j / (k * k + j)) ** (1 / j)
     discount = exp(sum(w * log(1 - 2 * j * TAU * (w / p) / (N * t)) for w, p in zip(SHARE, POLYS)))
-    c = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(SHARE, WIDTH)))
     if sharp:
+        M = [max(1 + 9 * t / s ** 2, lam) for s in WIDTH]
+        c = exp(sum(w * log(m) for w, m in zip(SHARE, M)))
         xi = t * COEFFS / 2 ** 112 + N * TAU * blur ** 2 / 2 * sum(
-            p * t * t / (s * s + 9 * t) for p, s in zip(POLYS, WIDTH))
+            p * t * t / (s * s * m) for p, s, m in zip(POLYS, WIDTH, M))
     else:
-        xi = t * COEFFS / 2 ** 112 + N * TAU * blur ** 2 / 2 * (27 * t * t / 8) * sum(
+        c = floor_factor(lam) * exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(SHARE, WIDTH)))
+        xi = t * COEFFS / 2 ** 112 + N * TAU * blur ** 2 / 2 * (t * t / lam) * sum(
             p / (s * s) for p, s in zip(POLYS, WIDTH))
+    side = 112 * t * blur ** 2 * TAU ** 2 <= 27 * lam * WIDTH[1] ** 2
     kappa = min(2 * j, depth * (1 - drift / k) * sqrt(discount) * t * b0 / sqrt(c))
-    value = -1e9 if gain >= 1 or drift >= k else kappa - xi + 2 * log(1 - gain)
+    value = -1e9 if gain >= 1 or drift >= k or not side else kappa - xi + 2 * log(1 - gain)
     return value, kappa, xi, gain, b0, c
 
 
-def log_checked(t, j, k, blur, sharp=False):
-    return checked_parts(t, j, k, blur, sharp)[0]
+def log_checked(t, j, k, blur, sharp=False, lam=8 / 27):
+    return checked_parts(t, j, k, blur, sharp, lam)[0]
 
 
 SHIFT = 1 if CONTROLS else 0  # controls shifts the key's range by one
@@ -322,7 +326,7 @@ check("checked inputs: kappa at T = 67 is 9.72", checked_parts(67, 6, 8, BLUR)[1
 check("checked inputs: xi at T = 67 is 0.628", checked_parts(67, 6, 8, BLUR)[2], 0.628, 3)
 check("checked inputs: log c at T = 67 is 6.25e-7", log(checked_parts(67, 6, 8, BLUR)[5]), 6.25e-7, 3)
 check("checked inputs: xi at equal pieces is 0.186", checked_parts(67, 6, 8, BLUR, True)[2], 0.186, 3)
-check("checked inputs: 14 T blur^2 tau^2 stays under the narrower width squared up to T = 27,901",
+check("checked inputs: at lambda = 8/27, 14 T blur^2 tau^2 stays under the narrower width squared up to T = 27,901",
       WIDTH[1] ** 2 // (14 * BLUR ** 2 * TAU ** 2), 27901, 5)
 grid = {}
 for t, j in ((9, 2), (13, 2), (17, 2), (67, 6)):
@@ -341,6 +345,107 @@ for t, p in ((9, 3.49), (13, 6.13), (17, 10.7), (67, 10200)):
 check("checked inputs: best on the grid stays within 2%",
       max(grid[t, sh] / checked[t][sh] if checked[t][sh] > 0 else 0
           for t in (9, 13, 17, 67) for sh in (False, True)), 1.02, 3)
+
+
+def best_checked_lam(t, j, sharp, k=8, blur=BLUR):
+    """The best floor lambda for the checked-input bound, by ternary search in log lambda."""
+    lo, hi = log(1e-4), log(1e4)
+    for _ in range(60):
+        a = lo + (hi - lo) / 3
+        b = hi - (hi - lo) / 3
+        if (checked_parts(t, j, k, blur, sharp, lam=exp(a))[0]
+                <= checked_parts(t, j, k, blur, sharp, lam=exp(b))[0]):
+            lo = a
+        else:
+            hi = b
+    lam = exp((lo + hi) / 2)
+    return checked_parts(t, j, k, blur, sharp, lam=lam)[0], lam
+
+
+WMAX3 = max(w / p for w, p in zip(SHARE, POLYS))
+
+
+def best_checked_opt(t, sharp, jmax=30):
+    """The best checked-input bound over integer J and lambda."""
+    best, args = -float("inf"), (2, 1.0)
+    for j in range(2, jmax + 1):
+        if 2 * j * TAU * WMAX3 >= N * t:
+            continue
+        v, lam = best_checked_lam(t, j, sharp)
+        if v > best:
+            best, args = v, (j, lam)
+    if best <= 0:
+        return best, (0, 0.0)
+    return best, args
+
+
+print("Checked inputs with the best floor, K = 8, blur 0.8")
+print("   T | worst split | J | lambda | equal pieces | J | lambda")
+checked_opt_printed = {
+    (9, False): (3.43, 2, 0.373), (9, True): (3.45, 2, 1.00),
+    (13, False): (5.99, 2, 0.375), (13, True): (6.06, 2, 1.00),
+    (17, False): (10.4, 2, 0.378), (17, True): (10.6, 2, 1.00),
+    (67, False): (7510, 5, 0.406), (67, True): (10100, 5, 1.00),
+}
+checked_opt = {}
+for t in (9, 13, 17, 67):
+    (vw, (jw, lw)), (ve, (je, le)) = (best_checked_opt(t, sh) for sh in (False, True))
+    vw, ve = exp(vw), exp(ve)
+    checked_opt[t] = (vw, jw, lw, ve, je, le)
+    print(f"{t:4d} | {vw:11.4g} | {jw:2d} | {lw:8.3g} | {ve:11.4g} | {je:2d} | {le:8.3g}")
+for t in (9, 13, 17, 67):
+    for sharp, i in ((False, 0), (True, 3)):
+        pw, pj, pl = checked_opt_printed[t, sharp]
+        row = checked_opt[t]
+        label = f"checked inputs, best floor, T = {t}, {'equal pieces' if sharp else 'worst split'}"
+        check(f"{label}: {pw:g}", row[i], pw, 3)
+        v_ok = float(f"{row[i]:.2e}") == float(f"{pw:.2e}")
+        check(f"{label}: J = {pj}", row[i + 1] if v_ok else -1, pj, 2)
+        check(f"{label}: lambda {pl:g}", row[i + 2] if v_ok else -1, pl, 3)
+for t, p in ((9, 3.43), (13, 5.98), (17, 10.4), (67, 7500)):
+    bound(f"T = {t}, checked inputs, best floor, worst split: at least {p:g}", checked_opt[t][0], p, True)
+for t, p in ((9, 3.45), (13, 6.06), (17, 10.6), (67, 10000)):
+    bound(f"T = {t}, checked inputs, best floor, equal pieces: at least {p:g}", checked_opt[t][3], p, True)
+
+
+def checked_crossing(sharp):
+    """The last T with a positive best-floor bound, found by exponential then binary search."""
+    lo, hi = 2, 4
+    while best_checked_opt(hi, sharp)[0] > 0:
+        lo, hi = hi, 2 * hi
+        if hi > 10 ** 7:
+            return None
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if best_checked_opt(mid, sharp)[0] > 0:
+            lo = mid
+        else:
+            hi = mid
+    return lo
+
+
+for sharp, label in ((False, "every split"), (True, "equal pieces")):
+    check(f"checked inputs, best floor, {label}: nontrivial through T = 207",
+          checked_crossing(sharp), 207, 3)
+checked_far = {}
+for sharp in (False, True):
+    v, (j, lam) = best_checked_opt(207, sharp)
+    if j:
+        checked_far[sharp] = (j, lam, checked_parts(207, j, 8, BLUR, sharp, lam))
+    else:
+        checked_far[sharp] = (0, 0.0, (-1e9, 0.0, 0.0, 0.0, 0.0, 0.0))
+for sharp, name in ((False, "every split"), (True, "equal pieces")):
+    j, lam, (v, kappa, xi, gain, b0c, cc) = checked_far[sharp]
+    print(f"T = 207, best floor, {name}: J {j}, lambda {lam:.4g}, kappa {kappa:.4f}, xi {xi:.4f}, x {gain:.4f}")
+check("checked inputs, best floor: J at T = 207 is 15", checked_far[False][0], 15, 2)
+check("checked inputs, best floor: kappa at T = 207 is 29.4", checked_far[False][2][1], 29.4, 3)
+check("checked inputs, best floor: xi at T = 207 is 3.63", checked_far[False][2][2], 3.63, 3)
+check("checked inputs, best floor: xi at equal pieces at T = 207 is 1.78", checked_far[True][2][2], 1.78, 3)
+check("checked inputs, best floor: x at T = 207 is 0.989", checked_far[False][2][3], 0.989, 3)
+check("checked inputs, best floor: x at T = 208 is 1.001",
+      checked_parts(208, 2, 8, BLUR, False, 1.0)[3], 1.001, 4)
+check("checked inputs, best floor: at lambda = 1 the side condition holds up to T = 94,168",
+      27 * WIDTH[1] ** 2 // (8 * 14 * BLUR ** 2 * TAU ** 2), 94168, 5)
 print("Checked inputs for tilt-well key parts, K = 5.75, c0 = 0.2")
 print("   T | J | worst split | equal pieces | kappa | main | tails, worst / equal | square, worst / equal | x")
 tilt_checked = {}
