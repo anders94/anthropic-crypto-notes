@@ -381,19 +381,28 @@ def best_checked_opt(t, sharp, jmax=30):
 
 print("Checked inputs with the best floor, K = 8, blur 0.8")
 print("   T | worst split | J | lambda | equal pieces | J | lambda")
+CHECKED_OPT_TS = (9, 13, 17, 25, 35, 67, 100, 150, 191, 193, 200, 207)
 checked_opt_printed = {
     (9, False): (3.43, 2, 0.373), (9, True): (3.45, 2, 1.00),
     (13, False): (5.99, 2, 0.375), (13, True): (6.06, 2, 1.00),
     (17, False): (10.4, 2, 0.378), (17, True): (10.6, 2, 1.00),
+    (25, False): (31.2, 2, 0.382), (25, True): (32.6, 2, 1.00),
+    (35, False): (120, 3, 0.388), (35, True): (130, 3, 1.00),
     (67, False): (7510, 5, 0.406), (67, True): (10100, 5, 1.00),
+    (100, False): (393000, 8, 0.425), (100, True): (740000, 8, 1.00),
+    (150, False): (7.32e7, 11, 0.455), (150, True): (2.81e8, 11, 1.00),
+    (191, False): (9.44e8, 14, 0.479), (191, True): (7.57e9, 14, 1.00),
+    (193, False): (9.32e8, 14, 0.480), (193, True): (7.78e9, 14, 1.00),
+    (200, False): (5.99e8, 15, 0.484), (200, True): (5.74e9, 15, 1.00),
+    (207, False): (1.74e7, 15, 0.489), (207, True): (1.93e8, 15, 1.00),
 }
 checked_opt = {}
-for t in (9, 13, 17, 67):
+for t in CHECKED_OPT_TS:
     (vw, (jw, lw)), (ve, (je, le)) = (best_checked_opt(t, sh) for sh in (False, True))
     vw, ve = exp(vw), exp(ve)
     checked_opt[t] = (vw, jw, lw, ve, je, le)
     print(f"{t:4d} | {vw:11.4g} | {jw:2d} | {lw:8.3g} | {ve:11.4g} | {je:2d} | {le:8.3g}")
-for t in (9, 13, 17, 67):
+for t in CHECKED_OPT_TS:
     for sharp, i in ((False, 0), (True, 3)):
         pw, pj, pl = checked_opt_printed[t, sharp]
         row = checked_opt[t]
@@ -406,6 +415,28 @@ for t, p in ((9, 3.43), (13, 5.98), (17, 10.4), (67, 7500)):
     bound(f"T = {t}, checked inputs, best floor, worst split: at least {p:g}", checked_opt[t][0], p, True)
 for t, p in ((9, 3.45), (13, 6.06), (17, 10.6), (67, 10000)):
     bound(f"T = {t}, checked inputs, best floor, equal pieces: at least {p:g}", checked_opt[t][3], p, True)
+for t, p in ((191, 9.4e8), (193, 9.3e8), (200, 5.9e8)):
+    bound(f"T = {t}, checked inputs, best floor, worst split: at least {p:g}", checked_opt[t][0], p, True)
+for t, p in ((191, 7.5e9), (193, 7.7e9), (200, 5.7e9)):
+    bound(f"T = {t}, checked inputs, best floor, equal pieces: at least {p:g}", checked_opt[t][3], p, True)
+
+
+def checked_peak(sharp, lo=100, hi=207):
+    """The T in [lo, hi] with the largest best-floor bound."""
+    return max(range(lo, hi + 1), key=lambda t: best_checked_opt(t, sharp)[0])
+
+
+peak_split, peak_equal = checked_peak(False), checked_peak(True)
+print(f"Peak of the best-floor bound: T = {peak_split} for every split, "
+      f"T = {peak_equal} at equal pieces")
+check("checked inputs, best floor: the bound peaks at T = 191 for every split", peak_split, 191, 3)
+check("checked inputs, best floor: the bound peaks at T = 193 at equal pieces", peak_equal, 193, 3)
+check("checked inputs, best floor: peak value for every split is 9.44e8",
+      exp(best_checked_opt(peak_split, False)[0]), 9.44e8, 3)
+check("checked inputs, best floor: peak value at equal pieces is 7.78e9",
+      exp(best_checked_opt(peak_equal, True)[0]), 7.78e9, 3)
+check("checked inputs, best floor: at lambda = 0.373 the side condition holds up to T = 35,124",
+      27 * 0.373 * WIDTH[1] ** 2 // (112 * BLUR ** 2 * TAU ** 2), 35124, 5)
 
 
 def checked_crossing(sharp):

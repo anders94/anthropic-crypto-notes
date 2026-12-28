@@ -77,42 +77,372 @@ ok   T = 17, joint cut, stock: once in 90 (89.681)
 ok   T = 9, local cut, stock, worst of 100 random challenges: once in 760 (754.29)
 Checked inputs, K = 8, blur 0.8
    T | worst split | equal pieces
-   9 |       2.923 |       3.453
-  13 |       4.738 |        6.06
-  17 |       7.651 |       10.63
-  67 |        1979 |   1.004e+04
-T = 67, worst split: kappa 8.5332, xi 0.6277, x 0.1459, b0 0.01793, c 1.29630
-T = 67, equal pieces: kappa 9.7155, xi 0.1860, x 0.1459, b0 0.01793, c 1.00000
-ok   T = 9, checked inputs, worst split: at least 2.9 (2.9226)
-ok   T = 13, checked inputs, worst split: at least 4.7 (4.7377)
-ok   T = 17, checked inputs, worst split: at least 7.6 (7.6509)
-ok   T = 67, checked inputs, worst split: at least 1900 (1978.8)
+   9 |       3.426 |       3.453
+  13 |        5.96 |        6.06
+  17 |       10.33 |       10.63
+  67 |        6454 |   1.004e+04
+T = 67, worst split: kappa 9.7155, xi 0.6277, x 0.1459, b0 0.01793, c 1.000000625
+T = 67, equal pieces: kappa 9.7155, xi 0.1860, x 0.1459, b0 0.01793, c 1.000000625
+ok   T = 9, checked inputs, worst split: at least 3.4 (3.4255)
+ok   T = 13, checked inputs, worst split: at least 5.9 (5.9604)
+ok   T = 17, checked inputs, worst split: at least 10.3 (10.332)
+ok   T = 67, checked inputs, worst split: at least 6400 (6454.4)
 ok   T = 9, checked inputs, equal pieces: at least 3.4 (3.4529)
 ok   T = 13, checked inputs, equal pieces: at least 6 (6.0603)
 ok   T = 17, checked inputs, equal pieces: at least 10.6 (10.63)
 ok   T = 67, checked inputs, equal pieces: at least 10000 (10039)
 ok   checked inputs: x at T = 67 is 0.146
 ok   checked inputs: b0 at blur 0.8 is 0.01793
-ok   checked inputs: kappa at T = 67 is 8.53
+ok   checked inputs: kappa at T = 67 is 9.72
 ok   checked inputs: xi at T = 67 is 0.628
-ok   checked inputs: kappa at equal pieces is 9.72
+ok   checked inputs: log c at T = 67 is 6.25e-7
 ok   checked inputs: xi at equal pieces is 0.186
-ok   checked inputs: 14 T blur^2 tau^2 stays under the narrower width squared up to T = 27,901
+ok   checked inputs: at lambda = 8/27, 14 T blur^2 tau^2 stays under the narrower width squared up to T = 27,901
 Best on a grid of blur 0.75 to 0.85 and K 7.90 to 8.08
    T | worst split | equal pieces
-   9 |       2.962 |       3.497
-  13 |       4.801 |        6.13
-  17 |       7.743 |       10.73
-  67 |        1999 |    1.02e+04
-ok   T = 9, checked inputs, best on the grid, worst split: at least 2.96 (2.962)
-ok   T = 13, checked inputs, best on the grid, worst split: at least 4.8 (4.8008)
-ok   T = 17, checked inputs, best on the grid, worst split: at least 7.74 (7.7435)
-ok   T = 67, checked inputs, best on the grid, worst split: at least 1998 (1998.5)
+   9 |       3.472 |       3.497
+  13 |       6.037 |        6.13
+  17 |       10.44 |       10.73
+  67 |        6488 |    1.02e+04
+ok   T = 9, checked inputs, best on the grid, worst split: at least 3.47 (3.4721)
+ok   T = 13, checked inputs, best on the grid, worst split: at least 6.03 (6.0367)
+ok   T = 17, checked inputs, best on the grid, worst split: at least 10.4 (10.443)
+ok   T = 67, checked inputs, best on the grid, worst split: at least 6480 (6488.2)
 ok   T = 9, checked inputs, best on the grid, equal pieces: at least 3.49 (3.4972)
 ok   T = 13, checked inputs, best on the grid, equal pieces: at least 6.13 (6.1304)
 ok   T = 17, checked inputs, best on the grid, equal pieces: at least 10.7 (10.726)
 ok   T = 67, checked inputs, best on the grid, equal pieces: at least 10200 (10204)
 ok   checked inputs: best on the grid stays within 2%
+Checked inputs with the best floor, K = 8, blur 0.8
+   T | worst split | J | lambda | equal pieces | J | lambda
+   9 |       3.433 |  2 |    0.373 |       3.453 |  2 |        1
+  13 |       5.989 |  2 |    0.375 |        6.06 |  2 |        1
+  17 |       10.42 |  2 |    0.378 |       10.63 |  2 |        1
+  25 |        31.2 |  2 |    0.382 |       32.58 |  2 |        1
+  35 |       119.9 |  3 |    0.388 |       130.3 |  3 |        1
+  67 |        7515 |  5 |    0.406 |   1.009e+04 |  5 |        1
+ 100 |   3.935e+05 |  8 |    0.425 |   7.405e+05 |  8 |        1
+ 150 |   7.321e+07 | 11 |    0.455 |   2.807e+08 | 11 |        1
+ 191 |   9.437e+08 | 14 |    0.479 |   7.568e+09 | 14 |        1
+ 193 |   9.324e+08 | 14 |     0.48 |   7.776e+09 | 14 |        1
+ 200 |   5.988e+08 | 15 |    0.484 |   5.739e+09 | 15 |        1
+ 207 |   1.744e+07 | 15 |    0.489 |   1.927e+08 | 15 |        1
+ok   checked inputs, best floor, T = 9, worst split: 3.43
+ok   checked inputs, best floor, T = 9, worst split: J = 2
+ok   checked inputs, best floor, T = 9, worst split: lambda 0.373
+ok   checked inputs, best floor, T = 9, equal pieces: 3.45
+ok   checked inputs, best floor, T = 9, equal pieces: J = 2
+ok   checked inputs, best floor, T = 9, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 13, worst split: 5.99
+ok   checked inputs, best floor, T = 13, worst split: J = 2
+ok   checked inputs, best floor, T = 13, worst split: lambda 0.375
+ok   checked inputs, best floor, T = 13, equal pieces: 6.06
+ok   checked inputs, best floor, T = 13, equal pieces: J = 2
+ok   checked inputs, best floor, T = 13, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 17, worst split: 10.4
+ok   checked inputs, best floor, T = 17, worst split: J = 2
+ok   checked inputs, best floor, T = 17, worst split: lambda 0.378
+ok   checked inputs, best floor, T = 17, equal pieces: 10.6
+ok   checked inputs, best floor, T = 17, equal pieces: J = 2
+ok   checked inputs, best floor, T = 17, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 25, worst split: 31.2
+ok   checked inputs, best floor, T = 25, worst split: J = 2
+ok   checked inputs, best floor, T = 25, worst split: lambda 0.382
+ok   checked inputs, best floor, T = 25, equal pieces: 32.6
+ok   checked inputs, best floor, T = 25, equal pieces: J = 2
+ok   checked inputs, best floor, T = 25, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 35, worst split: 120
+ok   checked inputs, best floor, T = 35, worst split: J = 3
+ok   checked inputs, best floor, T = 35, worst split: lambda 0.388
+ok   checked inputs, best floor, T = 35, equal pieces: 130
+ok   checked inputs, best floor, T = 35, equal pieces: J = 3
+ok   checked inputs, best floor, T = 35, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 67, worst split: 7510
+ok   checked inputs, best floor, T = 67, worst split: J = 5
+ok   checked inputs, best floor, T = 67, worst split: lambda 0.406
+ok   checked inputs, best floor, T = 67, equal pieces: 10100
+ok   checked inputs, best floor, T = 67, equal pieces: J = 5
+ok   checked inputs, best floor, T = 67, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 100, worst split: 393000
+ok   checked inputs, best floor, T = 100, worst split: J = 8
+ok   checked inputs, best floor, T = 100, worst split: lambda 0.425
+ok   checked inputs, best floor, T = 100, equal pieces: 740000
+ok   checked inputs, best floor, T = 100, equal pieces: J = 8
+ok   checked inputs, best floor, T = 100, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 150, worst split: 7.32e+07
+ok   checked inputs, best floor, T = 150, worst split: J = 11
+ok   checked inputs, best floor, T = 150, worst split: lambda 0.455
+ok   checked inputs, best floor, T = 150, equal pieces: 2.81e+08
+ok   checked inputs, best floor, T = 150, equal pieces: J = 11
+ok   checked inputs, best floor, T = 150, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 191, worst split: 9.44e+08
+ok   checked inputs, best floor, T = 191, worst split: J = 14
+ok   checked inputs, best floor, T = 191, worst split: lambda 0.479
+ok   checked inputs, best floor, T = 191, equal pieces: 7.57e+09
+ok   checked inputs, best floor, T = 191, equal pieces: J = 14
+ok   checked inputs, best floor, T = 191, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 193, worst split: 9.32e+08
+ok   checked inputs, best floor, T = 193, worst split: J = 14
+ok   checked inputs, best floor, T = 193, worst split: lambda 0.48
+ok   checked inputs, best floor, T = 193, equal pieces: 7.78e+09
+ok   checked inputs, best floor, T = 193, equal pieces: J = 14
+ok   checked inputs, best floor, T = 193, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 200, worst split: 5.99e+08
+ok   checked inputs, best floor, T = 200, worst split: J = 15
+ok   checked inputs, best floor, T = 200, worst split: lambda 0.484
+ok   checked inputs, best floor, T = 200, equal pieces: 5.74e+09
+ok   checked inputs, best floor, T = 200, equal pieces: J = 15
+ok   checked inputs, best floor, T = 200, equal pieces: lambda 1
+ok   checked inputs, best floor, T = 207, worst split: 1.74e+07
+ok   checked inputs, best floor, T = 207, worst split: J = 15
+ok   checked inputs, best floor, T = 207, worst split: lambda 0.489
+ok   checked inputs, best floor, T = 207, equal pieces: 1.93e+08
+ok   checked inputs, best floor, T = 207, equal pieces: J = 15
+ok   checked inputs, best floor, T = 207, equal pieces: lambda 1
+ok   T = 9, checked inputs, best floor, worst split: at least 3.43 (3.4333)
+ok   T = 13, checked inputs, best floor, worst split: at least 5.98 (5.989)
+ok   T = 17, checked inputs, best floor, worst split: at least 10.4 (10.418)
+ok   T = 67, checked inputs, best floor, worst split: at least 7500 (7514.7)
+ok   T = 9, checked inputs, best floor, equal pieces: at least 3.45 (3.4529)
+ok   T = 13, checked inputs, best floor, equal pieces: at least 6.06 (6.0603)
+ok   T = 17, checked inputs, best floor, equal pieces: at least 10.6 (10.63)
+ok   T = 67, checked inputs, best floor, equal pieces: at least 10000 (10093)
+ok   T = 191, checked inputs, best floor, worst split: at least 9.4e+08 (9.4372e+08)
+ok   T = 193, checked inputs, best floor, worst split: at least 9.3e+08 (9.3238e+08)
+ok   T = 200, checked inputs, best floor, worst split: at least 5.9e+08 (5.9882e+08)
+ok   T = 191, checked inputs, best floor, equal pieces: at least 7.5e+09 (7.5683e+09)
+ok   T = 193, checked inputs, best floor, equal pieces: at least 7.7e+09 (7.7759e+09)
+ok   T = 200, checked inputs, best floor, equal pieces: at least 5.7e+09 (5.739e+09)
+Peak of the best-floor bound: T = 191 for every split, T = 193 at equal pieces
+ok   checked inputs, best floor: the bound peaks at T = 191 for every split
+ok   checked inputs, best floor: the bound peaks at T = 193 at equal pieces
+ok   checked inputs, best floor: peak value for every split is 9.44e8
+ok   checked inputs, best floor: peak value at equal pieces is 7.78e9
+ok   checked inputs, best floor: at lambda = 0.373 the side condition holds up to T = 35,124
+ok   checked inputs, best floor, every split: nontrivial through T = 207
+ok   checked inputs, best floor, equal pieces: nontrivial through T = 207
+T = 207, best floor, every split: J 15, lambda 0.4887, kappa 29.3881, xi 3.6326, x 0.9893
+T = 207, best floor, equal pieces: J 15, lambda 1, kappa 29.9332, xi 1.7752, x 0.9893
+ok   checked inputs, best floor: J at T = 207 is 15
+ok   checked inputs, best floor: kappa at T = 207 is 29.4
+ok   checked inputs, best floor: xi at T = 207 is 3.63
+ok   checked inputs, best floor: xi at equal pieces at T = 207 is 1.78
+ok   checked inputs, best floor: x at T = 207 is 0.989
+ok   checked inputs, best floor: x at T = 208 is 1.001
+ok   checked inputs, best floor: at lambda = 1 the side condition holds up to T = 94,168
+Checked inputs for tilt-well key parts, K = 5.75, c0 = 0.2
+   T | J | worst split | equal pieces | kappa | main | tails, worst / equal | square, worst / equal | x
+   9 |  3 |       2.102 |       2.435 | 1.022 | 0.3597 | 0.0453 / 0.0247 | 0.0608 / 0.0176 | 0.01056
+  13 |  4 |       2.699 |       3.954 | 1.689 | 0.1847 | 0.0453 / 0.0247 | 0.1310 / 0.0371 | 0.01269
+  17 |  5 |       2.636 |       5.464 | 2.422 | 0.0887 | 0.0453 / 0.0247 | 0.2344 / 0.0644 | 0.01451
+  25 |  7 |       1.479 |       4.843 | 3.500 | 0.0302 | 0.0453 / 0.0247 | 0.5772 / 0.1444 | 0.01760
+  35 |  9 |      0.6392 |       2.833 | 4.500 | 0.0111 | 0.0453 / 0.0247 | 1.4436 / 0.3027 | 0.02082
+  67 | 15 |     0.03686 |      0.5676 | 7.500 | 0.0006 | 0.0453 / 0.0247 | 25.5414 / 1.6365 | 0.02881
+ok   T = 9, tilt-well key parts, checked inputs, worst split: at least 2.09 (2.1016)
+ok   T = 13, tilt-well key parts, checked inputs, worst split: at least 2.66 (2.6995)
+ok   T = 17, tilt-well key parts, checked inputs, worst split: at least 2.58 (2.6356)
+ok   T = 25, tilt-well key parts, checked inputs, worst split: at least 1.43 (1.4786)
+ok   T = 9, tilt-well key parts, checked inputs, equal pieces: at least 2.43 (2.4352)
+ok   T = 13, tilt-well key parts, checked inputs, equal pieces: at least 3.93 (3.9537)
+ok   T = 17, tilt-well key parts, checked inputs, equal pieces: at least 5.4 (5.4636)
+ok   T = 25, tilt-well key parts, checked inputs, equal pieces: at least 4.73 (4.8427)
+ok   T = 35, tilt-well key parts, checked inputs, equal pieces: at least 2.74 (2.8326)
+ok   tilt-well checked inputs: T = 35, worst split, 0.639
+ok   tilt-well checked inputs: T = 67, worst split, 0.0369
+ok   tilt-well checked inputs: T = 67, equal pieces, 0.568
+ok   tilt-well checked inputs: b0 0.02912046
+ok   tilt-well checked inputs: x at T = 9 is 0.01056
+ok   tilt-well checked inputs: kappa at T = 9 is 1.022
+ok   tilt-well checked inputs: tails at T = 9, worst split, 0.0453
+ok   tilt-well checked inputs: square at T = 9, worst split, 0.0608
+ok   tilt-well checked inputs: tails at T = 9, equal pieces, 0.0247
+ok   tilt-well checked inputs: square at T = 9, equal pieces, 0.0176
+Checked inputs for tilt-well key parts on narrower intervals, K = 5.75, c0 = 0.2
+ eta |   T | worst split | equal pieces | delta
+   1 |   9 |       1.229 |       1.248 | 0.250000
+   1 |  13 |       1.379 |       1.412 | 0.250000
+   1 |  17 |       1.556 |       1.615 | 0.250000
+   1 |  25 |       1.994 |       2.179 | 0.250000
+   1 |  35 |        2.62 |       3.289 | 0.250000
+   1 |  67 |       2.127 |       6.276 | 0.250000
+   2 |   9 |       1.478 |       1.535 | 0.216667
+   2 |  13 |       1.828 |       1.971 | 0.216667
+   2 |  17 |       2.245 |       2.594 | 0.216667
+   2 |  25 |        2.89 |       4.449 | 0.216667
+   2 |  35 |       2.451 |       6.197 | 0.216667
+   2 |  67 |      0.5556 |       2.662 | 0.216667
+   3 |   9 |       1.775 |       1.921 | 0.208333
+   3 |  13 |       2.344 |       2.825 | 0.208333
+   3 |  17 |       2.785 |       4.116 | 0.208333
+   3 |  25 |       2.373 |       6.017 | 0.208333
+   3 |  35 |       1.264 |       4.666 | 0.208333
+   3 |  67 |      0.1529 |       1.166 | 0.208333
+   4 |   9 |       2.102 |       2.435 | 0.205000
+   4 |  13 |       2.699 |       3.954 | 0.205000
+   4 |  17 |       2.636 |       5.464 | 0.205000
+   4 |  25 |       1.479 |       4.843 | 0.205000
+   4 |  35 |      0.6392 |       2.833 | 0.205000
+   4 |  67 |     0.03686 |      0.5676 | 0.205000
+ok   tilt-well eta = 1, T = 9, worst split: 1.23
+ok   tilt-well eta = 1, T = 9, equal pieces: 1.25
+ok   tilt-well eta = 1, T = 13, worst split: 1.38
+ok   tilt-well eta = 1, T = 13, equal pieces: 1.41
+ok   tilt-well eta = 1, T = 17, worst split: 1.56
+ok   tilt-well eta = 1, T = 17, equal pieces: 1.62
+ok   tilt-well eta = 1, T = 25, worst split: 1.99
+ok   tilt-well eta = 1, T = 25, equal pieces: 2.18
+ok   tilt-well eta = 1, T = 35, worst split: 2.62
+ok   tilt-well eta = 1, T = 35, equal pieces: 3.29
+ok   tilt-well eta = 1, T = 67, worst split: 2.13
+ok   tilt-well eta = 1, T = 67, equal pieces: 6.28
+ok   tilt-well eta = 2, T = 9, worst split: 1.48
+ok   tilt-well eta = 2, T = 9, equal pieces: 1.54
+ok   tilt-well eta = 2, T = 13, worst split: 1.83
+ok   tilt-well eta = 2, T = 13, equal pieces: 1.97
+ok   tilt-well eta = 2, T = 17, worst split: 2.24
+ok   tilt-well eta = 2, T = 17, equal pieces: 2.59
+ok   tilt-well eta = 2, T = 25, worst split: 2.89
+ok   tilt-well eta = 2, T = 25, equal pieces: 4.45
+ok   tilt-well eta = 2, T = 35, worst split: 2.45
+ok   tilt-well eta = 2, T = 35, equal pieces: 6.2
+ok   tilt-well eta = 2, T = 67, worst split: 0.556
+ok   tilt-well eta = 2, T = 67, equal pieces: 2.66
+ok   tilt-well eta = 3, T = 9, worst split: 1.78
+ok   tilt-well eta = 3, T = 9, equal pieces: 1.92
+ok   tilt-well eta = 3, T = 13, worst split: 2.34
+ok   tilt-well eta = 3, T = 13, equal pieces: 2.83
+ok   tilt-well eta = 3, T = 17, worst split: 2.79
+ok   tilt-well eta = 3, T = 17, equal pieces: 4.12
+ok   tilt-well eta = 3, T = 25, worst split: 2.37
+ok   tilt-well eta = 3, T = 25, equal pieces: 6.02
+ok   tilt-well eta = 3, T = 35, worst split: 1.26
+ok   tilt-well eta = 3, T = 35, equal pieces: 4.67
+ok   tilt-well eta = 3, T = 67, worst split: 0.153
+ok   tilt-well eta = 3, T = 67, equal pieces: 1.17
+ok   tilt-well eta = 4, T = 9, worst split: 2.1
+ok   tilt-well eta = 4, T = 9, equal pieces: 2.44
+ok   tilt-well eta = 4, T = 13, worst split: 2.7
+ok   tilt-well eta = 4, T = 13, equal pieces: 3.95
+ok   tilt-well eta = 4, T = 17, worst split: 2.64
+ok   tilt-well eta = 4, T = 17, equal pieces: 5.46
+ok   tilt-well eta = 4, T = 25, worst split: 1.48
+ok   tilt-well eta = 4, T = 25, equal pieces: 4.84
+ok   tilt-well eta = 4, T = 35, worst split: 0.639
+ok   tilt-well eta = 4, T = 35, equal pieces: 2.83
+ok   tilt-well eta = 4, T = 67, worst split: 0.0369
+ok   tilt-well eta = 4, T = 67, equal pieces: 0.568
+ok   tilt-well delta at eta = 1: 0.250000
+ok   tilt-well delta at eta = 2: 0.216667
+ok   tilt-well delta at eta = 3: 0.208333
+ok   tilt-well delta at eta = 4: 0.205000
+ok   tilt-well variance at eta = 1: 0.666667
+ok   tilt-well variance at eta = 2: 2.000000
+ok   tilt-well variance at eta = 3: 4.000000
+ok   tilt-well variance at eta = 4: 6.666667
+ok   tilt-well eta = 1, every split: nontrivial through T = 94
+ok   tilt-well eta = 1, equal pieces: nontrivial through T = 172
+ok   tilt-well eta = 2, every split: nontrivial through T = 54
+ok   tilt-well eta = 2, equal pieces: nontrivial through T = 100
+ok   tilt-well eta = 3, every split: nontrivial through T = 38
+ok   tilt-well eta = 3, equal pieces: nontrivial through T = 71
+ok   tilt-well eta = 4, every split: nontrivial through T = 29
+ok   tilt-well eta = 4, equal pieces: nontrivial through T = 55
+ok   tilt-well eta = 1: r_m < 1 at lambda = 8/27 up to T = 222222
+ok   tilt-well eta = 2: r_m < 1 at lambda = 8/27 up to T = 74074
+ok   tilt-well eta = 3: r_m < 1 at lambda = 8/27 up to T = 37037
+ok   tilt-well eta = 4: r_m < 1 at lambda = 8/27 up to T = 22222
+Checked inputs for tilt-well key parts with the best floor, eta = 4
+   T | worst split | J | lambda | equal pieces | J | lambda
+    9 |       2.239 |  2 |     0.51 |       2.435 |  3 |        1
+   13 |       3.234 |  4 |    0.586 |       3.954 |  4 |        1
+   17 |       4.155 |  4 |    0.893 |       5.464 |  5 |        1
+   25 |       5.234 |  5 |     1.69 |       6.048 |  6 |     1.65
+   35 |       5.826 |  6 |     3.17 |        6.28 |  6 |     3.22
+   67 |       6.397 |  6 |     11.6 |        6.53 |  6 |     11.7
+  100 |       6.518 |  6 |     25.9 |        6.58 |  6 |       26
+  200 |       6.506 |  6 |      104 |       6.521 |  6 |      104
+ 1000 |       5.804 |  7 | 2.58e+03 |       5.805 |  7 | 2.58e+03
+10000 |       3.099 |  7 | 2.58e+05 |       3.099 |  7 | 2.58e+05
+ok   tilt-well best floor, T = 9, worst split: 2.24
+ok   tilt-well best floor, T = 9, worst split: J = 2
+ok   tilt-well best floor, T = 9, worst split: lambda 0.51
+ok   tilt-well best floor, T = 9, equal pieces: 2.44
+ok   tilt-well best floor, T = 9, equal pieces: J = 3
+ok   tilt-well best floor, T = 9, equal pieces: lambda 1
+ok   tilt-well best floor, T = 13, worst split: 3.23
+ok   tilt-well best floor, T = 13, worst split: J = 4
+ok   tilt-well best floor, T = 13, worst split: lambda 0.586
+ok   tilt-well best floor, T = 13, equal pieces: 3.95
+ok   tilt-well best floor, T = 13, equal pieces: J = 4
+ok   tilt-well best floor, T = 13, equal pieces: lambda 1
+ok   tilt-well best floor, T = 17, worst split: 4.15
+ok   tilt-well best floor, T = 17, worst split: J = 4
+ok   tilt-well best floor, T = 17, worst split: lambda 0.893
+ok   tilt-well best floor, T = 17, equal pieces: 5.46
+ok   tilt-well best floor, T = 17, equal pieces: J = 5
+ok   tilt-well best floor, T = 17, equal pieces: lambda 1
+ok   tilt-well best floor, T = 25, worst split: 5.23
+ok   tilt-well best floor, T = 25, worst split: J = 5
+ok   tilt-well best floor, T = 25, worst split: lambda 1.69
+ok   tilt-well best floor, T = 25, equal pieces: 6.05
+ok   tilt-well best floor, T = 25, equal pieces: J = 6
+ok   tilt-well best floor, T = 25, equal pieces: lambda 1.65
+ok   tilt-well best floor, T = 35, worst split: 5.83
+ok   tilt-well best floor, T = 35, worst split: J = 6
+ok   tilt-well best floor, T = 35, worst split: lambda 3.17
+ok   tilt-well best floor, T = 35, equal pieces: 6.28
+ok   tilt-well best floor, T = 35, equal pieces: J = 6
+ok   tilt-well best floor, T = 35, equal pieces: lambda 3.22
+ok   tilt-well best floor, T = 67, worst split: 6.4
+ok   tilt-well best floor, T = 67, worst split: J = 6
+ok   tilt-well best floor, T = 67, worst split: lambda 11.6
+ok   tilt-well best floor, T = 67, equal pieces: 6.53
+ok   tilt-well best floor, T = 67, equal pieces: J = 6
+ok   tilt-well best floor, T = 67, equal pieces: lambda 11.7
+ok   tilt-well best floor, T = 100, worst split: 6.52
+ok   tilt-well best floor, T = 100, worst split: J = 6
+ok   tilt-well best floor, T = 100, worst split: lambda 25.9
+ok   tilt-well best floor, T = 100, equal pieces: 6.58
+ok   tilt-well best floor, T = 100, equal pieces: J = 6
+ok   tilt-well best floor, T = 100, equal pieces: lambda 26
+ok   tilt-well best floor, T = 200, worst split: 6.51
+ok   tilt-well best floor, T = 200, worst split: J = 6
+ok   tilt-well best floor, T = 200, worst split: lambda 104
+ok   tilt-well best floor, T = 200, equal pieces: 6.52
+ok   tilt-well best floor, T = 200, equal pieces: J = 6
+ok   tilt-well best floor, T = 200, equal pieces: lambda 104
+ok   tilt-well best floor, T = 1000, worst split: 5.8
+ok   tilt-well best floor, T = 1000, worst split: J = 7
+ok   tilt-well best floor, T = 1000, worst split: lambda 2580
+ok   tilt-well best floor, T = 1000, equal pieces: 5.81
+ok   tilt-well best floor, T = 1000, equal pieces: J = 7
+ok   tilt-well best floor, T = 1000, equal pieces: lambda 2580
+ok   tilt-well best floor, T = 10000, worst split: 3.1
+ok   tilt-well best floor, T = 10000, worst split: J = 7
+ok   tilt-well best floor, T = 10000, worst split: lambda 258000
+ok   tilt-well best floor, T = 10000, equal pieces: 3.1
+ok   tilt-well best floor, T = 10000, equal pieces: J = 7
+ok   tilt-well best floor, T = 10000, equal pieces: lambda 258000
+ok   T = 9, tilt-well checked inputs, best floor, worst split: at least 2.23 (2.2386)
+ok   T = 13, tilt-well checked inputs, best floor, worst split: at least 3.22 (3.2336)
+ok   T = 17, tilt-well checked inputs, best floor, worst split: at least 4.14 (4.1545)
+ok   T = 25, tilt-well checked inputs, best floor, worst split: at least 5.21 (5.2343)
+ok   T = 35, tilt-well checked inputs, best floor, worst split: at least 5.8 (5.8265)
+ok   T = 67, tilt-well checked inputs, best floor, worst split: at least 6.38 (6.3965)
+ok   T = 9, tilt-well checked inputs, best floor, equal pieces: at least 2.43 (2.4352)
+ok   T = 13, tilt-well checked inputs, best floor, equal pieces: at least 3.94 (3.9537)
+ok   T = 17, tilt-well checked inputs, best floor, equal pieces: at least 5.44 (5.4636)
+ok   T = 25, tilt-well checked inputs, best floor, equal pieces: at least 6.03 (6.048)
+ok   T = 35, tilt-well checked inputs, best floor, equal pieces: at least 6.26 (6.2797)
+ok   T = 67, tilt-well checked inputs, best floor, equal pieces: at least 6.51 (6.5298)
+ok   tilt-well best floor, eta = 1, every split: nontrivial through T = 32236
+ok   tilt-well best floor, eta = 1, equal pieces: nontrivial through T = 32242
+ok   tilt-well best floor, eta = 2, every split: nontrivial through T = 32236
+ok   tilt-well best floor, eta = 2, equal pieces: nontrivial through T = 32242
+ok   tilt-well best floor, eta = 3, every split: nontrivial through T = 32236
+ok   tilt-well best floor, eta = 3, equal pieces: nontrivial through T = 32242
+ok   tilt-well best floor, eta = 4, every split: nontrivial through T = 32236
+ok   tilt-well best floor, eta = 4, equal pieces: nontrivial through T = 32242
 Ranges
 ok   at b0 = 0.01853, kappa reaches 3/2 after T = 106
 ok   kappa reaches 2/3 after T = 18
@@ -122,7 +452,7 @@ ok   beyond the cap, e^(0.568 T) at T = 50
 ok   beyond the cap, e^(0.267 T) at T = 300
 Side conditions
 ok   14 T sigma^2 tau^2 stays under the narrower width squared up to T = 36,443
-ok   57 T rho^2 tau^2 stays under it up to T = 657
+ok   r_m < 1 at lambda = 8/27 stays under it up to T = 22,222
 ok   2 sigma^2 is 0.49 of 1.41^2
 ok   ripple 6.3e-5
 ok   blur 1.45
