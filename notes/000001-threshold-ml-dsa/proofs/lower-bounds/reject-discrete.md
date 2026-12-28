@@ -195,7 +195,7 @@ The first product is at least $`b_0^2`$ by the key-wide condition, and the secon
 
 **The end.** Steps 2 to 4 give $`p \le (1 + \eta)e^{\xi - \kappa} + (1 + 1/\eta)(1 + \sqrt{V\beta})^2 T\varepsilon p`$. Take $`\eta = x/(1 - x)`$. Then $`1 + \eta = 1/(1 - x)`$ and the second term is $`xp`$, because $`x = \sqrt{T\varepsilon}(1 + \sqrt{V\beta})`$. Hence $`p \le e^{\xi - \kappa}/(1 - x)^2`$. $`\square`$
 
-At $`\varepsilon = 2^{-64}`$, widths 124,000 and 24,500, the hard pair $`(6.3, 1.41)`$, block shares $`11/28`$ and $`17/28`$ split evenly over their 5 and 6 polynomials, $`\varsigma = 0.8`$ and $`K = 8`$, Theorem 3 at $`\lambda = 8/27`$ gives at least 3.4, 5.9, 10.3 and 6,400 attempts at $`T = 9, 13, 17, 67`$ for every split, and at least 3.4, 6.0, 10.6 and 10,000 at equal pieces. The order is $`J = 2`$ for the first three and $`J = 6`$ for $`T = 67`$. At $`T = 67`$ both splits have $`\kappa = 9.72`$, $`x = 0.146`$, $`b_0 = 0.01793`$ and $`c = 1.0000006`$; $`\xi = 0.628`$ for every split and $`0.186`$ for equal pieces. The side conditions hold: $`2\varsigma^2 = 1.28 \le 1.41^2`$, and at $`\lambda = 8/27`$ the condition $`14T\varsigma^2\tau^2 \le (27\lambda/8)\cdot 24,500^2`$ holds up to $`T = 27,901`$. The best $`K`$ and $`\varsigma`$ on a grid from 7.90 to 8.08 and 0.75 to 0.85 raise the counts by under 2%.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
+At $`\varepsilon = 2^{-64}`$, widths 124,000 and 24,500, the hard pair $`(6.3, 1.41)`$, block shares $`11/28`$ and $`17/28`$ split evenly over their 5 and 6 polynomials, $`\varsigma = 0.8`$ and $`K = 8`$, Theorem 3 at $`\lambda = 8/27`$ gives at least 3.4, 5.9, 10.3 and 6,400 attempts at $`T = 9, 13, 17, 67`$ for every split, and at least 3.4, 6.0, 10.6 and 10,000 at equal pieces. The order is $`J = 2`$ for the first three and $`J = 6`$ for $`T = 67`$. At $`T = 67`$ both splits have $`\kappa = 9.72`$, $`x = 0.146`$, $`b_0 = 0.01793`$ and $`c = 1.0000006`$; $`\xi = 0.628`$ for every split and $`0.186`$ for equal pieces. The side conditions hold: $`2\varsigma^2 = 1.28 \le 1.41^2`$, and at $`\lambda = 8/27`$ the condition $`14T\varsigma^2\tau^2 \le (27\lambda/8)\cdot 24,500^2`$ holds up to $`T = 27,901`$. At fixed $`J`$ and $`\lambda = 8/27`$, the best $`K`$ and $`\varsigma`$ on a grid from 7.90 to 8.08 and 0.75 to 0.85 raise the counts by under 2%.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
 
 **Best floor.** Choosing the integer $`J`$ and the floor $`\lambda`$ to maximize the bound gives Table 2. At $`T = 9, 13, 17, 67`$ this is at least 3.43, 5.98, 10.4 and 7,500 attempts for every split, and at least 3.45, 6.06, 10.6 and 10,000 at equal pieces. The order is $`J = 2, 2, 2, 5`$, with $`\lambda = 0.373, 0.375, 0.378, 0.406`$ for every split. At equal pieces the bound is flat for $`\lambda \le 1 + 9T/\sigma_m^2`$, so the floor is inactive and we quote $`\lambda = 1`$. At $`T = 67`$ the best split has $`\kappa = 9.70`$, $`\xi = 0.458`$, $`x = 0.146`$, $`b_0 = 0.01793`$ and $`c = 1.0048`$, while equal pieces have $`\kappa = 9.72`$, $`\xi = 0.186`$ and $`c = 1.0000006`$. The side condition is weaker than at $`\lambda = 8/27`$: at $`\lambda = 0.373`$ it holds up to $`T = 35,124`$, and at $`\lambda = 1`$ up to $`T = 94,168`$. The bound grows with $`T`$ to a peak of $`9.44 \cdot 10^8`$ attempts at $`T = 191`$ for every split and $`7.78 \cdot 10^9`$ at $`T = 193`$ at equal pieces, with $`J = 14`$ and $`\lambda = 0.479`$ or $`1`$. It stays positive through $`T = 207`$ for every split and at equal pieces, and fails at $`T = 208`$ because $`x = 1.001 \gt 1`$; the floor does not change this range. At $`T = 207`$ the best $`J`$ is 15, with $`\kappa = 29.4`$, $`\xi = 3.63`$ and $`x = 0.989`$ for every split, and $`\xi = 1.78`$ at equal pieces, giving $`1.7 \cdot 10^7`$ and $`1.9 \cdot 10^8`$ attempts.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
 
@@ -215,6 +215,45 @@ At $`\varepsilon = 2^{-64}`$, widths 124,000 and 24,500, the hard pair $`(6.3, 1
 | 207 | 17,400,000 | 15 | 0.489 | 193,000,000 | 15 | 1.00 |
 
 **Table 2.** Attempts for one pass under checked inputs for discrete Gaussian key parts, choosing the integer $`J`$ and the floor $`\lambda`$ to maximize. The parameters are those of the paragraph above. At equal pieces the floor is inactive and we quote $`\lambda = 1`$. Entries are rounded to three significant figures.
+
+**All four parameters.** Choosing $`K`$, $`\varsigma`$, the integer $`J`$ and the floor $`\lambda`$ to maximize the bound gives Table 3. The best blur $`\varsigma`$ rises with $`T`$ and sits at the upper limit $`\rho_0/\sqrt{2} = 0.9970`$ from about $`T = 10^6`$ onward. The best $`J`$ grows with $`T`$ up to a few hundred at $`T \approx 10^3`$ and then falls back to 2, while the best $`K`$ rises from about 7.8 at small $`T`$ to just over 8 at $`T = 207`$ and then falls, reaching about 1.2 at the cutoff. The bound peaks at $`5.41 \cdot 10^{40}`$ attempts at $`T = 1324`$ for equal pieces, with $`K = 7.85`$, $`\varsigma = 0.868`$, $`J = 91`$ and $`\lambda = 1`$, and at $`4.72 \cdot 10^{34}`$ attempts at $`T = 2979`$ for every split, with $`K = 7.76`$, $`\varsigma = 0.892`$, $`J = 78`$ and $`\lambda = 6.25`$. It stays above one through $`T = 1,517,834`$ for every split and through $`T = 1,518,514`$ at equal pieces, and fails at the next $`T`$ in each case, at $`0.99997`$ and $`0.99996`$ attempts. At the last $`T`$ the best parameters are $`K \approx 1.17`$, $`\varsigma = \rho_0/\sqrt{2}`$, $`J = 2`$ and $`\lambda \approx 8.2 \cdot 10^7`$, with $`x = 0.667 \lt 1`$; the bound crosses one where the optimized exponent reaches zero, not where $`x`$ reaches one.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
+
+| $`T`$ | pieces | attempts | $`K`$ | $`\varsigma`$ | $`J`$ | $`\lambda`$ |
+|-|-|-|-|-|-|-|
+| 9 | every split | 3.48 | 7.831 | 0.7562 | 2 | 0.3725 |
+| 9 | equal pieces | 3.50 | 7.833 | 0.7572 | 2 | 1.00 |
+| 17 | every split | 10.5 | 7.895 | 0.7740 | 2 | 0.3770 |
+| 17 | equal pieces | 10.7 | 7.899 | 0.7756 | 2 | 1.00 |
+| 35 | every split | 120 | 7.959 | 0.7930 | 3 | 0.3876 |
+| 35 | equal pieces | 130 | 7.967 | 0.7959 | 3 | 1.00 |
+| 67 | every split | 7,590 | 8.003 | 0.8086 | 5 | 0.4072 |
+| 67 | equal pieces | 10,300 | 8.019 | 0.8131 | 5 | 1.00 |
+| 100 | every split | 426,000 | 8.022 | 0.8175 | 8 | 0.4281 |
+| 100 | equal pieces | 825,000 | 8.044 | 0.8231 | 8 | 1.00 |
+| 150 | every split | 124,000,000 | 8.030 | 0.8259 | 11 | 0.4610 |
+| 150 | equal pieces | 516,000,000 | 8.061 | 0.8326 | 11 | 1.00 |
+| 191 | every split | 8,980,000,000 | 8.029 | 0.8308 | 14 | 0.4889 |
+| 191 | equal pieces | 82,700,000,000 | 8.066 | 0.8379 | 14 | 1.00 |
+| 207 | every split | 44,000,000,000 | 8.028 | 0.8324 | 15 | 0.5001 |
+| 207 | equal pieces | 571,000,000,000 | 8.067 | 0.8396 | 15 | 1.00 |
+| 500 | every split | 2.27e20 | 7.975 | 0.8497 | 32 | 0.7404 |
+| 500 | equal pieces | 1.01e25 | 8.031 | 0.8557 | 36 | 1.00 |
+| 1000 | every split | 7.26e28 | 7.899 | 0.8646 | 53 | 1.287 |
+| 1000 | equal pieces | 2.14e38 | 7.925 | 0.8649 | 70 | 1.00 |
+| 1324 | every split | 3.49e31 | 7.863 | 0.8712 | 62 | 1.760 |
+| 1324 | equal pieces | 5.41e40 | 7.853 | 0.8677 | 91 | 1.00 |
+| 2979 | every split | 4.72e34 | 7.757 | 0.8924 | 78 | 6.249 |
+| 2979 | equal pieces | 8.83e36 | 7.751 | 0.8912 | 87 | 5.290 |
+| 10000 | every split | 4.30e31 | 7.612 | 0.9269 | 75 | 74.53 |
+| 10000 | equal pieces | 6.25e31 | 7.612 | 0.9269 | 75 | 74.89 |
+| 100000 | every split | 8.47e23 | 7.327 | 0.9906 | 57 | 11,210 |
+| 100000 | equal pieces | 8.94e23 | 7.329 | 0.9908 | 57 | 11,230 |
+| 1000000 | every split | 67,900,000 | 4.356 | 0.9970 | 20 | 3,251,000 |
+| 1000000 | equal pieces | 81,500,000 | 4.355 | 0.9970 | 20 | 3,279,000 |
+| 1500000 | every split | 1.77 | 1.257 | 0.9970 | 2 | 90,410,000 |
+| 1500000 | equal pieces | 1.81 | 1.255 | 0.9970 | 2 | 91,360,000 |
+
+**Table 3.** Attempts for one pass under checked inputs for discrete Gaussian key parts, choosing $`K`$, $`\varsigma`$, the integer $`J`$ and the floor $`\lambda`$ to maximize. The other parameters are those of the paragraph above. At equal pieces the floor is inactive where $`\lambda = 1`$ is quoted. Entries are rounded to three significant figures, and $`K`$, $`\varsigma`$ and $`\lambda`$ to four.
 
 **Key parts drawn like ML-DSA keys.** A variant of the argument covers key parts that tilt well. Let all coefficients on polynomial $`m`$ tilt well with $`\rho_m`$ and $`\delta`$, and put $`B_m = n\tau\rho_m^2/\sigma_m^2`$. Take weights $`w_m \gt 0`$ that sum to 1, with $`2J\tau w_m \lt nT`$ for an integer $`J \ge 2`$, and ask that
 
@@ -335,7 +374,7 @@ The condition $`r_m \lt 1`$ and $`v_{jm} \ge \lambda\sigma_m^2/T`$ give $`\rho_m
 
 **The end.** Take $`\eta = x/(1 - x)`$ in the lift. Then $`1 + \eta = 1/(1 - x)`$ and $`(1 + 1/\eta)(1 + e^{K^2/2})^2T\varepsilon = x`$. Integrating the lift and using $`\int\mathcal E(\mathbf z)\,d\mathbf z \le T\varepsilon p`$ gives $`p \le e^{T\bar n/2^{112}}U/(1 - x) + xp`$, hence $`p \le e^{T\bar n/2^{112}}U/(1 - x)^2`$. $`\square`$
 
-For key parts uniform on $`[-4, 4]`$, the lemma gives $`\rho_m^2 = 20/3`$ and $`\delta = 0.205`$ on every polynomial. At $`\varepsilon = 2^{-64}`$, widths 124,000 and 24,500, block weights 0.005 and 0.995 split evenly over their 5 and 6 polynomials, $`K = 5.75`$ and $`c_0 = 0.2`$, the theorem gives the counts of Table 3.
+For key parts uniform on $`[-4, 4]`$, the lemma gives $`\rho_m^2 = 20/3`$ and $`\delta = 0.205`$ on every polynomial. At $`\varepsilon = 2^{-64}`$, widths 124,000 and 24,500, block weights 0.005 and 0.995 split evenly over their 5 and 6 polynomials, $`K = 5.75`$ and $`c_0 = 0.2`$, the theorem gives the counts of Table 4.
 
 | $`T`$ | $`J`$ | every split | equal pieces |
 |-|-|-|-|
@@ -346,11 +385,11 @@ For key parts uniform on $`[-4, 4]`$, the lemma gives $`\rho_m^2 = 20/3`$ and $`
 | 35 | 9 | 0.639 | 2.83 |
 | 67 | 15 | 0.0369 | 0.568 |
 
-**Table 3.** Attempts for one pass under checked inputs for key parts uniform on $`[-4, 4]`$, with $`\lambda = 8/27`$. The block weights are 0.005 on $`\mathbf s_1`$ and 0.995 on $`\mathbf s_2`$, split evenly over their 5 and 6 polynomials; $`b_0 = 0.02912`$. Entries below 1 give no bound.
+**Table 4.** Attempts for one pass under checked inputs for key parts uniform on $`[-4, 4]`$, with $`\lambda = 8/27`$. The block weights are 0.005 on $`\mathbf s_1`$ and 0.995 on $`\mathbf s_2`$, split evenly over their 5 and 6 polynomials; $`b_0 = 0.02912`$. Entries below 1 give no bound.
 
 At $`\lambda = 8/27`$ the square term grows as $`e^{0.87T^2\sum_m B_m}`$, since $`1/(1 - r_m) \le 1.031`$, and limits the theorem to moderate $`T`$. At $`T = 9`$ the pieces are $`\kappa = 1.02`$, main $`0.360`$, tails $`0.0453`$ (every split) or $`0.0247`$ (equal pieces), square $`0.0608`$ or $`0.0176`$, and $`x = 0.0106`$; at $`T = 25`$ the cap $`\kappa = J/2 = 3.5`$ binds, and the square term is $`0.577`$ or $`0.144`$. At $`T = 35`$ the square term is $`1.44`$ for every split and $`0.303`$ at equal pieces, and at $`T = 67`$ it is $`25.5`$ and $`1.64`$. Thus the tabulated counts give a nontrivial bound for every split through $`T = 25`$ and at equal pieces through $`T = 35`$, and are vacuous at $`T = 67`$. The side conditions hold: $`2J\tau w_m \lt nT`$, and $`r_m \lt 1`$ at $`\lambda = 8/27`$ up to $`T = 22,222`$ for $`\eta = 4`$ (and up to $`T = 222,222, 74,074, 37,037, 22,222`$ for $`\eta = 1, 2, 3, 4`$).<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
 
-The lemma also covers narrower key parts: ML-DSA-44 and ML-DSA-87 have $`\eta = 2`$, and $`\eta = 1, 3`$ lie between. At the same parameters, Table 4 gives the counts. Narrower key parts have smaller $`\rho^2`$ and slightly larger $`\delta`$, so the main term is weaker at small $`T`$ but the square term shrinks faster; the theorem then stays useful to larger $`T`$.
+The lemma also covers narrower key parts: ML-DSA-44 and ML-DSA-87 have $`\eta = 2`$, and $`\eta = 1, 3`$ lie between. At the same parameters, Table 5 gives the counts. Narrower key parts have smaller $`\rho^2`$ and slightly larger $`\delta`$, so the main term is weaker at small $`T`$ but the square term shrinks faster; the theorem then stays useful to larger $`T`$.
 
 | $`\eta`$ | $`T = 9`$ | 13 | 17 | 25 | 35 | 67 |
 |-|-|-|-|-|-|-|
@@ -359,11 +398,11 @@ The lemma also covers narrower key parts: ML-DSA-44 and ML-DSA-87 have $`\eta = 
 | 3 | 1.78 / 1.92 | 2.34 / 2.83 | 2.79 / 4.12 | 2.37 / 6.02 | 1.26 / 4.67 | 0.153 / 1.17 |
 | 4 | 2.10 / 2.44 | 2.70 / 3.95 | 2.64 / 5.46 | 1.48 / 4.84 | 0.639 / 2.83 | 0.0369 / 0.568 |
 
-**Table 4.** Attempts for one pass under checked inputs for key parts uniform on $`[-\eta, \eta]`$, with every split / equal pieces, at $`\lambda = 8/27`$. The other parameters, including $`J`$, are those of Table 3. The bending constant is $`\delta = 0.25, 13/60, 5/24, 0.205`$ for $`\eta = 1, 2, 3, 4`$.
+**Table 5.** Attempts for one pass under checked inputs for key parts uniform on $`[-\eta, \eta]`$, with every split / equal pieces, at $`\lambda = 8/27`$. The other parameters, including $`J`$, are those of Table 4. The bending constant is $`\delta = 0.25, 13/60, 5/24, 0.205`$ for $`\eta = 1, 2, 3, 4`$.
 
 Choosing the integer $`J`$ to maximize the bound, the theorem is nontrivial through $`T = 94, 54, 38, 29`$ for every split and through $`T = 172, 100, 71, 55`$ at equal pieces for $`\eta = 1, 2, 3, 4`$. The side condition $`r_m \lt 1`$ at $`\lambda = 8/27`$ holds up to $`T = 222,222, 74,074, 37,037, 22,222`$ for these $`\eta`$.
 
-**Best floor.** For fixed $`T, J, \eta`$ and split, the bound is unimodal in $`\log\lambda`$, so $`\lambda`$ can be chosen numerically. At $`\eta = 4`$, choosing both $`J`$ and $`\lambda`$ to maximize gives Table 5.
+**Best floor.** For fixed $`T, J, \eta`$ and split, the bound is unimodal in $`\log\lambda`$, so $`\lambda`$ can be chosen numerically. At $`\eta = 4`$, choosing both $`J`$ and $`\lambda`$ to maximize gives Table 6.
 
 | $`T`$ | every split | $`J`$ | $`\lambda`$ | equal pieces | $`J`$ | $`\lambda`$ |
 |-|-|-|-|-|-|-|
@@ -378,7 +417,7 @@ Choosing the integer $`J`$ to maximize the bound, the theorem is nontrivial thro
 | 1000 | 5.80 | 7 | 2580 | 5.81 | 7 | 2580 |
 | 10000 | 3.10 | 7 | 258000 | 3.10 | 7 | 258000 |
 
-**Table 5.** Attempts for one pass under checked inputs for key parts uniform on $`[-4, 4]`$, choosing the integer $`J`$ and the floor $`\lambda`$ to maximize. The other parameters are those of Table 3.
+**Table 6.** Attempts for one pass under checked inputs for key parts uniform on $`[-4, 4]`$, choosing the integer $`J`$ and the floor $`\lambda`$ to maximize. The other parameters are those of Table 4.
 
 Choosing $`\lambda`$ of order $`\rho^2T^2`$ keeps both $`\kappa`$ and the square exponent bounded and removes the square-term ceiling; the resulting large-$`T`$ limit is independent of $`\eta`$, with the optimal $`\lambda`$ scaling as $`\rho^2`$. At $`T = 100`$ the best bound is $`6.52`$ for every split and $`6.58`$ at equal pieces ($`\kappa = 2.97`$, main $`0.051`$, tails $`0.005`$, square $`0.087`$, $`x = 0.035`$); the bound peaks near $`6.6`$ around this $`T`$. At $`T = 1000`$ it is $`5.80`$ ($`\kappa = 3.03`$, main $`0.048`$, square $`0.087`$, $`x = 0.111`$), and at $`T = 10000`$ it is $`3.10`$ ($`x = 0.352`$). With the best floor the theorem stays nontrivial through $`T = 32,236`$ for every split and $`T = 32,242`$ at equal pieces, for $`\eta = 1, 2, 3, 4`$. At $`T = 32,236`$, $`x = 0.632`$, $`2\ln(1 - x) = -2.00`$, $`\kappa = 3.03`$, main $`0.048`$, square $`0.087`$, the tails are negligible, and the optimal $`\lambda`$ is about $`2.7 \times 10^5`$ for $`\eta = 1`$ and $`2.7 \times 10^6`$ for $`\eta = 4`$, with $`r_m \approx 1.6 \times 10^{-7}`$. The remaining conditions are $`x \lt 1`$, $`2J\tau w_m \lt nT`$, $`r_m \lt 1`$ and the $`\kappa`$ equation; at large $`T`$ the binding one is $`x \lt 1`$.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
 
@@ -413,7 +452,7 @@ The following cases are not covered.
 - With a hidden commitment, only the five $`\mathbf{s}_1`$ polynomials are revealed, and the counts there are much smaller.
 - The second row does not cover hard pairs with a width below 1.41, or with several widths on one block.
 - Key parts uniform on $`[-\eta, \eta]`$ are covered for every integer $`\eta \ge 1`$ by the lemma, and sums of independent tilt-well values by the sum lemma. Lean proves only the case $`\eta = 4`$ of the lemma.
-- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts and by Theorem 4 for key parts drawn like ML-DSA keys. At $`\lambda = 8/27`$ the latter is limited by its square term to moderate $`T`$: for the parameters of Table 3 ($`\eta = 4`$) and the best integer $`J`$, through $`T = 29`$ for every split and $`T = 55`$ at equal pieces, and vacuous at $`T = 67`$; narrower key parts extend this, as Table 4 records. Choosing the floor $`\lambda`$ removes this ceiling: with the best $`J`$ and $`\lambda`$ the theorem is nontrivial through $`T = 32,236`$ for every split and $`T = 32,242`$ at equal pieces for every $`\eta = 1, 2, 3, 4`$, and at large $`T`$ the binding condition is $`x \lt 1`$. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
+- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts and by Theorem 4 for key parts drawn like ML-DSA keys. At $`\lambda = 8/27`$ the latter is limited by its square term to moderate $`T`$: for the parameters of Table 4 ($`\eta = 4`$) and the best integer $`J`$, through $`T = 29`$ for every split and $`T = 55`$ at equal pieces, and vacuous at $`T = 67`$; narrower key parts extend this, as Table 5 records. Choosing the floor $`\lambda`$ removes this ceiling: with the best $`J`$ and $`\lambda`$ the theorem is nontrivial through $`T = 32,236`$ for every split and $`T = 32,242`$ at equal pieces for every $`\eta = 1, 2, 3, 4`$, and at large $`T`$ the binding condition is $`x \lt 1`$. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
 - As in the continuous case, the model does not cover steered challenges or keys screened at generation.
 
 ## What Lean covers

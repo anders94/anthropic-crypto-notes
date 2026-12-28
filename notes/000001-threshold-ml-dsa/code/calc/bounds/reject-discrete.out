@@ -230,6 +230,203 @@ ok   checked inputs, best floor: xi at equal pieces at T = 207 is 1.78
 ok   checked inputs, best floor: x at T = 207 is 0.989
 ok   checked inputs, best floor: x at T = 208 is 1.001
 ok   checked inputs, best floor: at lambda = 1 the side condition holds up to T = 94,168
+Checked inputs with the best floor, K, blur, J and lambda
+   T | every split | K | blur | J | lambda | equal pieces | K | blur | J | lambda
+      9 |       3.484 |   7.831 |  0.7562 |  2 |    0.3725 |       3.502 |   7.833 |  0.7572 |  2 |         1
+     17 |       10.53 |   7.895 |   0.774 |  2 |     0.377 |       10.73 |   7.899 |  0.7756 |  2 |         1
+     35 |       120.2 |   7.959 |   0.793 |  3 |    0.3876 |       130.5 |   7.967 |  0.7959 |  3 |         1
+     67 |        7588 |   8.003 |  0.8086 |  5 |    0.4072 |   1.027e+04 |   8.019 |  0.8131 |  5 |         1
+    100 |   4.264e+05 |   8.022 |  0.8175 |  8 |    0.4281 |   8.254e+05 |   8.044 |  0.8231 |  8 |         1
+    150 |   1.241e+08 |    8.03 |  0.8259 | 11 |     0.461 |    5.16e+08 |   8.061 |  0.8326 | 11 |         1
+    191 |    8.98e+09 |   8.029 |  0.8308 | 14 |    0.4889 |   8.266e+10 |   8.066 |  0.8379 | 14 |         1
+    207 |   4.396e+10 |   8.028 |  0.8324 | 15 |    0.5001 |   5.714e+11 |   8.067 |  0.8396 | 15 |         1
+    500 |   2.265e+20 |   7.975 |  0.8497 | 32 |    0.7404 |   1.007e+25 |   8.031 |  0.8557 | 36 |         1
+   1000 |   7.265e+28 |   7.899 |  0.8646 | 53 |     1.287 |    2.14e+38 |   7.925 |  0.8649 | 70 |         1
+   1324 |   3.489e+31 |   7.863 |  0.8712 | 62 |      1.76 |   5.412e+40 |   7.853 |  0.8677 | 91 |         1
+   2979 |   4.718e+34 |   7.757 |  0.8924 | 78 |     6.249 |   8.832e+36 |   7.751 |  0.8912 | 87 |      5.29
+  10000 |   4.299e+31 |   7.612 |  0.9269 | 75 |     74.53 |   6.252e+31 |   7.612 |  0.9269 | 75 |     74.89
+ 100000 |   8.469e+23 |   7.327 |  0.9906 | 57 | 1.121e+04 |   8.945e+23 |   7.329 |  0.9908 | 57 | 1.123e+04
+1000000 |   6.788e+07 |   4.356 |   0.997 | 20 | 3.251e+06 |   8.148e+07 |   4.355 |   0.997 | 20 | 3.279e+06
+1500000 |       1.767 |   1.257 |   0.997 |  2 | 9.041e+07 |       1.806 |   1.255 |   0.997 |  2 | 9.136e+07
+ok   checked inputs, all parameters, T = 9, every split: 3.48
+ok   checked inputs, all parameters, T = 9, every split: K = 7.831
+ok   checked inputs, all parameters, T = 9, every split: blur = 0.7562
+ok   checked inputs, all parameters, T = 9, every split: J = 2
+ok   checked inputs, all parameters, T = 9, every split: lambda = 0.3725
+ok   checked inputs, all parameters, T = 9, equal pieces: 3.5
+ok   checked inputs, all parameters, T = 9, equal pieces: K = 7.833
+ok   checked inputs, all parameters, T = 9, equal pieces: blur = 0.7572
+ok   checked inputs, all parameters, T = 9, equal pieces: J = 2
+ok   checked inputs, all parameters, T = 9, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 17, every split: 10.5
+ok   checked inputs, all parameters, T = 17, every split: K = 7.895
+ok   checked inputs, all parameters, T = 17, every split: blur = 0.774
+ok   checked inputs, all parameters, T = 17, every split: J = 2
+ok   checked inputs, all parameters, T = 17, every split: lambda = 0.377
+ok   checked inputs, all parameters, T = 17, equal pieces: 10.7
+ok   checked inputs, all parameters, T = 17, equal pieces: K = 7.899
+ok   checked inputs, all parameters, T = 17, equal pieces: blur = 0.7756
+ok   checked inputs, all parameters, T = 17, equal pieces: J = 2
+ok   checked inputs, all parameters, T = 17, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 35, every split: 120
+ok   checked inputs, all parameters, T = 35, every split: K = 7.959
+ok   checked inputs, all parameters, T = 35, every split: blur = 0.793
+ok   checked inputs, all parameters, T = 35, every split: J = 3
+ok   checked inputs, all parameters, T = 35, every split: lambda = 0.3876
+ok   checked inputs, all parameters, T = 35, equal pieces: 130
+ok   checked inputs, all parameters, T = 35, equal pieces: K = 7.967
+ok   checked inputs, all parameters, T = 35, equal pieces: blur = 0.7959
+ok   checked inputs, all parameters, T = 35, equal pieces: J = 3
+ok   checked inputs, all parameters, T = 35, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 67, every split: 7590
+ok   checked inputs, all parameters, T = 67, every split: K = 8.003
+ok   checked inputs, all parameters, T = 67, every split: blur = 0.8086
+ok   checked inputs, all parameters, T = 67, every split: J = 5
+ok   checked inputs, all parameters, T = 67, every split: lambda = 0.4072
+ok   checked inputs, all parameters, T = 67, equal pieces: 10300
+ok   checked inputs, all parameters, T = 67, equal pieces: K = 8.019
+ok   checked inputs, all parameters, T = 67, equal pieces: blur = 0.8131
+ok   checked inputs, all parameters, T = 67, equal pieces: J = 5
+ok   checked inputs, all parameters, T = 67, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 100, every split: 426000
+ok   checked inputs, all parameters, T = 100, every split: K = 8.022
+ok   checked inputs, all parameters, T = 100, every split: blur = 0.8175
+ok   checked inputs, all parameters, T = 100, every split: J = 8
+ok   checked inputs, all parameters, T = 100, every split: lambda = 0.4281
+ok   checked inputs, all parameters, T = 100, equal pieces: 825000
+ok   checked inputs, all parameters, T = 100, equal pieces: K = 8.044
+ok   checked inputs, all parameters, T = 100, equal pieces: blur = 0.8231
+ok   checked inputs, all parameters, T = 100, equal pieces: J = 8
+ok   checked inputs, all parameters, T = 100, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 150, every split: 1.24e+08
+ok   checked inputs, all parameters, T = 150, every split: K = 8.03
+ok   checked inputs, all parameters, T = 150, every split: blur = 0.8259
+ok   checked inputs, all parameters, T = 150, every split: J = 11
+ok   checked inputs, all parameters, T = 150, every split: lambda = 0.461
+ok   checked inputs, all parameters, T = 150, equal pieces: 5.16e+08
+ok   checked inputs, all parameters, T = 150, equal pieces: K = 8.061
+ok   checked inputs, all parameters, T = 150, equal pieces: blur = 0.8326
+ok   checked inputs, all parameters, T = 150, equal pieces: J = 11
+ok   checked inputs, all parameters, T = 150, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 191, every split: 8.98e+09
+ok   checked inputs, all parameters, T = 191, every split: K = 8.029
+ok   checked inputs, all parameters, T = 191, every split: blur = 0.8308
+ok   checked inputs, all parameters, T = 191, every split: J = 14
+ok   checked inputs, all parameters, T = 191, every split: lambda = 0.4889
+ok   checked inputs, all parameters, T = 191, equal pieces: 8.27e+10
+ok   checked inputs, all parameters, T = 191, equal pieces: K = 8.066
+ok   checked inputs, all parameters, T = 191, equal pieces: blur = 0.8379
+ok   checked inputs, all parameters, T = 191, equal pieces: J = 14
+ok   checked inputs, all parameters, T = 191, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 207, every split: 4.4e+10
+ok   checked inputs, all parameters, T = 207, every split: K = 8.028
+ok   checked inputs, all parameters, T = 207, every split: blur = 0.8324
+ok   checked inputs, all parameters, T = 207, every split: J = 15
+ok   checked inputs, all parameters, T = 207, every split: lambda = 0.5001
+ok   checked inputs, all parameters, T = 207, equal pieces: 5.71e+11
+ok   checked inputs, all parameters, T = 207, equal pieces: K = 8.067
+ok   checked inputs, all parameters, T = 207, equal pieces: blur = 0.8396
+ok   checked inputs, all parameters, T = 207, equal pieces: J = 15
+ok   checked inputs, all parameters, T = 207, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 500, every split: 2.27e+20
+ok   checked inputs, all parameters, T = 500, every split: K = 7.975
+ok   checked inputs, all parameters, T = 500, every split: blur = 0.8497
+ok   checked inputs, all parameters, T = 500, every split: J = 32
+ok   checked inputs, all parameters, T = 500, every split: lambda = 0.7404
+ok   checked inputs, all parameters, T = 500, equal pieces: 1.01e+25
+ok   checked inputs, all parameters, T = 500, equal pieces: K = 8.031
+ok   checked inputs, all parameters, T = 500, equal pieces: blur = 0.8557
+ok   checked inputs, all parameters, T = 500, equal pieces: J = 36
+ok   checked inputs, all parameters, T = 500, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 1000, every split: 7.26e+28
+ok   checked inputs, all parameters, T = 1000, every split: K = 7.899
+ok   checked inputs, all parameters, T = 1000, every split: blur = 0.8646
+ok   checked inputs, all parameters, T = 1000, every split: J = 53
+ok   checked inputs, all parameters, T = 1000, every split: lambda = 1.287
+ok   checked inputs, all parameters, T = 1000, equal pieces: 2.14e+38
+ok   checked inputs, all parameters, T = 1000, equal pieces: K = 7.925
+ok   checked inputs, all parameters, T = 1000, equal pieces: blur = 0.8649
+ok   checked inputs, all parameters, T = 1000, equal pieces: J = 70
+ok   checked inputs, all parameters, T = 1000, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 1324, every split: 3.49e+31
+ok   checked inputs, all parameters, T = 1324, every split: K = 7.863
+ok   checked inputs, all parameters, T = 1324, every split: blur = 0.8712
+ok   checked inputs, all parameters, T = 1324, every split: J = 62
+ok   checked inputs, all parameters, T = 1324, every split: lambda = 1.76
+ok   checked inputs, all parameters, T = 1324, equal pieces: 5.41e+40
+ok   checked inputs, all parameters, T = 1324, equal pieces: K = 7.853
+ok   checked inputs, all parameters, T = 1324, equal pieces: blur = 0.8677
+ok   checked inputs, all parameters, T = 1324, equal pieces: J = 91
+ok   checked inputs, all parameters, T = 1324, equal pieces: lambda = 1
+ok   checked inputs, all parameters, T = 2979, every split: 4.72e+34
+ok   checked inputs, all parameters, T = 2979, every split: K = 7.757
+ok   checked inputs, all parameters, T = 2979, every split: blur = 0.8924
+ok   checked inputs, all parameters, T = 2979, every split: J = 78
+ok   checked inputs, all parameters, T = 2979, every split: lambda = 6.249
+ok   checked inputs, all parameters, T = 2979, equal pieces: 8.83e+36
+ok   checked inputs, all parameters, T = 2979, equal pieces: K = 7.751
+ok   checked inputs, all parameters, T = 2979, equal pieces: blur = 0.8912
+ok   checked inputs, all parameters, T = 2979, equal pieces: J = 87
+ok   checked inputs, all parameters, T = 2979, equal pieces: lambda = 5.29
+ok   checked inputs, all parameters, T = 10000, every split: 4.3e+31
+ok   checked inputs, all parameters, T = 10000, every split: K = 7.612
+ok   checked inputs, all parameters, T = 10000, every split: blur = 0.9269
+ok   checked inputs, all parameters, T = 10000, every split: J = 75
+ok   checked inputs, all parameters, T = 10000, every split: lambda = 74.53
+ok   checked inputs, all parameters, T = 10000, equal pieces: 6.25e+31
+ok   checked inputs, all parameters, T = 10000, equal pieces: K = 7.612
+ok   checked inputs, all parameters, T = 10000, equal pieces: blur = 0.9269
+ok   checked inputs, all parameters, T = 10000, equal pieces: J = 75
+ok   checked inputs, all parameters, T = 10000, equal pieces: lambda = 74.89
+ok   checked inputs, all parameters, T = 100000, every split: 8.47e+23
+ok   checked inputs, all parameters, T = 100000, every split: K = 7.327
+ok   checked inputs, all parameters, T = 100000, every split: blur = 0.9906
+ok   checked inputs, all parameters, T = 100000, every split: J = 57
+ok   checked inputs, all parameters, T = 100000, every split: lambda = 11210
+ok   checked inputs, all parameters, T = 100000, equal pieces: 8.94e+23
+ok   checked inputs, all parameters, T = 100000, equal pieces: K = 7.329
+ok   checked inputs, all parameters, T = 100000, equal pieces: blur = 0.9908
+ok   checked inputs, all parameters, T = 100000, equal pieces: J = 57
+ok   checked inputs, all parameters, T = 100000, equal pieces: lambda = 11230
+ok   checked inputs, all parameters, T = 1000000, every split: 6.79e+07
+ok   checked inputs, all parameters, T = 1000000, every split: K = 4.356
+ok   checked inputs, all parameters, T = 1000000, every split: blur = 0.997
+ok   checked inputs, all parameters, T = 1000000, every split: J = 20
+ok   checked inputs, all parameters, T = 1000000, every split: lambda = 3.251e+06
+ok   checked inputs, all parameters, T = 1000000, equal pieces: 8.15e+07
+ok   checked inputs, all parameters, T = 1000000, equal pieces: K = 4.355
+ok   checked inputs, all parameters, T = 1000000, equal pieces: blur = 0.997
+ok   checked inputs, all parameters, T = 1000000, equal pieces: J = 20
+ok   checked inputs, all parameters, T = 1000000, equal pieces: lambda = 3.279e+06
+ok   checked inputs, all parameters, T = 1500000, every split: 1.77
+ok   checked inputs, all parameters, T = 1500000, every split: K = 1.257
+ok   checked inputs, all parameters, T = 1500000, every split: blur = 0.997
+ok   checked inputs, all parameters, T = 1500000, every split: J = 2
+ok   checked inputs, all parameters, T = 1500000, every split: lambda = 9.041e+07
+ok   checked inputs, all parameters, T = 1500000, equal pieces: 1.81
+ok   checked inputs, all parameters, T = 1500000, equal pieces: K = 1.255
+ok   checked inputs, all parameters, T = 1500000, equal pieces: blur = 0.997
+ok   checked inputs, all parameters, T = 1500000, equal pieces: J = 2
+ok   checked inputs, all parameters, T = 1500000, equal pieces: lambda = 9.136e+07
+ok   T = 9, checked inputs, all parameters, every split: at least 3.4 (3.4843)
+ok   T = 67, checked inputs, all parameters, every split: at least 7500 (7588.1)
+ok   T = 1324, checked inputs, all parameters, every split: at least 3.4e+31 (3.4895e+31)
+ok   T = 2979, checked inputs, all parameters, every split: at least 4.7e+34 (4.7179e+34)
+ok   T = 9, checked inputs, all parameters, equal pieces: at least 3.4 (3.5021)
+ok   T = 67, checked inputs, all parameters, equal pieces: at least 10000 (10266)
+ok   T = 1324, checked inputs, all parameters, equal pieces: at least 5.4e+40 (5.4118e+40)
+ok   T = 2979, checked inputs, all parameters, equal pieces: at least 8.8e+36 (8.8317e+36)
+ok   checked inputs, all parameters, every split: the bound peaks at T = 2979
+ok   checked inputs, all parameters, every split: peak value 4.72e+34
+ok   checked inputs, all parameters, equal pieces: the bound peaks at T = 1324
+ok   checked inputs, all parameters, equal pieces: peak value 5.41e+40
+ok   checked inputs, all parameters, every split: nontrivial through T = 1517834
+ok   checked inputs, all parameters, every split: blur at the last T is rho0/sqrt(2)
+ok   checked inputs, all parameters, every split: J at the last T is 2
+ok   checked inputs, all parameters, equal pieces: nontrivial through T = 1518514
+ok   checked inputs, all parameters, equal pieces: blur at the last T is rho0/sqrt(2)
+ok   checked inputs, all parameters, equal pieces: J at the last T is 2
+ok   checked inputs, all parameters: at T = 1,000,000 the best blur is rho0/sqrt(2)
 Checked inputs for tilt-well key parts, K = 5.75, c0 = 0.2
    T | J | worst split | equal pieces | kappa | main | tails, worst / equal | square, worst / equal | x
    9 |  3 |       2.102 |       2.435 | 1.022 | 0.3597 | 0.0453 / 0.0247 | 0.0608 / 0.0176 | 0.01056

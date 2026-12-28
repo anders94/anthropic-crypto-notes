@@ -477,6 +477,369 @@ check("checked inputs, best floor: x at T = 208 is 1.001",
       checked_parts(208, 2, 8, BLUR, False, 1.0)[3], 1.001, 4)
 check("checked inputs, best floor: at lambda = 1 the side condition holds up to T = 94,168",
       27 * WIDTH[1] ** 2 // (8 * 14 * BLUR ** 2 * TAU ** 2), 94168, 5)
+BLUR_MAX = LOW / sqrt(2)  # the largest blur, where 2 blur^2 = rho0^2
+CHECKED_ALL_US = (0.01, 0.04, 0.1, 0.2, 0.32, 0.46, 0.6, 0.73, 0.84, 0.92, 0.97, 0.995)
+
+
+def checked_eval(t, k, blur, sharp):
+    """For fixed T, K and blur, a function giving the best (value, lambda, J, kappa, xi).
+    None when the blur is outside its range, or Delta >= K, or x >= 1, or no J fits."""
+    if blur < 0.5 or blur > BLUR_MAX * (1 + 1e-12):
+        return None
+    q = ripple(blur)
+    drift = 13 * q * blur ** 2 * sqrt(t * COEFFS / (LOW * LOW - blur * blur))
+    if drift >= k:
+        return None
+    V = (k + 1 / k) * sqrt(2 * pi) * exp(k * k / 2)
+    arg = 2.1 * t * COEFFS * q
+    if arg > 700:
+        return None
+    gain = sqrt(t * EPS) * (1 + sqrt(V * exp(arg)))
+    if gain >= 1:
+        return None
+    b0 = hard_shift(blur)
+    a0 = 2 * TAU * (SHARE[0] / POLYS[0]) / (N * t)
+    a1 = 2 * TAU * (SHARE[1] / POLYS[1]) / (N * t)
+    limit = int(N * t / (2 * TAU * WMAX3)) - 1
+    if limit < 2:
+        return None
+    pen = 2 * log(1 - gain)
+    base_xi = t * COEFFS / 2 ** 112
+    pref = N * TAU * blur ** 2 / 2
+    kk = k * k
+    if sharp:
+        thr = [1 + 9 * t / s ** 2 for s in WIDTH]
+
+        def cxi(lam):
+            m0 = thr[0] if thr[0] > lam else lam
+            m1 = thr[1] if thr[1] > lam else lam
+            c = exp(SHARE[0] * log(m0) + SHARE[1] * log(m1))
+            xi = base_xi + pref * (POLYS[0] * t * t / (WIDTH[0] ** 2 * m0)
+                                   + POLYS[1] * t * t / (WIDTH[1] ** 2 * m1))
+            return c, xi
+    else:
+        c0 = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(SHARE, WIDTH)))
+        S = sum(p / s ** 2 for p, s in zip(POLYS, WIDTH))
+
+        def cxi(lam):
+            return floor_factor(lam) * c0, base_xi + pref * (t * t / lam) * S
+
+    def Bval(j, D):
+        depth = k * (1 + j / (kk + j)) ** (1 / j)
+        disc = exp(SHARE[0] * log(1 - j * a0) + SHARE[1] * log(1 - j * a1))
+        return depth * sqrt(disc) * D
+
+    def best_j(lam):
+        c, xi = cxi(lam)
+        D = (1 - drift / k) * t * b0 / sqrt(c)
+        if Bval(2, D) <= 4:
+            j = 2
+        else:
+            hi = min(limit, max(2, int(k * D / 2 * 1.05) + 2))
+            if 2 * hi < Bval(hi, D):
+                j = hi
+            else:
+                lo = 2
+                while lo < hi:
+                    mid = (lo + hi) // 2
+                    if 2 * mid >= Bval(mid, D):
+                        hi = mid
+                    else:
+                        lo = mid + 1
+                j = lo
+        best = (-1e9, 0)
+        for jj in (j - 1, j, j + 1):
+            if 2 <= jj <= limit:
+                v = min(2 * jj, Bval(jj, D))
+                if v > best[0]:
+                    best = (v, jj)
+        kappa, j = best
+        return kappa - xi + pen, j, kappa, xi
+
+    lam_min = 112 * t * blur ** 2 * TAU ** 2 / (27 * WIDTH[1] ** 2)
+
+    def best_lam(iters=14):
+        lo, hi = log(max(1e-6, lam_min)), log(1e12)
+        for _ in range(iters):
+            a = lo + (hi - lo) / 3
+            b = hi - (hi - lo) / 3
+            if best_j(exp(a))[0] <= best_j(exp(b))[0]:
+                lo = a
+            else:
+                hi = b
+        lam = exp((lo + hi) / 2)
+        v, j, kappa, xi = best_j(lam)
+        if sharp and lam_min <= 1.0:
+            v1, j1, kappa1, xi1 = best_j(1.0)
+            if v1 >= v - 1e-12:
+                return v1, 1.0, j1, kappa1, xi1
+        return v, lam, j, kappa, xi
+
+    return best_lam
+
+
+def checked_fixed(t, j, k, blur, sharp):
+    """For fixed T, J, K and blur: the best (value, lambda), or None when infeasible."""
+    if blur < 0.5 or blur > BLUR_MAX * (1 + 1e-12):
+        return None
+    q = ripple(blur)
+    drift = 13 * q * blur ** 2 * sqrt(t * COEFFS / (LOW * LOW - blur * blur))
+    if drift >= k:
+        return None
+    V = (k + 1 / k) * sqrt(2 * pi) * exp(k * k / 2)
+    arg = 2.1 * t * COEFFS * q
+    if arg > 700:
+        return None
+    gain = sqrt(t * EPS) * (1 + sqrt(V * exp(arg)))
+    if gain >= 1:
+        return None
+    if 2 * j * TAU * WMAX3 >= N * t:
+        return None
+    b0 = hard_shift(blur)
+    a0 = 2 * TAU * (SHARE[0] / POLYS[0]) / (N * t)
+    a1 = 2 * TAU * (SHARE[1] / POLYS[1]) / (N * t)
+    pen = 2 * log(1 - gain)
+    base_xi = t * COEFFS / 2 ** 112
+    pref = N * TAU * blur ** 2 / 2
+    kk = k * k
+    depth = k * (1 + j / (kk + j)) ** (1 / j)
+    disc = exp(SHARE[0] * log(1 - j * a0) + SHARE[1] * log(1 - j * a1))
+    if sharp:
+        thr = [1 + 9 * t / s ** 2 for s in WIDTH]
+
+        def cxi(lam):
+            m0 = thr[0] if thr[0] > lam else lam
+            m1 = thr[1] if thr[1] > lam else lam
+            c = exp(SHARE[0] * log(m0) + SHARE[1] * log(m1))
+            xi = base_xi + pref * (POLYS[0] * t * t / (WIDTH[0] ** 2 * m0)
+                                   + POLYS[1] * t * t / (WIDTH[1] ** 2 * m1))
+            return c, xi
+    else:
+        c0 = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(SHARE, WIDTH)))
+        S = sum(p / s ** 2 for p, s in zip(POLYS, WIDTH))
+
+        def cxi(lam):
+            return floor_factor(lam) * c0, base_xi + pref * (t * t / lam) * S
+
+    lam_min = 112 * t * blur ** 2 * TAU ** 2 / (27 * WIDTH[1] ** 2)
+
+    def val(lam):
+        c, xi = cxi(lam)
+        A = depth * sqrt(disc) * (1 - drift / k) * t * b0 / sqrt(c)
+        return min(2 * j, A) - xi + pen
+
+    lo, hi = log(max(1e-6, lam_min)), log(1e12)
+    for _ in range(32):
+        a = lo + (hi - lo) / 3
+        b = hi - (hi - lo) / 3
+        if val(exp(a)) <= val(exp(b)):
+            lo = a
+        else:
+            hi = b
+    lam = exp((lo + hi) / 2)
+    v = val(lam)
+    if sharp and lam_min <= 1.0:
+        v1 = val(1.0)
+        if v1 >= v - 1e-12:
+            return v1, 1.0
+    return v, lam
+
+
+def checked_polish(t, j, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-7):
+    """Pattern search over K and blur for fixed T and J."""
+    r = checked_fixed(t, j, k, blur, sharp)
+    if r is None:
+        return None
+    v, lam = r
+    while sk > tol or sb > tol * 1e-2:
+        moved = False
+        for dk, db in ((sk, 0), (-sk, 0), (0, sb), (0, -sb),
+                       (sk, sb), (sk, -sb), (-sk, sb), (-sk, -sb)):
+            k2, b2 = k * exp(dk), blur + db
+            if k2 <= 0.1 or b2 < 0.5 or b2 > BLUR_MAX:
+                continue
+            r2 = checked_fixed(t, j, k2, b2, sharp)
+            if r2 is not None and r2[0] > v:
+                v, k, blur, lam = r2[0], k2, b2, r2[1]
+                moved = True
+        if not moved:
+            sk *= 0.5
+            sb *= 0.5
+    return v, k, blur, lam
+
+
+def checked_env_polish(t, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-6):
+    """Pattern search over K and blur, optimizing J and lambda at each point."""
+    f = checked_eval(t, k, blur, sharp)
+    if f is None:
+        return None
+    v, lam, j, kappa, xi = f()
+    while sk > tol or sb > tol * 1e-2:
+        moved = False
+        for dk, db in ((sk, 0), (-sk, 0), (0, sb), (0, -sb),
+                       (sk, sb), (sk, -sb), (-sk, sb), (-sk, -sb)):
+            k2, b2 = k * exp(dk), blur + db
+            if k2 <= 0.1 or b2 < 0.5 or b2 > BLUR_MAX:
+                continue
+            f2 = checked_eval(t, k2, b2, sharp)
+            if f2 is None:
+                continue
+            v2, lam2, j2, kappa2, xi2 = f2()
+            if v2 > v:
+                v, k, blur, lam, j = v2, k2, b2, lam2, j2
+                moved = True
+        if not moved:
+            sk *= 0.5
+            sb *= 0.5
+    return v, k, blur, lam, j
+
+
+def best_checked_all(t, sharp, nk=16, top=4, jwin=3):
+    """The best checked-input bound over K, blur, integer J and lambda.
+    A grid over K and blur seeds an envelope search, then a fixed-J polish around the best orders."""
+    ks = [0.4 * (10.0 / 0.4) ** (i / (nk - 1)) for i in range(nk)]
+
+    def blur_min(k):
+        if checked_eval(t, k, BLUR_MAX, sharp) is None:
+            return None
+        lo, hi = 0.5, BLUR_MAX
+        if checked_eval(t, k, lo, sharp) is not None:
+            return lo
+        for _ in range(35):
+            mid = (lo + hi) / 2
+            if checked_eval(t, k, mid, sharp) is not None:
+                hi = mid
+            else:
+                lo = mid
+        return hi
+
+    pts = []
+    for k in ks:
+        bmin = blur_min(k)
+        if bmin is None:
+            continue
+        for u in CHECKED_ALL_US + (None,):
+            blur = BLUR_MAX if u is None else bmin + (BLUR_MAX - bmin) * u
+            if blur > BLUR_MAX * (1 + 1e-12):
+                continue
+            f = checked_eval(t, k, blur, sharp)
+            if f is None:
+                continue
+            v, lam, j, kappa, xi = f()
+            pts.append((v, k, blur, lam, j))
+    if not pts:
+        return -1e9, 0.0, 0.0, 0.0, 0
+    pts.sort(key=lambda p: -p[0])
+    seeds = []
+    for p in pts:
+        if all(abs(log(p[1] / q[1])) > 0.02 or abs(p[2] - q[2]) > 0.003 for q in seeds):
+            seeds.append(p)
+        if len(seeds) >= top:
+            break
+    refined = []
+    for v, k, blur, lam, j in seeds:
+        r = checked_env_polish(t, sharp, k, blur)
+        if r is not None:
+            refined.append(r)
+    refined.sort(key=lambda p: -p[0])
+    best = (-1e9, 0.0, 0.0, 0.0, 0)
+    for v, k, blur, lam, j0 in refined[:2]:
+        for j in range(max(2, j0 - jwin), j0 + jwin + 1):
+            r = checked_polish(t, j, sharp, k, blur)
+            if r is not None and r[0] > best[0]:
+                best = (r[0], r[1], r[2], r[3], j)
+    return best
+
+
+print("Checked inputs with the best floor, K, blur, J and lambda")
+print("   T | every split | K | blur | J | lambda | equal pieces | K | blur | J | lambda")
+CHECKED_ALL_TS = (9, 17, 35, 67, 100, 150, 191, 207, 500, 1000, 1324, 2979, 10000, 100000, 1000000, 1500000)
+checked_all_printed = {
+    (9, False): (3.48, 7.831, 0.7562, 2, 0.3725),
+    (9, True): (3.50, 7.833, 0.7572, 2, 1.00),
+    (17, False): (10.5, 7.895, 0.7740, 2, 0.3770),
+    (17, True): (10.7, 7.899, 0.7756, 2, 1.00),
+    (35, False): (120, 7.959, 0.7930, 3, 0.3876),
+    (35, True): (130, 7.967, 0.7959, 3, 1.00),
+    (67, False): (7590, 8.003, 0.8086, 5, 0.4072),
+    (67, True): (10300, 8.019, 0.8131, 5, 1.00),
+    (100, False): (426000, 8.022, 0.8175, 8, 0.4281),
+    (100, True): (825000, 8.044, 0.8231, 8, 1.00),
+    (150, False): (1.24e8, 8.030, 0.8259, 11, 0.4610),
+    (150, True): (5.16e8, 8.061, 0.8326, 11, 1.00),
+    (191, False): (8.98e9, 8.029, 0.8308, 14, 0.4889),
+    (191, True): (8.27e10, 8.066, 0.8379, 14, 1.00),
+    (207, False): (4.40e10, 8.028, 0.8324, 15, 0.5001),
+    (207, True): (5.71e11, 8.067, 0.8396, 15, 1.00),
+    (500, False): (2.27e20, 7.975, 0.8497, 32, 0.7404),
+    (500, True): (1.01e25, 8.031, 0.8557, 36, 1.00),
+    (1000, False): (7.26e28, 7.899, 0.8646, 53, 1.287),
+    (1000, True): (2.14e38, 7.925, 0.8649, 70, 1.00),
+    (1324, False): (3.49e31, 7.863, 0.8712, 62, 1.760),
+    (1324, True): (5.41e40, 7.853, 0.8677, 91, 1.00),
+    (2979, False): (4.72e34, 7.757, 0.8924, 78, 6.249),
+    (2979, True): (8.83e36, 7.751, 0.8912, 87, 5.290),
+    (10000, False): (4.30e31, 7.612, 0.9269, 75, 74.53),
+    (10000, True): (6.25e31, 7.612, 0.9269, 75, 74.89),
+    (100000, False): (8.47e23, 7.327, 0.9906, 57, 11210),
+    (100000, True): (8.94e23, 7.329, 0.9908, 57, 11230),
+    (1000000, False): (6.79e7, 4.356, 0.9970, 20, 3.251e6),
+    (1000000, True): (8.15e7, 4.355, 0.9970, 20, 3.279e6),
+    (1500000, False): (1.77, 1.257, 0.9970, 2, 9.041e7),
+    (1500000, True): (1.81, 1.255, 0.9970, 2, 9.136e7),
+}
+checked_all = {}
+for t in CHECKED_ALL_TS:
+    rows = []
+    for sharp in (False, True):
+        cv, ck, cb, clam, cj = best_checked_all(t, sharp)
+        att = exp(cv) if cv > -1e8 else 0.0
+        rows.append((att, ck, cb, cj, clam, cv))
+    checked_all[t] = (rows[0], rows[1])
+    rw, re = checked_all[t]
+    print(f"{t:7d} | {rw[0]:11.4g} | {rw[1]:7.4g} | {rw[2]:7.4g} | {rw[3]:2d} | {rw[4]:9.4g} | "
+          f"{re[0]:11.4g} | {re[1]:7.4g} | {re[2]:7.4g} | {re[3]:2d} | {re[4]:9.4g}")
+for t in CHECKED_ALL_TS:
+    for sharp, i in ((False, 0), (True, 1)):
+        pa, pk, pb, pj, pl = checked_all_printed[t, sharp]
+        row = checked_all[t][i]
+        label = f"checked inputs, all parameters, T = {t}, {'equal pieces' if sharp else 'every split'}"
+        check(f"{label}: {pa:g}", row[0], pa, 3)
+        v_ok = float(f"{row[0]:.2e}") == float(f"{pa:.2e}")
+        check(f"{label}: K = {pk:g}", row[1] if v_ok else -1, pk, 4)
+        check(f"{label}: blur = {pb:g}", row[2] if v_ok else -1, pb, 4)
+        check(f"{label}: J = {pj}", row[3] if v_ok else -1, pj, 3)
+        check(f"{label}: lambda = {pl:g}", row[4] if v_ok else -1, pl, 4)
+for t, p in ((9, 3.4), (67, 7500), (1324, 3.4e31), (2979, 4.7e34)):
+    bound(f"T = {t}, checked inputs, all parameters, every split: at least {p:g}",
+          checked_all[t][0][0], p, True)
+for t, p in ((9, 3.4), (67, 10000), (1324, 5.4e40), (2979, 8.8e36)):
+    bound(f"T = {t}, checked inputs, all parameters, equal pieces: at least {p:g}",
+          checked_all[t][1][0], p, True)
+for sharp, (pt, pv, label) in ((False, (2979, 4.72e34, "every split")),
+                               (True, (1324, 5.41e40, "equal pieces"))):
+    vm = best_checked_all(pt - 1, sharp)[0]
+    v0 = checked_all[pt][1 if sharp else 0][5]
+    vp = best_checked_all(pt + 1, sharp)[0]
+    ok = v0 > vm and v0 > vp
+    check(f"checked inputs, all parameters, {label}: the bound peaks at T = {pt}",
+          pt if ok else 0, pt, 5)
+    check(f"checked inputs, all parameters, {label}: peak value {pv:g}",
+          exp(v0) if ok else 0.0, pv, 3)
+for sharp, (ct, label) in ((False, (1517834, "every split")),
+                           (True, (1518514, "equal pieces"))):
+    v0, kc, bc, lc, jc = best_checked_all(ct, sharp)
+    v1 = best_checked_all(ct + 1, sharp)[0]
+    last = ct if v0 > 0 and v1 <= 0 else 0
+    check(f"checked inputs, all parameters, {label}: nontrivial through T = {ct}", last, ct, 7)
+    check(f"checked inputs, all parameters, {label}: blur at the last T is rho0/sqrt(2)",
+          bc if last else 0.0, BLUR_MAX, 6)
+    check(f"checked inputs, all parameters, {label}: J at the last T is 2",
+          jc if last else 0, 2, 2)
+blur_row = checked_all[1000000][0]
+blur_ok = float(f"{blur_row[0]:.2e}") == float(f"{6.79e7:.2e}")
+check("checked inputs, all parameters: at T = 1,000,000 the best blur is rho0/sqrt(2)",
+      blur_row[2] if blur_ok else -1, BLUR_MAX, 6)
 print("Checked inputs for tilt-well key parts, K = 5.75, c0 = 0.2")
 print("   T | J | worst split | equal pieces | kappa | main | tails, worst / equal | square, worst / equal | x")
 tilt_checked = {}
