@@ -35,6 +35,20 @@ Tests that come near: attempts of the local cut test, and of the joint cut test 
 ok   T = 9: every challenge 243.9 (s = 86); 100 random challenges 89.2 (median), 91.4 (worst); limit 75.1 (cut at 7.86); joint 4.92 (s = 43)
 ok   T = 13: every challenge 1.508e+04 (s = 72); 100 random challenges 2.55e+03 (median), 2.67e+03 (worst); limit 1.89e+03 (cut at 7.90); joint 10.1 (s = 31)
 ok   T = 17: every challenge 1.935e+06 (s = 63); 100 random challenges 1.31e+05 (median), 1.41e+05 (worst); limit 8.37e+04 (cut at 7.93); joint 21 (s = 24)
+Hidden commitment: only the five polynomials on s1 show
+ok   hidden commitment: b0 = 0.002848: 0.0028477
+ok   hidden commitment: discount 0.9234: 0.923438, root 0.96096
+   T   best K   lower bound   exponent / (T^1.5 b0)
+   2     7.25          1.06   6.84
+   3     7.31          1.11   6.89
+   5     7.37          1.25   6.96
+   7     7.41          1.45   7.00
+   9     7.45          1.72   7.03
+  13     7.49          2.57   7.08
+  17     7.53          4.13   7.11
+  25     7.58          12.8   7.16
+ok   hidden commitment, T = 67: at least 86,300: 86305
+ok   hidden commitment: local tests round to at least 1.71, 2.57 and 4.13 attempts at T = 9, 13 and 17: 1.717 2.572 4.133
 Examples that drop one condition
 ok   piece tied to key part: ln of the number of challenges, passed from T = 103: 156.2
 ok   the same at the best cut-off, passed from T = 98: 154.1 at T = 97, 156.5 at 98

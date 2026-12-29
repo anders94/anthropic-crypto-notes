@@ -499,7 +499,7 @@ Choosing $`\lambda`$ of order $`\rho^2T^2`$ keeps both $`\kappa`$ and the square
 
 When the commitment is hidden, a pass reveals the response on the five polynomials of $`\mathbf{s}_1`$ only. The response and key part on $`\mathbf{s}_2`$ never enter: at each fixed revealed response the hidden coordinates average out against their distribution, so the proofs run with $`m`$ over the five polynomials of $`\mathbf{s}_1`$, with $`\bar{n} = 5 \cdot 256 = 1,280`$ coefficients and width 124,000. All four theorems hold with their premises read on the shown block. The hard key parts of Theorems 1 and 3 keep the premise of the second row of Table 1: both blocks have width at least 1.41 and form a hard pair. Only the width $`\rho_1 \ge 1.41`$ on the shown block enters, so the worst case is $`\rho_1 = 1.41`$. For the tilt-well key parts of Theorems 2 and 4 with $`\eta = 4`$, the shown block has $`\rho_1^2 = 20/3`$ and $`\delta = 0.205`$. The constants $`b_0`$ are then 0.002848 for hard real Gaussian key parts, 0.002472 for hard discrete Gaussian key parts, 0.005215 for key parts uniform on $`[-4, 4]`$, and 0.005019 for discrete Gaussian key parts of width 2.58.
 
-**Free inputs.** With a hidden commitment, Theorems 1 and 2 give Table 9. At $`T = 9`$ every row is under 2.4 attempts, and at $`T = 17`$ every row is at most 11, against 12,000 to 3,890,000 in Table 1. The local-test bounds are also small: at the parameters of Table 9 they give at least 1.67, 2.45 and 3.82 attempts for the hard discrete Gaussian row, 2.00, 3.33 and 6.04 for the uniform row, and 2.89, 6.31 and 15.8 for the width 2.58 row, at $`T = 9, 13, 17`$. Thus the hidden commitment removes essentially all free-input counts; the checked-input counts below remain meaningful because they use the standard's tests.
+**Free inputs.** With a hidden commitment, Theorems 1 and 2 give Table 9. At $`T = 9`$ every row is under 2.4 attempts, and at $`T = 17`$ every row is at most 11, against 12,000 to 3,890,000 in Table 1. The local-test bounds are also small: at the parameters of Table 9 they give at least 1.47, 2.03 and 2.98 attempts for the hard discrete Gaussian row, 1.83, 2.93 and 5.11 for the uniform row, and 2.38, 4.75 and 10.7 for the width 2.58 row, at $`T = 9, 13, 17`$. Thus the hidden commitment removes essentially all free-input counts; the checked-input counts below remain meaningful because they use the standard's tests.
 
 | Attempts at least | $`T = 9`$ | $`T = 13`$ | $`T = 17`$ | $`T = 25`$ |
 |-|-|-|-|-|
@@ -615,7 +615,7 @@ p \le \frac{(Ue^{\bar n/2^{112}}/(1-x))^T}{1-Tx}.
 
 Hence $`\prod_jm_j \le \prod_ja_j/(1-Tx)`$. Averaging over the data and using $`\prod_jU_j \le e^{T(\xi-\kappa)}`$ in Theorem 1 or $`\prod_jU_j \le (Ue^{\bar n/2^{112}})^T`$ in Theorem 2 gives the bounds. $`\square`$
 
-At the parameters of Table 1, the local-test bounds give at least 50, 910 and 26,000 attempts for the second row, 44, 660 and 14,000 for the third, and 400, 33,000 and 5,800,000 for the fourth, at $`T = 9, 13, 17`$.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup> The first row is the continuous bound and keeps its counts.
+At the parameters of Table 1, the local-test bounds give at least 44, 740 and 20,000 attempts for the second row, 41, 590 and 12,000 for the third, and 326, 24,000 and 3,800,000 for the fourth, at $`T = 9, 13, 17`$.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup> The first row is the continuous bound and keeps its counts.
 
 ## How tight, and what is left out
 

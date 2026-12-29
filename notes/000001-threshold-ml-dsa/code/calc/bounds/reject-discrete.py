@@ -85,7 +85,7 @@ def log_lower(t, k, sigma, b0, share, low, free=False, local=False, hidden=False
     if local:
         if t * gain >= 1:
             return -1e9
-        return t * (min(kappa, 1.5) - extra + log(1 - gain)) - log(1 - t * gain)
+        return t * (min(kappa, 1.5) - extra + log(1 - gain)) + log(1 - t * gain)
     return t * (min(kappa, 1.5) - extra + 2 * log(1 - gain))
 
 
@@ -156,7 +156,7 @@ def log_tilt(t, tilt, first, width, local=False, hidden=False):
     if gain >= 1 or (local and t * gain >= 1):
         value = -1e9
     elif local:
-        value = t * (log(1 - gain) - log(main + tails + square)) - log(1 - t * gain)
+        value = t * (log(1 - gain) - log(main + tails + square)) + log(1 - t * gain)
     else:
         value = t * (2 * log(1 - gain) - log(main + tails + square))
     return value, b0, discount, gain, main, tails, square
@@ -300,7 +300,7 @@ for t, printed in ((9, (66, 44, 40, 328)), (13, (1500, 740, 580, 24600)), (17, (
                           (rows[t][1], rows[t][0], tilt[t][0], rows[t][2]), printed):
         bound(f"T = {t}, {name}: at least {p:,}", x, p, True)
 print("Local tests under honest play")
-for t, p2, p3, p4 in ((9, 50, 44, 400), (13, 910, 660, 33000), (17, 26000, 14000, 5800000)):
+for t, p2, p3, p4 in ((9, 44, 41, 326), (13, 740, 590, 24000), (17, 20000, 12000, 3800000)):
     bound(f"T = {t}, local test, discrete Gaussian: at least {p2:,}",
           exp(log_lower(t, 7.9, SIGMA, b_disc, SHARE, LOW, local=True)), p2, True)
     bound(f"T = {t}, local test, stock: at least {p3:,}",
@@ -1665,9 +1665,9 @@ hidden_free_printed = {
     25: (7.66, 10.06, 19.26, 79.56),
 }
 hidden_local_printed = {
-    9: (1.674, 2.003, 2.886),
-    13: (2.448, 3.333, 6.308),
-    17: (3.818, 6.039, 15.75),
+    9: (1.476, 1.837, 2.382),
+    13: (2.035, 2.939, 4.751),
+    17: (2.988, 5.113, 10.78),
 }
 check("hidden commitment: b0 hard discrete", h_disc, 0.002472, 4)
 check("hidden commitment: b0 stock", h_stock, 0.005215, 4)

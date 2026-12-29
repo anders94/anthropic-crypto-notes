@@ -36,15 +36,15 @@ ok   T = 17, discrete Gaussian: at least 20,000 (20484)
 ok   T = 17, stock: at least 12,000 (12550)
 ok   T = 17, width 2.58: at least 3,890,000 (3.8922e+06)
 Local tests under honest play
-ok   T = 9, local test, discrete Gaussian: at least 50 (50.819)
-ok   T = 9, local test, stock: at least 44 (44.717)
-ok   T = 9, local test, width 2.58: at least 400 (404.09)
-ok   T = 13, local test, discrete Gaussian: at least 910 (913.66)
-ok   T = 13, local test, stock: at least 660 (669.27)
-ok   T = 13, local test, width 2.58: at least 33,000 (33466)
-ok   T = 17, local test, discrete Gaussian: at least 26,000 (26697)
-ok   T = 17, local test, stock: at least 14,000 (14776)
-ok   T = 17, local test, width 2.58: at least 5,800,000 (5.833e+06)
+ok   T = 9, local test, discrete Gaussian: at least 44 (44.178)
+ok   T = 9, local test, stock: at least 41 (41.016)
+ok   T = 9, local test, width 2.58: at least 326 (326.41)
+ok   T = 13, local test, discrete Gaussian: at least 740 (743.89)
+ok   T = 13, local test, stock: at least 590 (590.02)
+ok   T = 13, local test, width 2.58: at least 24,000 (24394)
+ok   T = 17, local test, discrete Gaussian: at least 20,000 (20312)
+ok   T = 17, local test, stock: at least 12,000 (12510)
+ok   T = 17, local test, width 2.58: at least 3,800,000 (3.8154e+06)
 ok   T = 9, the s1 block dropped: at least 40 (40.838)
 ok   T = 13, the s1 block dropped: at least 580 (585.74)
 ok   T = 17, the s1 block dropped: at least 12,000 (12379)
@@ -1093,9 +1093,9 @@ hidden b0: hard continuous 0.00285, hard discrete 0.00247, stock 0.00521, width 
   13 |      2.043      2.221      2.944      4.794
   17 |      3.008      3.451       5.13      10.95
   25 |       7.66      10.06      19.26      79.56
-hidden local, T = 9: hard 1.674, stock 2.003, width 2.58 2.886
-hidden local, T = 13: hard 2.448, stock 3.333, width 2.58 6.308
-hidden local, T = 17: hard 3.818, stock 6.039, width 2.58 15.75
+hidden local, T = 9: hard 1.476, stock 1.837, width 2.58 2.382
+hidden local, T = 13: hard 2.035, stock 2.939, width 2.58 4.751
+hidden local, T = 17: hard 2.988, stock 5.113, width 2.58 10.78
 ok   hidden commitment: b0 hard discrete
 ok   hidden commitment: b0 stock
 ok   hidden commitment: b0 width 2.58
@@ -1127,15 +1127,15 @@ ok   hidden commitment, free inputs, T = 25, hard, K = 7.9: 7.66
 ok   hidden commitment, free inputs, T = 25, hard continuous, K = 8: 10.06
 ok   hidden commitment, free inputs, T = 25, stock, K = 5.8: 19.26
 ok   hidden commitment, free inputs, T = 25, width 2.58, K = 8: 79.56
-ok   hidden commitment, local test, T = 9, hard: 1.674
-ok   hidden commitment, local test, T = 9, stock: 2.003
-ok   hidden commitment, local test, T = 9, width 2.58: 2.886
-ok   hidden commitment, local test, T = 13, hard: 2.448
-ok   hidden commitment, local test, T = 13, stock: 3.333
-ok   hidden commitment, local test, T = 13, width 2.58: 6.308
-ok   hidden commitment, local test, T = 17, hard: 3.818
-ok   hidden commitment, local test, T = 17, stock: 6.039
-ok   hidden commitment, local test, T = 17, width 2.58: 15.75
+ok   hidden commitment, local test, T = 9, hard: 1.476
+ok   hidden commitment, local test, T = 9, stock: 1.837
+ok   hidden commitment, local test, T = 9, width 2.58: 2.382
+ok   hidden commitment, local test, T = 13, hard: 2.035
+ok   hidden commitment, local test, T = 13, stock: 2.939
+ok   hidden commitment, local test, T = 13, width 2.58: 4.751
+ok   hidden commitment, local test, T = 17, hard: 2.988
+ok   hidden commitment, local test, T = 17, stock: 5.113
+ok   hidden commitment, local test, T = 17, width 2.58: 10.78
 Hidden commitment: checked inputs with the best floor, K, blur, J and lambda
    T | every split | K | blur | J | lambda | equal pieces | K | blur | J | lambda
       9 |       1.169 |   7.308 |  0.7215 |  2 |    0.3689 |       1.169 |   7.308 |  0.7216 |  2 |         1

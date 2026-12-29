@@ -197,6 +197,28 @@ def run(constant=7.37, counts=(66, 1500, 60000), b0_lean=Fraction(20277, 10 ** 6
               f"(median), {math.exp(t * given[-1]):.3g} (worst); limit {ideal:.3g} (cut at {k:.2f}); "
               f"joint {math.exp(joint):.3g} (s = {sj})")
 
+    say("Hidden commitment: only the five polynomials on s1 show")
+    h_b0 = math.sqrt(TAU * N * POLYS[0] * 1.41 ** 2 / WIDTH[0] ** 2)
+    h_disc = 1 - 2 * TAU / (POLYS[0] * N)
+    check("hidden commitment: b0 = 0.002848", f"{h_b0:.6f}" == "0.002848", f"{h_b0:.7f}")
+    check("hidden commitment: discount 0.9234", 0.9234 <= h_disc < 0.9235,
+          f"{h_disc:.6f}, root {math.sqrt(h_disc):.5f}")
+    hidden = {2: 1.05, 3: 1.10, 5: 1.24, 7: 1.44, 9: 1.71, 13: 2.57, 17: 4.13, 25: 12.7}
+    say("   T   best K   lower bound   exponent / (T^1.5 b0)")
+    for t, c in hidden.items():
+        v, k = max((lower(t, k / 100, h_b0, h_disc), k / 100) for k in range(700, 860))
+        say(f"{t:4d}   {k:6.2f}   {math.exp(v):11.3g}   {v / (t ** 1.5 * h_b0):.2f}")
+        assert math.exp(v) >= c
+    v67 = max(lower(67, k / 100, h_b0, h_disc) for k in range(700, 860))
+    check("hidden commitment, T = 67: at least 86,300", math.exp(v67) >= 86300, f"{math.exp(v67):.0f}")
+    def local_hidden(t, k):
+        x = gain(k)
+        kappa = min(2.0, level(k) * math.sqrt(h_disc * t) * h_b0)
+        return t * (kappa + math.log(1 - x)) + math.log(1 - t * x) if x < 1 and t * x < 1 else -1e9
+    kept = [math.exp(max(local_hidden(t, k / 100) for k in range(700, 860))) for t in (9, 13, 17)]
+    check("hidden commitment: local tests round to at least 1.71, 2.57 and 4.13 attempts at T = 9, 13 and 17",
+          all(v >= c for v, c in zip(kept, (1.71, 2.57, 4.13))), " ".join(f"{v:.4g}" for v in kept))
+
     say("Examples that drop one condition")
     ball = math.log(math.comb(N, TAU)) + TAU * math.log(2)
     first = min(t for t in in_range if 7.37 * t ** 1.5 * b0 > ball)

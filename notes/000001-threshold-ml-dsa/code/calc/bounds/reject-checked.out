@@ -22,3 +22,22 @@ ok   the exponent over T b0 is 7.8 at T = 9
 ok   the exponent over T b0 is 8.0 at T = 67
 ok   the joint test's exponent over T b0 is 8.7 at T = 9
 ok   the joint test's exponent over T b0 is 9.6 at T = 67
+Hidden commitment: only the five s1 polynomials show
+hidden b0 = 0.002848
+   T  m | lower bound at K = 8, best K, exponent over T b0 | joint test: s, attempts
+   9  2 |      1.161      1.205   7.26 | 269       1.24
+  13  2 |      1.259      1.312   7.33 | 196      1.362
+  17  2 |      1.367      1.429   7.37 | 155      1.497
+  67  6 |      3.987      4.216   7.54 |  44       5.09
+ok   hidden commitment, T = 9: at least 1.16 attempts at K = 8
+ok   hidden commitment, T = 9: the joint test takes 1.24 attempts
+ok   hidden commitment, T = 13: at least 1.25 attempts at K = 8
+ok   hidden commitment, T = 13: the joint test takes 1.36 attempts
+ok   hidden commitment, T = 17: at least 1.36 attempts at K = 8
+ok   hidden commitment, T = 17: the joint test takes 1.5 attempts
+ok   hidden commitment, T = 67: at least 3.98 attempts at K = 8
+ok   hidden commitment, T = 67: the joint test takes 5.09 attempts
+ok   hidden commitment: the exponent over T b0 is 7.26 at T = 9
+ok   hidden commitment: the exponent over T b0 is 7.54 at T = 67
+ok   hidden commitment: the joint test's exponent over T b0 is 8.39 at T = 9
+ok   hidden commitment: the joint test's exponent over T b0 is 8.53 at T = 67
