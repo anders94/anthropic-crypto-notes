@@ -168,6 +168,16 @@ The table below gives the counts at the best $`K`$; the exponent over $`T^{1.5} 
 
 *The hidden-commitment bound at the best cut-off $`K`$ for each $`T`$, rounded down; [computed](../../code/calc/bounds/reject-gauss.py). At $`T = 67`$ the bound is 86,300.*
 
+A local cut test with the same shift and error comes near these counts. If the shift's length were the same from every response it would take at most 1.77, 2.70 and 4.43 attempts at $`T = 9`$, 13 and 17; the bound proved for every challenge gives at most 2.27, 4.18 and 8.60.<sup>[computed](../../code/calc/bounds/reject-gauss.py)</sup>
+
+| Attempts at | $`T = 9`$ | $`T = 13`$ | $`T = 17`$ |
+|-|-|-|-|
+| lower bound, any test | 1.71 | 2.57 | 4.13 |
+| cut, if $`\chi`$ were constant | 1.77 | 2.70 | 4.43 |
+| cut, proved for every challenge | 2.27 | 4.18 | 8.60 |
+
+*Hidden commitment, key part at 1.41, reference deviation 124,000, error $`2^{-64}`$; the bound is rounded down and the cut up.*
+
 ## Why each condition?
 
 Each of the examples below dispenses with one condition and passes more often than the bound would allow.

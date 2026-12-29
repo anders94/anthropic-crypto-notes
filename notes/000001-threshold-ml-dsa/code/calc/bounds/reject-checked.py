@@ -51,13 +51,17 @@ def log_joint(t):
     return best
 
 
+def discount_hidden(t, m):
+    """Gamma for a hidden commitment: five s1 polynomials, each with weight 1/5."""
+    return exp(sum(w * log(1 - 2 * m * TAU * (w / p) / (N * t))
+                   for w, p in zip(HIDDEN_SHARE, HIDDEN_POLYS)))
+
+
 def log_lower_hidden(t, m, k):
     """The lower bound with a hidden commitment: only the five s1 polynomials show."""
     gain = sqrt(t * EPS) * (1 + sqrt((k + 1 / k) * sqrt(2 * pi) * exp(k * k / 2)))
     depth = k * (1 + m / (k * k + m)) ** (1 / m)
-    discount = exp(sum(w * log(1 - 2 * m * TAU * (w / p) / (N * t))
-                       for w, p in zip(HIDDEN_SHARE, HIDDEN_POLYS)))
-    return min(2 * m, depth * sqrt(discount) * t * HIDDEN_B0) + 2 * log(1 - gain) if gain < 1 else -1e9
+    return min(2 * m, depth * sqrt(discount_hidden(t, m)) * t * HIDDEN_B0) + 2 * log(1 - gain) if gain < 1 else -1e9
 
 
 def log_joint_hidden(t):
@@ -114,6 +118,10 @@ check("hidden commitment: the exponent over T b0 is 7.26 at T = 9", hidden_rows[
 check("hidden commitment: the exponent over T b0 is 7.54 at T = 67", hidden_rows[67][2], 7.54, 3)
 check("hidden commitment: the joint test's exponent over T b0 is 8.39 at T = 9", hidden_rows[9][4], 8.39, 3)
 check("hidden commitment: the joint test's exponent over T b0 is 8.53 at T = 67", hidden_rows[67][4], 8.53, 3)
+print(f"hidden discount: T = 9, J = 2: {discount_hidden(9, 2):.3f}; T = 67, J = 6: {discount_hidden(67, 6):.3f}")
+if not CONTROLS:
+    check("hidden commitment: Gamma = 0.983 at T = 9, J = 2", discount_hidden(9, 2), 0.983, 3)
+    check("hidden commitment: Gamma = 0.993 at T = 67, J = 6", discount_hidden(67, 6), 0.993, 3)
 
 if CONTROLS:
     print(f"controls: {len(failed)} of {count} checks fail")

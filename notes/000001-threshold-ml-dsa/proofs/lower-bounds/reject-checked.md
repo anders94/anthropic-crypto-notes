@@ -27,7 +27,7 @@ L = K\Bigl(1 + \frac{J}{K^2 + J}\Bigr)^{1/J}, \qquad
 
 **Theorem.** If $`x \lt 1`$ and $`0 \le \kappa \le \min(2J, L\sqrt{\Gamma} \cdot T b_0)`$, then $`p \le e^{-\kappa} / (1 - x)^2`$.<sup>[Lean](../../lean/LowerBounds/Reject/Checked/Statement.lean)</sup>
 
-In this statement, $`x`$ is the share of $`p`$ that a simulation gains by spending its error on key parts beyond $`K`$ deviations, and $`L \approx K + 1/K`$ is the depth to which the proof goes. In the cases below, $`\Gamma`$ equals 1 to within 1%. For ML-DSA-65, the instantiation takes as given:
+In this statement, $`x`$ is the share of $`p`$ that a simulation gains by spending its error on key parts beyond $`K`$ deviations, and $`L \approx K + 1/K`$ is the depth to which the proof goes. In the cases of Table 1, $`\Gamma`$ equals 1 to within 1%. For ML-DSA-65, the instantiation takes as given:
 
 - the commitment is opened, or hidden as treated [below](#hidden-commitment);
 - reference deviations of 124,000 on the block $`\mathbf{y}`$ and 24,500 on the block $`\mathbf{y}'`$;
@@ -107,7 +107,7 @@ The joint cut test complies with every condition of the theorem, and its attempt
 
 ## Hidden commitment
 
-If the commitment stays hidden, only the five polynomials on $`\mathbf{s}_1`$ are shown. The theorem applies with five polynomials and $`w_m = 1/5`$; the weight exceeds 0.11, so the constant 7.37 of [the free-input file](reject-gauss.md#hidden-commitment) is not used. As in [the discrete file](reject-discrete.md#hidden-commitment), the hard key parts keep the premise that both blocks have width at least 1.41 and form a hard pair; only the shown width $`\rho_1 \ge 1.41`$ enters, so the worst case is $`\rho_1 = 1.41`$. Then $`b_0 = 0.002848`$ and $`\Gamma = 0.9234`$. Table 2 gives the counts at $`K = 8`$ and the joint cut test at the same $`J`$ as Table 1.
+If the commitment stays hidden, only the five polynomials on $`\mathbf{s}_1`$ are shown. The theorem applies with five polynomials and $`w_m = 1/5`$; the weight exceeds 0.11, so the constant 7.37 of [the free-input file](reject-gauss.md#hidden-commitment) is not used. As in [the discrete file](reject-discrete.md#hidden-commitment), the hard key parts keep the premise that both blocks have width at least 1.41 and form a hard pair; only the shown width $`\rho_1 \ge 1.41`$ enters, so the worst case is $`\rho_1 = 1.41`$. Then $`b_0 = 0.002848`$ and $`\Gamma = 1 - 2J\tau/(5nT)`$, which is 0.983 at $`T = 9`$, $`J = 2`$ and 0.993 at $`T = 67`$, $`J = 6`$. Table 2 gives the counts at $`K = 8`$ and the joint cut test at the same $`J`$ as Table 1.
 
 | $`T`$ | $`J`$ | attempts, at least | joint cut test | free inputs, at least |
 |-|-|-|-|-|

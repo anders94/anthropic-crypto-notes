@@ -49,6 +49,12 @@ ok   hidden commitment: discount 0.9234: 0.923438, root 0.96096
   25     7.58          12.8   7.16
 ok   hidden commitment, T = 67: at least 86,300: 86305
 ok   hidden commitment: local tests round to at least 1.71, 2.57 and 4.13 attempts at T = 9, 13 and 17: 1.717 2.572 4.133
+   T   cut limit   cut every challenge
+   9       1.762        2.262
+  13       2.692        4.176
+  17       4.427        8.595
+ok   hidden commitment: a local cut test with a constant shift length takes at most 1.77, 2.70 and 4.43 attempts: 1.762 2.692 4.427
+ok   hidden commitment: the local cut test proved for every challenge takes at most 2.27, 4.18 and 8.60 attempts: 2.262 4.176 8.595
 Examples that drop one condition
 ok   piece tied to key part: ln of the number of challenges, passed from T = 103: 156.2
 ok   the same at the best cut-off, passed from T = 98: 154.1 at T = 97, 156.5 at 98

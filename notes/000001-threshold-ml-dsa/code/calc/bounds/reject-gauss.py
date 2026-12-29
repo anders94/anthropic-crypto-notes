@@ -58,7 +58,7 @@ def cut(log_moment):
     """The least ln(1/g) at which a cut at g errs by at most EPS for each response, with its exponent s.
     The error is at most d / (e s)^2 / (1 - d), where d = g^s times the moment."""
     best = None
-    for s in range(2, 400):
+    for s in range(2, 2000):
         m = log_moment(s)
         if m is None:
             break
@@ -218,6 +218,19 @@ def run(constant=7.37, counts=(66, 1500, 60000), b0_lean=Fraction(20277, 10 ** 6
     kept = [math.exp(max(local_hidden(t, k / 100) for k in range(700, 860))) for t in (9, 13, 17)]
     check("hidden commitment: local tests round to at least 1.71, 2.57 and 4.13 attempts at T = 9, 13 and 17",
           all(v >= c for v, c in zip(kept, (1.71, 2.57, 4.13))), " ".join(f"{v:.4g}" for v in kept))
+    def moment_hidden(t, s):
+        a = (s * s + s) * t * 1.41 ** 2 / WIDTH[0] ** 2 * TAU ** 2
+        return None if a >= 1 else -POLYS[0] * N / (2 * TAU) * math.log(1 - a)
+    hidden_cut = [cut(lambda s: moment_hidden(t, s)) for t in (9, 13, 17)]
+    hidden_limit = [limit(t, h_b0)[1] for t in (9, 13, 17)]
+    say("   T   cut limit   cut every challenge")
+    for t, (need, s), lim in zip((9, 13, 17), hidden_cut, hidden_limit):
+        say(f"{t:4d}   {lim:9.4g}   {math.exp(t * need):10.4g}")
+    check("hidden commitment: a local cut test with a constant shift length takes at most 1.77, 2.70 and 4.43 attempts",
+          all(v <= c for v, c in zip(hidden_limit, (1.77, 2.70, 4.43))), " ".join(f"{v:.4g}" for v in hidden_limit))
+    check("hidden commitment: the local cut test proved for every challenge takes at most 2.27, 4.18 and 8.60 attempts",
+          all(math.exp(t * need) <= c for t, (need, s), c in zip((9, 13, 17), hidden_cut, (2.27, 4.18, 8.60))),
+          " ".join(f"{math.exp(t * need):.4g}" for t, (need, s) in zip((9, 13, 17), hidden_cut)))
 
     say("Examples that drop one condition")
     ball = math.log(math.comb(N, TAU)) + TAU * math.log(2)

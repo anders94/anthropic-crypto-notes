@@ -41,3 +41,6 @@ ok   hidden commitment: the exponent over T b0 is 7.26 at T = 9
 ok   hidden commitment: the exponent over T b0 is 7.54 at T = 67
 ok   hidden commitment: the joint test's exponent over T b0 is 8.39 at T = 9
 ok   hidden commitment: the joint test's exponent over T b0 is 8.53 at T = 67
+hidden discount: T = 9, J = 2: 0.983; T = 67, J = 6: 0.993
+ok   hidden commitment: Gamma = 0.983 at T = 9, J = 2
+ok   hidden commitment: Gamma = 0.993 at T = 67, J = 6
