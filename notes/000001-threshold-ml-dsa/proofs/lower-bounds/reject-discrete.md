@@ -4,7 +4,7 @@
 
 Real Gaussians cannot be sampled, and ML-DSA keys are uniform on a short interval. The cost of about $`\exp(0.15 \cdot T^{1.5})`$ attempts (an attempt being one nonce paired with one challenge) does not rely on the continuous model.
 
-Here the bound is proved on the integers for key parts with discrete Gaussian coefficients and for key parts distributed like an ML-DSA-65 key. A third theorem covers checked inputs for the first kind of key part, and a fourth covers checked inputs for the second kind, up to the signer counts where its square term stays below one. Each is a bound on proofs. Consider $`T`$ signers, each of which draws its own discrete Gaussian piece of the nonce (the short part known to the signer that drew it). Let them run any test, local or joint, and suppose inputs are free. With all signers but one corrupt and the commitment opened, a key-free proof then needs the attempts of Table 1 for each pass.
+Here the bound is proved on the integers for key parts with discrete Gaussian coefficients and for key parts distributed like an ML-DSA-65 key. A third theorem covers checked inputs for the first kind of key part, and a fourth covers checked inputs for the second kind, up to the signer counts where its square term stays below one. Each is a bound on proofs. All four also hold with a hidden commitment, where only the five polynomials on $`\mathbf{s}_1`$ are revealed; the counts there are much smaller and are given [below](#hidden-commitment). Consider $`T`$ signers, each of which draws its own discrete Gaussian piece of the nonce (the short part known to the signer that drew it). Let them run any test, local or joint, and suppose inputs are free. With all signers but one corrupt and the commitment opened, a key-free proof then needs the attempts of Table 1 for each pass.
 
 No estimate of hardness enters the second proof. Because it fixes the distribution of each key part, the group's key is $`\sqrt{T}`$ times the width of a key of unmodified FIPS 204. Bounded parts that are narrower give smaller counts.
 
@@ -18,7 +18,7 @@ Conditions 4 to 6 of the continuous model stay, with sums over integer responses
 - On polynomial $`m`$, party $`j`$'s piece has independent discrete Gaussian coefficients of width $`s_{jm} \ge 3`$, and $`\sum_j s_{jm}^2 \le \sigma_m^2`$. So a nonce narrower than $`\sigma_m`$ is covered too.
 - Key parts have independent integer coefficients, of a kind that each theorem names.
 
-When the commitment is opened, so that a pass reveals the responses on both $`\mathbf{s}_1`$ and $`\mathbf{s}_2`$, the total is $`\bar{n}`$ coefficients, 2,816 for ML-DSA-65. The theorems, like those of the continuous case, limit key-free proofs under free inputs and break no scheme.
+When the commitment is opened, so that a pass reveals the responses on both $`\mathbf{s}_1`$ and $`\mathbf{s}_2`$, the total is $`\bar{n}`$ coefficients, 2,816 for ML-DSA-65. With a hidden commitment only the five polynomials of $`\mathbf{s}_1`$ are revealed, and $`\bar{n} = 1,280`$. The theorems, like those of the continuous case, limit key-free proofs under free inputs and break no scheme.
 
 | Attempts at least | $`T = 9`$ | $`T = 13`$ | $`T = 17`$ | Evidence |
 |-|-|-|-|-|
@@ -495,6 +495,107 @@ Choosing $`\lambda`$ of order $`\rho^2T^2`$ keeps both $`\kappa`$ and the square
 
 **Table 8.** Attempts for one pass under checked inputs for key parts uniform on $`[-4, 4]`$, choosing $`K`$, $`c_0`$, the integer $`J`$, the floor $`\lambda`$ and the block weight $`s_1`$ on $`\mathbf s_1`$ to maximize. The weight is split evenly over the 5 polynomials of $`\mathbf s_1`$, with $`1 - s_1`$ split evenly over the 6 polynomials of $`\mathbf s_2`$. At equal pieces the floor is inactive where $`\lambda = 1`$ is quoted. Entries are rounded to four significant figures.
 
+## Hidden commitment
+
+When the commitment is hidden, a pass reveals the response on the five polynomials of $`\mathbf{s}_1`$ only. The response and key part on $`\mathbf{s}_2`$ never enter: at each fixed revealed response the hidden coordinates average out against their distribution, so the proofs run with $`m`$ over the five polynomials of $`\mathbf{s}_1`$, with $`\bar{n} = 5 \cdot 256 = 1,280`$ coefficients and width 124,000. All four theorems hold with their premises read on the shown block. The hard key parts of Theorems 1 and 3 keep the premise of the second row of Table 1: both blocks have width at least 1.41 and form a hard pair. Only the width $`\rho_1 \ge 1.41`$ on the shown block enters, so the worst case is $`\rho_1 = 1.41`$. For the tilt-well key parts of Theorems 2 and 4 with $`\eta = 4`$, the shown block has $`\rho_1^2 = 20/3`$ and $`\delta = 0.205`$. The constants $`b_0`$ are then 0.002848 for hard real Gaussian key parts, 0.002472 for hard discrete Gaussian key parts, 0.005215 for key parts uniform on $`[-4, 4]`$, and 0.005019 for discrete Gaussian key parts of width 2.58.
+
+**Free inputs.** With a hidden commitment, Theorems 1 and 2 give Table 9. At $`T = 9`$ every row is under 2.4 attempts, and at $`T = 17`$ every row is at most 11, against 12,000 to 3,890,000 in Table 1. The local-test bounds are also small: at the parameters of Table 9 they give at least 1.67, 2.45 and 3.82 attempts for the hard discrete Gaussian row, 2.00, 3.33 and 6.04 for the uniform row, and 2.89, 6.31 and 15.8 for the width 2.58 row, at $`T = 9, 13, 17`$. Thus the hidden commitment removes essentially all free-input counts; the checked-input counts below remain meaningful because they use the standard's tests.
+
+| Attempts at least | $`T = 9`$ | $`T = 13`$ | $`T = 17`$ | $`T = 25`$ |
+|-|-|-|-|-|
+| hard key parts, real Gaussian | 1.54 | 2.22 | 3.45 | 10.1 |
+| hard key parts, discrete Gaussian | 1.48 | 2.04 | 3.01 | 7.66 |
+| key parts uniform on $`[-4, 4]`$ | 1.84 | 2.94 | 5.13 | 19.3 |
+| discrete Gaussian of same deviation, 2.58 | 2.39 | 4.79 | 11.0 | 79.6 |
+
+**Table 9.** Error $`2^{-64}`$, hidden commitment, width 124,000 on the five $`\mathbf{s}_1`$ polynomials and $`\bar{n} = 1,280`$, any distribution of challenges. The rows and parameters are those of Table 1, with weight 1 on the shown block. The first two rows judge the hardness of key parts by the estimate of [the continuous file](reject-gauss.md#from-hard-key-parts-to-b_0). Entries are rounded to three significant figures. All rows are also [computed](../../code/calc/bounds/reject-discrete.py).
+
+**Checked inputs.** With a hidden commitment, Theorem 3 gives Table 10. The bound peaks at $`8.10 \cdot 10^{15}`$ attempts at $`T = 10,458`$ for every split and at $`9.44 \cdot 10^{18}`$ at $`T = 5,009`$ at equal pieces. It stays above one through $`T \approx 3.15 \cdot 10^6`$ for both splits; at $`T = 3,100,000`$ the optimized exponent is 0.404 and at $`T = 3,200,000`$ it is -0.514. The opened peaks are $`4.72 \cdot 10^{34}`$ at $`T = 2,979`$ and $`5.41 \cdot 10^{40}`$ at $`T = 1,324`$, so hiding $`\mathbf{s}_2`$ lowers the peak by about 19 and 22 orders of magnitude. The cutoff is about twice as far because $`\bar{n}`$ is smaller and $`\beta = e^{2.1T\bar{n}r}`$ is much smaller, so $`x`$ stays below one longer.
+
+| $`T`$ | pieces | attempts | $`K`$ | $`\varsigma`$ | $`J`$ | $`\lambda`$ |
+|-|-|-|-|-|-|-|
+| 9 | every split | 1.17 | 7.308 | 0.7215 | 2 | 0.3689 |
+| 9 | equal pieces | 1.17 | 7.308 | 0.7216 | 2 | 1.00 |
+| 17 | every split | 1.34 | 7.379 | 0.7408 | 2 | 0.3700 |
+| 17 | equal pieces | 1.34 | 7.380 | 0.7411 | 2 | 1.00 |
+| 35 | every split | 1.84 | 7.458 | 0.7622 | 2 | 0.3725 |
+| 35 | equal pieces | 1.84 | 7.460 | 0.7628 | 2 | 1.00 |
+| 67 | every split | 3.18 | 7.525 | 0.7808 | 2 | 0.3771 |
+| 67 | equal pieces | 3.21 | 7.529 | 0.7819 | 2 | 1.00 |
+| 100 | every split | 5.55 | 7.563 | 0.7919 | 2 | 0.3820 |
+| 100 | equal pieces | 5.67 | 7.569 | 0.7933 | 2 | 1.00 |
+| 150 | every split | 12.7 | 7.600 | 0.8027 | 2 | 0.3897 |
+| 150 | equal pieces | 13.3 | 7.609 | 0.8047 | 2 | 1.00 |
+| 191 | every split | 24.7 | 7.619 | 0.8090 | 2 | 0.3962 |
+| 191 | equal pieces | 26.7 | 7.631 | 0.8113 | 2 | 1.00 |
+| 207 | every split | 31.9 | 7.626 | 0.8110 | 2 | 0.3987 |
+| 207 | equal pieces | 35.0 | 7.638 | 0.8135 | 2 | 1.00 |
+| 500 | every split | 2,460 | 7.678 | 0.8323 | 5 | 0.4475 |
+| 500 | equal pieces | 4,130 | 7.705 | 0.8365 | 5 | 1.00 |
+| 1000 | every split | 1.14e6 | 7.690 | 0.8476 | 9 | 0.5386 |
+| 1000 | equal pieces | 7.08e6 | 7.733 | 0.8528 | 9 | 1.00 |
+| 1324 | every split | 3.00e7 | 7.671 | 0.8535 | 11 | 0.6199 |
+| 1324 | equal pieces | 5.51e8 | 7.734 | 0.8588 | 12 | 1.00 |
+| 2979 | every split | 1.42e12 | 7.636 | 0.8714 | 22 | 1.013 |
+| 2979 | equal pieces | 7.95e15 | 7.685 | 0.8736 | 26 | 1.00 |
+| 5000 | every split | 4.19e14 | 7.583 | 0.8837 | 29 | 1.744 |
+| 5000 | equal pieces | 9.44e18 | 7.594 | 0.8809 | 43 | 1.00 |
+| 10000 | every split | 8.02e15 | 7.500 | 0.9016 | 36 | 5.023 |
+| 10000 | equal pieces | 1.76e17 | 7.497 | 0.9003 | 41 | 4.079 |
+| 100000 | every split | 2.25e12 | 7.202 | 0.9657 | 30 | 635.9 |
+| 100000 | equal pieces | 2.29e12 | 7.202 | 0.9657 | 30 | 634.7 |
+| 1000000 | every split | 3.96e7 | 6.052 | 0.9970 | 19 | 1.075e5 |
+| 1000000 | equal pieces | 4.01e7 | 6.052 | 0.9970 | 19 | 1.074e5 |
+| 3000000 | every split | 3.18 | 1.836 | 0.9970 | 2 | 1.050e7 |
+| 3000000 | equal pieces | 3.19 | 1.836 | 0.9970 | 2 | 1.053e7 |
+
+**Table 10.** Attempts for one pass under checked inputs for discrete Gaussian key parts with a hidden commitment, choosing $`K`$, $`\varsigma`$, the integer $`J`$ and the floor $`\lambda`$ to maximize. Only the five $`\mathbf{s}_1`$ polynomials are shown; $`\bar{n} = 1,280`$ and width 124,000. The key part has width at least 1.41 on the shown block. At equal pieces the floor is inactive where $`\lambda = 1`$ is quoted. Entries are rounded to three significant figures, except $`K`$, $`\varsigma`$ and $`\lambda`$, which are rounded to four.
+
+**Key parts drawn like ML-DSA keys.** With a hidden commitment, Theorem 4 gives Table 11. The bound peaks at 7.152 attempts at $`T = 1422`$ for every split and at 7.163 at $`T = 1127`$ at equal pieces. It stays above one through $`T \approx 6.47 \cdot 10^{11}`$ for every split and through $`T \approx 1.277 \cdot 10^{17}`$ at equal pieces for every $`\eta = 1, 2, 3, 4`$. At equal pieces the rows $`T = 10^{12}`$, $`10^{15}`$ and $`10^{17}`$ give 3.922, 2.414 and 1.083 attempts with $`J = 5, 4, 3`$, the same as the opened bound with free block weights (Table 8). At large $`T`$ the opened optimum has weights proportional to $`p_mB_m`$ and its $`\lambda`$ is 31.7 times the hidden $`\lambda`$, while its $`b_0`$ is larger by the square root of that factor, leaving the dominant terms invariant. The hidden every-split cutoff $`6.47 \cdot 10^{11}`$ exceeds the opened all-weights cutoff $`1.078 \cdot 10^{11}`$ because the opened $`c`$ carries the factor $`(1 + 9T/\sigma_2^2)^{w_2}`$ from the narrow $`\mathbf{s}_2`$ block, which grows with $`T`$; the hidden block is the wider $`\mathbf{s}_1`$ block. The peak lies above Table 7's 7.113 and 7.114 but below Table 8's 7.197 and 7.198 because the narrow $`\mathbf{s}_2`$ block, whose $`B_m`$ is much larger and drives the square and tail terms, is gone, while no weight is left to optimize.
+
+| $`T`$ | pieces | attempts | $`K`$ | $`c_0`$ | $`J`$ | $`\lambda`$ |
+|-|-|-|-|-|-|-|
+| 9 | every split | 1.128 | 5.460 | 0.4185 | 2 | 0.3854 |
+| 9 | equal pieces | 1.131 | 5.464 | 0.3006 | 2 | 1.00 |
+| 17 | every split | 1.277 | 5.532 | 0.1756 | 2 | 0.4010 |
+| 17 | equal pieces | 1.289 | 5.541 | 0.1268 | 2 | 1.00 |
+| 35 | every split | 1.835 | 5.639 | 0.07632 | 2 | 0.4330 |
+| 35 | equal pieces | 1.936 | 5.655 | 0.05933 | 2 | 1.00 |
+| 67 | every split | 3.615 | 5.675 | 0.08445 | 4 | 0.5622 |
+| 67 | equal pieces | 4.387 | 5.700 | 0.07929 | 4 | 1.00 |
+| 100 | every split | 5.118 | 5.643 | 0.1025 | 5 | 0.9446 |
+| 100 | equal pieces | 6.699 | 5.639 | 0.1258 | 6 | 1.00 |
+| 200 | every split | 6.542 | 5.574 | 0.1026 | 6 | 3.540 |
+| 200 | equal pieces | 6.994 | 5.567 | 0.1109 | 6 | 3.526 |
+| 500 | every split | 7.058 | 5.497 | 0.07939 | 6 | 22.32 |
+| 500 | equal pieces | 7.132 | 5.496 | 0.08043 | 6 | 22.32 |
+| 941 | every split | 7.141 | 5.444 | 0.06394 | 6 | 79.37 |
+| 941 | equal pieces | 7.162 | 5.444 | 0.06419 | 6 | 79.37 |
+| 955 | every split | 7.142 | 5.443 | 0.06361 | 6 | 81.75 |
+| 955 | equal pieces | 7.162 | 5.443 | 0.06385 | 6 | 81.75 |
+| 1000 | every split | 7.144 | 5.439 | 0.06259 | 6 | 89.65 |
+| 1000 | equal pieces | 7.162 | 5.439 | 0.06281 | 6 | 89.65 |
+| 2000 | every split | 7.146 | 5.381 | 0.04883 | 6 | 358.7 |
+| 2000 | equal pieces | 7.151 | 5.380 | 0.04888 | 6 | 358.7 |
+| 10000 | every split | 7.023 | 5.240 | 0.02701 | 6 | 8885 |
+| 10000 | equal pieces | 7.024 | 5.240 | 0.02701 | 6 | 8885 |
+| 100000 | every split | 6.725 | 5.031 | 0.01129 | 6 | 8.645e5 |
+| 100000 | equal pieces | 6.725 | 5.031 | 0.01129 | 6 | 8.646e5 |
+| 1000000 | every split | 6.371 | 4.813 | 0.004584 | 6 | 8.337e7 |
+| 1000000 | equal pieces | 6.373 | 4.813 | 0.004585 | 6 | 8.340e7 |
+| 1000000000 | every split | 4.038 | 4.086 | 0.0001453 | 5 | 6.111e13 |
+| 1000000000 | equal pieces | 5.210 | 4.099 | 0.0002479 | 6 | 7.289e13 |
+| 100000000000 | every split | 1.077 | 3.215 | 1.205e-7 | 2 | 6.085e17 |
+| 100000000000 | equal pieces | 4.368 | 3.560 | 2.705e-5 | 5 | 6.531e17 |
+| 1000000000000 | every split | 0.9992 | 1.111 | 2.986e-7 | 2 | 1.275e22 |
+| 1000000000000 | equal pieces | 3.922 | 3.264 | 7.848e-6 | 5 | 6.138e19 |
+| 1000000000000000 | every split | 0.9708 | 0.01000 | 1.242e-6 | 2 | 9.999e34 |
+| 1000000000000000 | equal pieces | 2.414 | 2.217 | 6.864e-8 | 4 | 4.922e25 |
+| 100000000000000000 | every split | 0.7272 | 0.01000 | 5.844e-7 | 2 | 1.000e39 |
+| 100000000000000000 | equal pieces | 1.083 | 1.263 | 2.540e-10 | 3 | 4.325e29 |
+
+**Table 11.** Attempts for one pass under checked inputs for key parts uniform on $`[-4, 4]`$ with a hidden commitment, choosing $`K`$, $`c_0`$, the integer $`J`$ and the floor $`\lambda`$ to maximize. Only the five $`\mathbf{s}_1`$ polynomials are shown; $`\bar{n} = 1,280`$ and width 124,000. At equal pieces the floor is inactive where $`\lambda = 1`$ is quoted. Entries are rounded to four significant figures.
+
 ## Local tests
 
 Theorems 1 and 2 also hold without free inputs for local tests under honest play, in the sense of [the continuous file](reject-gauss.md#local-tests-need-no-free-inputs): each party keeps or drops its state alone, by independent coins and with no shared dealt secret, and the attempt passes when all keep theirs, with no further check on the sum. Let $`U_j`$ be the per-party factor whose product the proof bounds: $`e^{\xi-\kappa}`$ in Theorem 1 and $`Ue^{\bar n/2^{112}}`$ in Theorem 2. If $`Tx \lt 1`$, the same hypotheses give
@@ -523,10 +624,10 @@ The cut test of the continuous file works on the integers. Its moments are at mo
 The following cases are not covered.
 
 - Nonces on balls or boxes, and pieces narrower than 3, make up a separate class. Boxes are treated in [the case of no error](reject.md), and real pieces of any distribution in [a further file](any-law.md).
-- With a hidden commitment, only the five $`\mathbf{s}_1`$ polynomials are revealed, and the counts there are much smaller.
+- With a hidden commitment, only the five $`\mathbf{s}_1`$ polynomials are revealed, and the counts there are much smaller; [the hidden-commitment section](#hidden-commitment) records them.
 - The second row does not cover hard pairs with a width below 1.41, or with several widths on one block.
 - Key parts uniform on $`[-\eta, \eta]`$ are covered for every integer $`\eta \ge 1`$ by the lemma, and sums of independent tilt-well values by the sum lemma. Lean proves only the case $`\eta = 4`$ of the lemma.
-- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts and by Theorem 4 for key parts drawn like ML-DSA keys. At $`\lambda = 8/27`$ the latter is limited by its square term to moderate $`T`$: for the parameters of Table 4 ($`\eta = 4`$) and the best integer $`J`$, through $`T = 29`$ for every split and $`T = 55`$ at equal pieces, and vacuous at $`T = 67`$; narrower key parts extend this, as Table 5 records. Choosing the floor $`\lambda`$ removes this ceiling: with the best $`J`$ and $`\lambda`$ the theorem is nontrivial through $`T = 32,236`$ for every split and $`T = 32,242`$ at equal pieces for every $`\eta = 1, 2, 3, 4`$, and at large $`T`$ the binding condition is $`x \lt 1`$. Choosing $`K`$ and $`c_0`$ as well raises the peak to about 7.11 attempts near $`T = 950`$ and extends the range to $`T \approx 7.37 \cdot 10^{10}`$ for every split and $`T \approx 1.255 \cdot 10^{17}`$ at equal pieces (Table 7); choosing the block weight as well raises the peak to about 7.20 attempts near $`T = 900`$ and extends the range to $`T \approx 1.08 \cdot 10^{11}`$ for every split and $`T \approx 1.28 \cdot 10^{17}`$ at equal pieces (Table 8). [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
+- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts and by Theorem 4 for key parts drawn like ML-DSA keys. At $`\lambda = 8/27`$ the latter is limited by its square term to moderate $`T`$: for the parameters of Table 4 ($`\eta = 4`$) and the best integer $`J`$, through $`T = 29`$ for every split and $`T = 55`$ at equal pieces, and vacuous at $`T = 67`$; narrower key parts extend this, as Table 5 records. Choosing the floor $`\lambda`$ removes this ceiling: with the best $`J`$ and $`\lambda`$ the theorem is nontrivial through $`T = 32,236`$ for every split and $`T = 32,242`$ at equal pieces for every $`\eta = 1, 2, 3, 4`$, and at large $`T`$ the binding condition is $`x \lt 1`$. Choosing $`K`$ and $`c_0`$ as well raises the peak to about 7.11 attempts near $`T = 950`$ and extends the range to $`T \approx 7.37 \cdot 10^{10}`$ for every split and $`T \approx 1.255 \cdot 10^{17}`$ at equal pieces (Table 7); choosing the block weight as well raises the peak to about 7.20 attempts near $`T = 900`$ and extends the range to $`T \approx 1.08 \cdot 10^{11}`$ for every split and $`T \approx 1.28 \cdot 10^{17}`$ at equal pieces (Table 8). With a hidden commitment the Theorem 3 peak falls to $`8.10 \cdot 10^{15}`$ or $`9.44 \cdot 10^{18}`$ attempts with cutoff $`T \approx 3.15 \cdot 10^6`$, and the Theorem 4 peak is about 7.16 attempts with cutoffs $`6.47 \cdot 10^{11}`$ for every split and $`1.277 \cdot 10^{17}`$ at equal pieces; [the hidden-commitment section](#hidden-commitment) gives the tables. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
 - As in the continuous case, the model does not cover steered challenges or keys screened at generation.
 
 ## What Lean covers

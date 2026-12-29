@@ -1083,6 +1083,508 @@ ok   tilt-well best floor, eta = 3, every split: nontrivial through T = 32236
 ok   tilt-well best floor, eta = 3, equal pieces: nontrivial through T = 32242
 ok   tilt-well best floor, eta = 4, every split: nontrivial through T = 32236
 ok   tilt-well best floor, eta = 4, equal pieces: nontrivial through T = 32242
+Hidden commitment: free inputs
+hidden b0: hard continuous 0.00285, hard discrete 0.00247, stock 0.00521, width 2.58 0.00502
+   T | hard, K = 7.9 | hard continuous, K = 8 | stock, K = 5.8 | width 2.58, K = 8
+   2 |      1.027      1.026      1.056      1.072
+   3 |       1.06      1.061      1.111      1.152
+   5 |      1.156      1.167      1.272      1.398
+   9 |      1.478      1.539      1.838      2.392
+  13 |      2.043      2.221      2.944      4.794
+  17 |      3.008      3.451       5.13      10.95
+  25 |       7.66      10.06      19.26      79.56
+hidden local, T = 9: hard 1.674, stock 2.003, width 2.58 2.886
+hidden local, T = 13: hard 2.448, stock 3.333, width 2.58 6.308
+hidden local, T = 17: hard 3.818, stock 6.039, width 2.58 15.75
+ok   hidden commitment: b0 hard discrete
+ok   hidden commitment: b0 stock
+ok   hidden commitment: b0 width 2.58
+ok   hidden commitment, free inputs, T = 2, hard, K = 7.9: 1.027
+ok   hidden commitment, free inputs, T = 2, hard continuous, K = 8: 1.026
+ok   hidden commitment, free inputs, T = 2, stock, K = 5.8: 1.056
+ok   hidden commitment, free inputs, T = 2, width 2.58, K = 8: 1.072
+ok   hidden commitment, free inputs, T = 3, hard, K = 7.9: 1.06
+ok   hidden commitment, free inputs, T = 3, hard continuous, K = 8: 1.061
+ok   hidden commitment, free inputs, T = 3, stock, K = 5.8: 1.111
+ok   hidden commitment, free inputs, T = 3, width 2.58, K = 8: 1.152
+ok   hidden commitment, free inputs, T = 5, hard, K = 7.9: 1.156
+ok   hidden commitment, free inputs, T = 5, hard continuous, K = 8: 1.167
+ok   hidden commitment, free inputs, T = 5, stock, K = 5.8: 1.272
+ok   hidden commitment, free inputs, T = 5, width 2.58, K = 8: 1.398
+ok   hidden commitment, free inputs, T = 9, hard, K = 7.9: 1.478
+ok   hidden commitment, free inputs, T = 9, hard continuous, K = 8: 1.539
+ok   hidden commitment, free inputs, T = 9, stock, K = 5.8: 1.838
+ok   hidden commitment, free inputs, T = 9, width 2.58, K = 8: 2.392
+ok   hidden commitment, free inputs, T = 13, hard, K = 7.9: 2.043
+ok   hidden commitment, free inputs, T = 13, hard continuous, K = 8: 2.221
+ok   hidden commitment, free inputs, T = 13, stock, K = 5.8: 2.944
+ok   hidden commitment, free inputs, T = 13, width 2.58, K = 8: 4.794
+ok   hidden commitment, free inputs, T = 17, hard, K = 7.9: 3.008
+ok   hidden commitment, free inputs, T = 17, hard continuous, K = 8: 3.451
+ok   hidden commitment, free inputs, T = 17, stock, K = 5.8: 5.13
+ok   hidden commitment, free inputs, T = 17, width 2.58, K = 8: 10.95
+ok   hidden commitment, free inputs, T = 25, hard, K = 7.9: 7.66
+ok   hidden commitment, free inputs, T = 25, hard continuous, K = 8: 10.06
+ok   hidden commitment, free inputs, T = 25, stock, K = 5.8: 19.26
+ok   hidden commitment, free inputs, T = 25, width 2.58, K = 8: 79.56
+ok   hidden commitment, local test, T = 9, hard: 1.674
+ok   hidden commitment, local test, T = 9, stock: 2.003
+ok   hidden commitment, local test, T = 9, width 2.58: 2.886
+ok   hidden commitment, local test, T = 13, hard: 2.448
+ok   hidden commitment, local test, T = 13, stock: 3.333
+ok   hidden commitment, local test, T = 13, width 2.58: 6.308
+ok   hidden commitment, local test, T = 17, hard: 3.818
+ok   hidden commitment, local test, T = 17, stock: 6.039
+ok   hidden commitment, local test, T = 17, width 2.58: 15.75
+Hidden commitment: checked inputs with the best floor, K, blur, J and lambda
+   T | every split | K | blur | J | lambda | equal pieces | K | blur | J | lambda
+      9 |       1.169 |   7.308 |  0.7215 |  2 |    0.3689 |       1.169 |   7.308 |  0.7216 |  2 |         1
+     17 |       1.344 |   7.379 |  0.7408 |  2 |      0.37 |       1.345 |    7.38 |  0.7411 |  2 |         1
+     35 |       1.837 |   7.458 |  0.7622 |  2 |    0.3725 |       1.841 |    7.46 |  0.7628 |  2 |         1
+     67 |        3.18 |   7.525 |  0.7808 |  2 |    0.3771 |        3.21 |   7.529 |  0.7819 |  2 |         1
+    100 |       5.554 |   7.563 |  0.7919 |  2 |     0.382 |       5.674 |   7.569 |  0.7933 |  2 |         1
+    150 |       12.72 |     7.6 |  0.8027 |  2 |    0.3897 |       13.35 |   7.609 |  0.8047 |  2 |         1
+    191 |       24.72 |   7.619 |   0.809 |  2 |    0.3962 |       26.75 |   7.631 |  0.8113 |  2 |         1
+    207 |       31.92 |   7.626 |   0.811 |  2 |    0.3987 |       35.03 |   7.638 |  0.8135 |  2 |         1
+    500 |        2462 |   7.678 |  0.8323 |  5 |    0.4475 |        4134 |   7.705 |  0.8365 |  5 |         1
+   1000 |   1.143e+06 |    7.69 |  0.8476 |  9 |    0.5386 |   7.082e+06 |   7.733 |  0.8528 |  9 |         1
+   1324 |   2.996e+07 |   7.671 |  0.8535 | 11 |    0.6199 |   5.505e+08 |   7.734 |  0.8588 | 12 |         1
+   2979 |   1.424e+12 |   7.636 |  0.8714 | 22 |     1.013 |   7.948e+15 |   7.685 |  0.8736 | 26 |         1
+   5000 |   4.191e+14 |   7.583 |  0.8837 | 29 |     1.744 |   9.443e+18 |   7.594 |  0.8809 | 43 |         1
+  10000 |   8.025e+15 |     7.5 |  0.9016 | 36 |     5.023 |   1.764e+17 |   7.497 |  0.9003 | 41 |     4.079
+ 100000 |   2.249e+12 |   7.202 |  0.9657 | 30 |     635.9 |   2.293e+12 |   7.202 |  0.9657 | 30 |     634.7
+1000000 |   3.963e+07 |   6.052 |   0.997 | 19 | 1.075e+05 |   4.007e+07 |   6.052 |   0.997 | 19 | 1.074e+05
+3000000 |       3.183 |   1.836 |   0.997 |  2 |  1.05e+07 |       3.193 |   1.836 |   0.997 |  2 | 1.053e+07
+ok   hidden commitment, checked inputs, T = 9, every split: 1.17
+ok   hidden commitment, checked inputs, T = 9, every split: K = 7.308
+ok   hidden commitment, checked inputs, T = 9, every split: blur = 0.7215
+ok   hidden commitment, checked inputs, T = 9, every split: J = 2
+ok   hidden commitment, checked inputs, T = 9, every split: lambda = 0.3689
+ok   hidden commitment, checked inputs, T = 9, equal pieces: 1.17
+ok   hidden commitment, checked inputs, T = 9, equal pieces: K = 7.308
+ok   hidden commitment, checked inputs, T = 9, equal pieces: blur = 0.7216
+ok   hidden commitment, checked inputs, T = 9, equal pieces: J = 2
+ok   hidden commitment, checked inputs, T = 9, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 17, every split: 1.34
+ok   hidden commitment, checked inputs, T = 17, every split: K = 7.379
+ok   hidden commitment, checked inputs, T = 17, every split: blur = 0.7408
+ok   hidden commitment, checked inputs, T = 17, every split: J = 2
+ok   hidden commitment, checked inputs, T = 17, every split: lambda = 0.37
+ok   hidden commitment, checked inputs, T = 17, equal pieces: 1.34
+ok   hidden commitment, checked inputs, T = 17, equal pieces: K = 7.38
+ok   hidden commitment, checked inputs, T = 17, equal pieces: blur = 0.7411
+ok   hidden commitment, checked inputs, T = 17, equal pieces: J = 2
+ok   hidden commitment, checked inputs, T = 17, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 35, every split: 1.84
+ok   hidden commitment, checked inputs, T = 35, every split: K = 7.458
+ok   hidden commitment, checked inputs, T = 35, every split: blur = 0.7622
+ok   hidden commitment, checked inputs, T = 35, every split: J = 2
+ok   hidden commitment, checked inputs, T = 35, every split: lambda = 0.3725
+ok   hidden commitment, checked inputs, T = 35, equal pieces: 1.84
+ok   hidden commitment, checked inputs, T = 35, equal pieces: K = 7.46
+ok   hidden commitment, checked inputs, T = 35, equal pieces: blur = 0.7628
+ok   hidden commitment, checked inputs, T = 35, equal pieces: J = 2
+ok   hidden commitment, checked inputs, T = 35, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 67, every split: 3.18
+ok   hidden commitment, checked inputs, T = 67, every split: K = 7.525
+ok   hidden commitment, checked inputs, T = 67, every split: blur = 0.7808
+ok   hidden commitment, checked inputs, T = 67, every split: J = 2
+ok   hidden commitment, checked inputs, T = 67, every split: lambda = 0.3771
+ok   hidden commitment, checked inputs, T = 67, equal pieces: 3.21
+ok   hidden commitment, checked inputs, T = 67, equal pieces: K = 7.529
+ok   hidden commitment, checked inputs, T = 67, equal pieces: blur = 0.7819
+ok   hidden commitment, checked inputs, T = 67, equal pieces: J = 2
+ok   hidden commitment, checked inputs, T = 67, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 100, every split: 5.55
+ok   hidden commitment, checked inputs, T = 100, every split: K = 7.563
+ok   hidden commitment, checked inputs, T = 100, every split: blur = 0.7919
+ok   hidden commitment, checked inputs, T = 100, every split: J = 2
+ok   hidden commitment, checked inputs, T = 100, every split: lambda = 0.382
+ok   hidden commitment, checked inputs, T = 100, equal pieces: 5.67
+ok   hidden commitment, checked inputs, T = 100, equal pieces: K = 7.569
+ok   hidden commitment, checked inputs, T = 100, equal pieces: blur = 0.7933
+ok   hidden commitment, checked inputs, T = 100, equal pieces: J = 2
+ok   hidden commitment, checked inputs, T = 100, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 150, every split: 12.7
+ok   hidden commitment, checked inputs, T = 150, every split: K = 7.6
+ok   hidden commitment, checked inputs, T = 150, every split: blur = 0.8027
+ok   hidden commitment, checked inputs, T = 150, every split: J = 2
+ok   hidden commitment, checked inputs, T = 150, every split: lambda = 0.3897
+ok   hidden commitment, checked inputs, T = 150, equal pieces: 13.3
+ok   hidden commitment, checked inputs, T = 150, equal pieces: K = 7.609
+ok   hidden commitment, checked inputs, T = 150, equal pieces: blur = 0.8047
+ok   hidden commitment, checked inputs, T = 150, equal pieces: J = 2
+ok   hidden commitment, checked inputs, T = 150, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 191, every split: 24.7
+ok   hidden commitment, checked inputs, T = 191, every split: K = 7.619
+ok   hidden commitment, checked inputs, T = 191, every split: blur = 0.809
+ok   hidden commitment, checked inputs, T = 191, every split: J = 2
+ok   hidden commitment, checked inputs, T = 191, every split: lambda = 0.3962
+ok   hidden commitment, checked inputs, T = 191, equal pieces: 26.7
+ok   hidden commitment, checked inputs, T = 191, equal pieces: K = 7.631
+ok   hidden commitment, checked inputs, T = 191, equal pieces: blur = 0.8113
+ok   hidden commitment, checked inputs, T = 191, equal pieces: J = 2
+ok   hidden commitment, checked inputs, T = 191, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 207, every split: 31.9
+ok   hidden commitment, checked inputs, T = 207, every split: K = 7.626
+ok   hidden commitment, checked inputs, T = 207, every split: blur = 0.811
+ok   hidden commitment, checked inputs, T = 207, every split: J = 2
+ok   hidden commitment, checked inputs, T = 207, every split: lambda = 0.3987
+ok   hidden commitment, checked inputs, T = 207, equal pieces: 35
+ok   hidden commitment, checked inputs, T = 207, equal pieces: K = 7.638
+ok   hidden commitment, checked inputs, T = 207, equal pieces: blur = 0.8135
+ok   hidden commitment, checked inputs, T = 207, equal pieces: J = 2
+ok   hidden commitment, checked inputs, T = 207, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 500, every split: 2460
+ok   hidden commitment, checked inputs, T = 500, every split: K = 7.678
+ok   hidden commitment, checked inputs, T = 500, every split: blur = 0.8323
+ok   hidden commitment, checked inputs, T = 500, every split: J = 5
+ok   hidden commitment, checked inputs, T = 500, every split: lambda = 0.4475
+ok   hidden commitment, checked inputs, T = 500, equal pieces: 4130
+ok   hidden commitment, checked inputs, T = 500, equal pieces: K = 7.705
+ok   hidden commitment, checked inputs, T = 500, equal pieces: blur = 0.8365
+ok   hidden commitment, checked inputs, T = 500, equal pieces: J = 5
+ok   hidden commitment, checked inputs, T = 500, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 1000, every split: 1.14e+06
+ok   hidden commitment, checked inputs, T = 1000, every split: K = 7.69
+ok   hidden commitment, checked inputs, T = 1000, every split: blur = 0.8476
+ok   hidden commitment, checked inputs, T = 1000, every split: J = 9
+ok   hidden commitment, checked inputs, T = 1000, every split: lambda = 0.5386
+ok   hidden commitment, checked inputs, T = 1000, equal pieces: 7.08e+06
+ok   hidden commitment, checked inputs, T = 1000, equal pieces: K = 7.733
+ok   hidden commitment, checked inputs, T = 1000, equal pieces: blur = 0.8528
+ok   hidden commitment, checked inputs, T = 1000, equal pieces: J = 9
+ok   hidden commitment, checked inputs, T = 1000, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 1324, every split: 3e+07
+ok   hidden commitment, checked inputs, T = 1324, every split: K = 7.671
+ok   hidden commitment, checked inputs, T = 1324, every split: blur = 0.8535
+ok   hidden commitment, checked inputs, T = 1324, every split: J = 11
+ok   hidden commitment, checked inputs, T = 1324, every split: lambda = 0.6199
+ok   hidden commitment, checked inputs, T = 1324, equal pieces: 5.51e+08
+ok   hidden commitment, checked inputs, T = 1324, equal pieces: K = 7.734
+ok   hidden commitment, checked inputs, T = 1324, equal pieces: blur = 0.8588
+ok   hidden commitment, checked inputs, T = 1324, equal pieces: J = 12
+ok   hidden commitment, checked inputs, T = 1324, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 2979, every split: 1.42e+12
+ok   hidden commitment, checked inputs, T = 2979, every split: K = 7.636
+ok   hidden commitment, checked inputs, T = 2979, every split: blur = 0.8714
+ok   hidden commitment, checked inputs, T = 2979, every split: J = 22
+ok   hidden commitment, checked inputs, T = 2979, every split: lambda = 1.013
+ok   hidden commitment, checked inputs, T = 2979, equal pieces: 7.95e+15
+ok   hidden commitment, checked inputs, T = 2979, equal pieces: K = 7.685
+ok   hidden commitment, checked inputs, T = 2979, equal pieces: blur = 0.8736
+ok   hidden commitment, checked inputs, T = 2979, equal pieces: J = 26
+ok   hidden commitment, checked inputs, T = 2979, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 5000, every split: 4.19e+14
+ok   hidden commitment, checked inputs, T = 5000, every split: K = 7.583
+ok   hidden commitment, checked inputs, T = 5000, every split: blur = 0.8837
+ok   hidden commitment, checked inputs, T = 5000, every split: J = 29
+ok   hidden commitment, checked inputs, T = 5000, every split: lambda = 1.744
+ok   hidden commitment, checked inputs, T = 5000, equal pieces: 9.44e+18
+ok   hidden commitment, checked inputs, T = 5000, equal pieces: K = 7.594
+ok   hidden commitment, checked inputs, T = 5000, equal pieces: blur = 0.8809
+ok   hidden commitment, checked inputs, T = 5000, equal pieces: J = 43
+ok   hidden commitment, checked inputs, T = 5000, equal pieces: lambda = 1
+ok   hidden commitment, checked inputs, T = 10000, every split: 8.02e+15
+ok   hidden commitment, checked inputs, T = 10000, every split: K = 7.5
+ok   hidden commitment, checked inputs, T = 10000, every split: blur = 0.9016
+ok   hidden commitment, checked inputs, T = 10000, every split: J = 36
+ok   hidden commitment, checked inputs, T = 10000, every split: lambda = 5.023
+ok   hidden commitment, checked inputs, T = 10000, equal pieces: 1.76e+17
+ok   hidden commitment, checked inputs, T = 10000, equal pieces: K = 7.497
+ok   hidden commitment, checked inputs, T = 10000, equal pieces: blur = 0.9003
+ok   hidden commitment, checked inputs, T = 10000, equal pieces: J = 41
+ok   hidden commitment, checked inputs, T = 10000, equal pieces: lambda = 4.079
+ok   hidden commitment, checked inputs, T = 100000, every split: 2.25e+12
+ok   hidden commitment, checked inputs, T = 100000, every split: K = 7.202
+ok   hidden commitment, checked inputs, T = 100000, every split: blur = 0.9657
+ok   hidden commitment, checked inputs, T = 100000, every split: J = 30
+ok   hidden commitment, checked inputs, T = 100000, every split: lambda = 635.9
+ok   hidden commitment, checked inputs, T = 100000, equal pieces: 2.29e+12
+ok   hidden commitment, checked inputs, T = 100000, equal pieces: K = 7.202
+ok   hidden commitment, checked inputs, T = 100000, equal pieces: blur = 0.9657
+ok   hidden commitment, checked inputs, T = 100000, equal pieces: J = 30
+ok   hidden commitment, checked inputs, T = 100000, equal pieces: lambda = 634.7
+ok   hidden commitment, checked inputs, T = 1000000, every split: 3.96e+07
+ok   hidden commitment, checked inputs, T = 1000000, every split: K = 6.052
+ok   hidden commitment, checked inputs, T = 1000000, every split: blur = 0.997
+ok   hidden commitment, checked inputs, T = 1000000, every split: J = 19
+ok   hidden commitment, checked inputs, T = 1000000, every split: lambda = 107500
+ok   hidden commitment, checked inputs, T = 1000000, equal pieces: 4.01e+07
+ok   hidden commitment, checked inputs, T = 1000000, equal pieces: K = 6.052
+ok   hidden commitment, checked inputs, T = 1000000, equal pieces: blur = 0.997
+ok   hidden commitment, checked inputs, T = 1000000, equal pieces: J = 19
+ok   hidden commitment, checked inputs, T = 1000000, equal pieces: lambda = 107400
+ok   hidden commitment, checked inputs, T = 3000000, every split: 3.18
+ok   hidden commitment, checked inputs, T = 3000000, every split: K = 1.836
+ok   hidden commitment, checked inputs, T = 3000000, every split: blur = 0.997
+ok   hidden commitment, checked inputs, T = 3000000, every split: J = 2
+ok   hidden commitment, checked inputs, T = 3000000, every split: lambda = 1.05e+07
+ok   hidden commitment, checked inputs, T = 3000000, equal pieces: 3.19
+ok   hidden commitment, checked inputs, T = 3000000, equal pieces: K = 1.836
+ok   hidden commitment, checked inputs, T = 3000000, equal pieces: blur = 0.997
+ok   hidden commitment, checked inputs, T = 3000000, equal pieces: J = 2
+ok   hidden commitment, checked inputs, T = 3000000, equal pieces: lambda = 1.053e+07
+ok   hidden commitment, T = 500, checked inputs, every split: at least 2400 (2461.6)
+ok   hidden commitment, T = 1000, checked inputs, every split: at least 1.1e+06 (1.1434e+06)
+ok   hidden commitment, T = 100000, checked inputs, every split: at least 2.2e+12 (2.2492e+12)
+ok   hidden commitment, T = 1000000, checked inputs, every split: at least 3.8e+07 (3.9628e+07)
+ok   hidden commitment, T = 500, checked inputs, equal pieces: at least 4000 (4133.8)
+ok   hidden commitment, T = 1000, checked inputs, equal pieces: at least 7e+06 (7.0824e+06)
+ok   hidden commitment, T = 100000, checked inputs, equal pieces: at least 2.2e+12 (2.2925e+12)
+ok   hidden commitment, T = 1000000, checked inputs, equal pieces: at least 3.9e+07 (4.0071e+07)
+hidden checked inputs, every split: at T = 10458, value 36.6306, attempts 8.099e+15
+ok   hidden commitment, checked inputs, every split: the bound peaks at T = 10458
+ok   hidden commitment, checked inputs, every split: peak value 8.1e+15
+hidden checked inputs, equal pieces: at T = 5009, value 43.6920, attempts 9.445e+18
+ok   hidden commitment, checked inputs, equal pieces: the bound peaks at T = 5009
+ok   hidden commitment, checked inputs, equal pieces: peak value 9.44e+18
+hidden checked inputs: value at T = 3,100,000 is 0.4043; at T = 3,200,000 is -0.5144
+ok   hidden commitment, checked inputs: positive at T = 3,100,000 and not at T = 3,200,000
+Hidden commitment: checked inputs for tilt-well key parts with all four parameters, eta = 4
+         T | every split | K | c0 | J | lambda | equal pieces | K | c0 | J | lambda
+         9 |       1.128 |    5.46 |  0.4185 |  2 |    0.3854 |       1.131 |   5.464 |  0.3006 |  2 |         1
+        17 |       1.277 |   5.532 |  0.1756 |  2 |     0.401 |       1.289 |   5.541 |  0.1268 |  2 |         1
+        35 |       1.835 |   5.639 | 0.07632 |  2 |     0.433 |       1.936 |   5.655 | 0.05933 |  2 |         1
+        67 |       3.615 |   5.675 | 0.08445 |  4 |    0.5622 |       4.387 |     5.7 | 0.07929 |  4 |         1
+       100 |       5.118 |   5.643 |  0.1025 |  5 |    0.9446 |       6.699 |   5.639 |  0.1258 |  6 |         1
+       200 |       6.542 |   5.574 |  0.1026 |  6 |      3.54 |       6.994 |   5.567 |  0.1109 |  6 |     3.526
+       500 |       7.058 |   5.497 | 0.07939 |  6 |     22.32 |       7.132 |   5.496 | 0.08043 |  6 |     22.32
+       941 |       7.141 |   5.444 | 0.06394 |  6 |     79.37 |       7.162 |   5.444 | 0.06419 |  6 |     79.37
+       955 |       7.142 |   5.443 | 0.06361 |  6 |     81.75 |       7.162 |   5.443 | 0.06385 |  6 |     81.75
+      1000 |       7.144 |   5.439 | 0.06259 |  6 |     89.65 |       7.162 |   5.439 | 0.06281 |  6 |     89.65
+      2000 |       7.146 |   5.381 | 0.04883 |  6 |     358.7 |       7.151 |    5.38 | 0.04888 |  6 |     358.7
+     10000 |       7.023 |    5.24 | 0.02701 |  6 |      8885 |       7.024 |    5.24 | 0.02701 |  6 |      8885
+    100000 |       6.725 |   5.031 | 0.01129 |  6 | 8.645e+05 |       6.725 |   5.031 | 0.01129 |  6 | 8.646e+05
+   1000000 |       6.371 |   4.813 | 0.004584 |  6 | 8.337e+07 |       6.373 |   4.813 | 0.004585 |  6 |  8.34e+07
+1000000000 |       4.038 |   4.086 | 0.0001453 |  5 | 6.111e+13 |        5.21 |   4.099 | 0.0002479 |  6 | 7.289e+13
+100000000000 |       1.077 |   3.215 | 1.205e-07 |  2 | 6.085e+17 |       4.368 |    3.56 | 2.705e-05 |  5 | 6.531e+17
+1000000000000 |      0.9992 |   1.111 | 2.986e-07 |  2 | 1.275e+22 |       3.922 |   3.264 | 7.848e-06 |  5 | 6.138e+19
+1000000000000000 |      0.9708 |    0.01 | 1.242e-06 |  2 | 9.999e+34 |       2.414 |   2.217 | 6.864e-08 |  4 | 4.922e+25
+100000000000000000 |      0.7272 |    0.01 | 5.844e-07 |  2 |     1e+39 |       1.083 |   1.263 | 2.54e-10 |  3 | 4.325e+29
+ok   hidden commitment, tilt-well all parameters, T = 9, every split: 1.128
+ok   hidden commitment, tilt-well all parameters, T = 9, every split: K = 5.46
+ok   hidden commitment, tilt-well all parameters, T = 9, every split: c0 = 0.4185
+ok   hidden commitment, tilt-well all parameters, T = 9, every split: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 9, every split: lambda = 0.3854
+ok   hidden commitment, tilt-well all parameters, T = 9, equal pieces: 1.131
+ok   hidden commitment, tilt-well all parameters, T = 9, equal pieces: K = 5.464
+ok   hidden commitment, tilt-well all parameters, T = 9, equal pieces: c0 = 0.3006
+ok   hidden commitment, tilt-well all parameters, T = 9, equal pieces: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 9, equal pieces: lambda = 1
+ok   hidden commitment, tilt-well all parameters, T = 17, every split: 1.277
+ok   hidden commitment, tilt-well all parameters, T = 17, every split: K = 5.532
+ok   hidden commitment, tilt-well all parameters, T = 17, every split: c0 = 0.1756
+ok   hidden commitment, tilt-well all parameters, T = 17, every split: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 17, every split: lambda = 0.401
+ok   hidden commitment, tilt-well all parameters, T = 17, equal pieces: 1.289
+ok   hidden commitment, tilt-well all parameters, T = 17, equal pieces: K = 5.541
+ok   hidden commitment, tilt-well all parameters, T = 17, equal pieces: c0 = 0.1268
+ok   hidden commitment, tilt-well all parameters, T = 17, equal pieces: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 17, equal pieces: lambda = 1
+ok   hidden commitment, tilt-well all parameters, T = 35, every split: 1.835
+ok   hidden commitment, tilt-well all parameters, T = 35, every split: K = 5.639
+ok   hidden commitment, tilt-well all parameters, T = 35, every split: c0 = 0.07632
+ok   hidden commitment, tilt-well all parameters, T = 35, every split: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 35, every split: lambda = 0.433
+ok   hidden commitment, tilt-well all parameters, T = 35, equal pieces: 1.936
+ok   hidden commitment, tilt-well all parameters, T = 35, equal pieces: K = 5.655
+ok   hidden commitment, tilt-well all parameters, T = 35, equal pieces: c0 = 0.05933
+ok   hidden commitment, tilt-well all parameters, T = 35, equal pieces: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 35, equal pieces: lambda = 1
+ok   hidden commitment, tilt-well all parameters, T = 67, every split: 3.615
+ok   hidden commitment, tilt-well all parameters, T = 67, every split: K = 5.675
+ok   hidden commitment, tilt-well all parameters, T = 67, every split: c0 = 0.08445
+ok   hidden commitment, tilt-well all parameters, T = 67, every split: J = 4
+ok   hidden commitment, tilt-well all parameters, T = 67, every split: lambda = 0.5622
+ok   hidden commitment, tilt-well all parameters, T = 67, equal pieces: 4.387
+ok   hidden commitment, tilt-well all parameters, T = 67, equal pieces: K = 5.7
+ok   hidden commitment, tilt-well all parameters, T = 67, equal pieces: c0 = 0.07929
+ok   hidden commitment, tilt-well all parameters, T = 67, equal pieces: J = 4
+ok   hidden commitment, tilt-well all parameters, T = 67, equal pieces: lambda = 1
+ok   hidden commitment, tilt-well all parameters, T = 100, every split: 5.118
+ok   hidden commitment, tilt-well all parameters, T = 100, every split: K = 5.643
+ok   hidden commitment, tilt-well all parameters, T = 100, every split: c0 = 0.1025
+ok   hidden commitment, tilt-well all parameters, T = 100, every split: J = 5
+ok   hidden commitment, tilt-well all parameters, T = 100, every split: lambda = 0.9446
+ok   hidden commitment, tilt-well all parameters, T = 100, equal pieces: 6.699
+ok   hidden commitment, tilt-well all parameters, T = 100, equal pieces: K = 5.639
+ok   hidden commitment, tilt-well all parameters, T = 100, equal pieces: c0 = 0.1258
+ok   hidden commitment, tilt-well all parameters, T = 100, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 100, equal pieces: lambda = 1
+ok   hidden commitment, tilt-well all parameters, T = 200, every split: 6.542
+ok   hidden commitment, tilt-well all parameters, T = 200, every split: K = 5.574
+ok   hidden commitment, tilt-well all parameters, T = 200, every split: c0 = 0.1026
+ok   hidden commitment, tilt-well all parameters, T = 200, every split: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 200, every split: lambda = 3.54
+ok   hidden commitment, tilt-well all parameters, T = 200, equal pieces: 6.994
+ok   hidden commitment, tilt-well all parameters, T = 200, equal pieces: K = 5.567
+ok   hidden commitment, tilt-well all parameters, T = 200, equal pieces: c0 = 0.1109
+ok   hidden commitment, tilt-well all parameters, T = 200, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 200, equal pieces: lambda = 3.526
+ok   hidden commitment, tilt-well all parameters, T = 500, every split: 7.058
+ok   hidden commitment, tilt-well all parameters, T = 500, every split: K = 5.497
+ok   hidden commitment, tilt-well all parameters, T = 500, every split: c0 = 0.07939
+ok   hidden commitment, tilt-well all parameters, T = 500, every split: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 500, every split: lambda = 22.32
+ok   hidden commitment, tilt-well all parameters, T = 500, equal pieces: 7.132
+ok   hidden commitment, tilt-well all parameters, T = 500, equal pieces: K = 5.496
+ok   hidden commitment, tilt-well all parameters, T = 500, equal pieces: c0 = 0.08043
+ok   hidden commitment, tilt-well all parameters, T = 500, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 500, equal pieces: lambda = 22.32
+ok   hidden commitment, tilt-well all parameters, T = 941, every split: 7.141
+ok   hidden commitment, tilt-well all parameters, T = 941, every split: K = 5.444
+ok   hidden commitment, tilt-well all parameters, T = 941, every split: c0 = 0.06394
+ok   hidden commitment, tilt-well all parameters, T = 941, every split: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 941, every split: lambda = 79.37
+ok   hidden commitment, tilt-well all parameters, T = 941, equal pieces: 7.162
+ok   hidden commitment, tilt-well all parameters, T = 941, equal pieces: K = 5.444
+ok   hidden commitment, tilt-well all parameters, T = 941, equal pieces: c0 = 0.06419
+ok   hidden commitment, tilt-well all parameters, T = 941, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 941, equal pieces: lambda = 79.37
+ok   hidden commitment, tilt-well all parameters, T = 955, every split: 7.142
+ok   hidden commitment, tilt-well all parameters, T = 955, every split: K = 5.443
+ok   hidden commitment, tilt-well all parameters, T = 955, every split: c0 = 0.06361
+ok   hidden commitment, tilt-well all parameters, T = 955, every split: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 955, every split: lambda = 81.75
+ok   hidden commitment, tilt-well all parameters, T = 955, equal pieces: 7.162
+ok   hidden commitment, tilt-well all parameters, T = 955, equal pieces: K = 5.443
+ok   hidden commitment, tilt-well all parameters, T = 955, equal pieces: c0 = 0.06385
+ok   hidden commitment, tilt-well all parameters, T = 955, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 955, equal pieces: lambda = 81.75
+ok   hidden commitment, tilt-well all parameters, T = 1000, every split: 7.144
+ok   hidden commitment, tilt-well all parameters, T = 1000, every split: K = 5.439
+ok   hidden commitment, tilt-well all parameters, T = 1000, every split: c0 = 0.06259
+ok   hidden commitment, tilt-well all parameters, T = 1000, every split: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 1000, every split: lambda = 89.65
+ok   hidden commitment, tilt-well all parameters, T = 1000, equal pieces: 7.162
+ok   hidden commitment, tilt-well all parameters, T = 1000, equal pieces: K = 5.439
+ok   hidden commitment, tilt-well all parameters, T = 1000, equal pieces: c0 = 0.06281
+ok   hidden commitment, tilt-well all parameters, T = 1000, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 1000, equal pieces: lambda = 89.65
+ok   hidden commitment, tilt-well all parameters, T = 2000, every split: 7.146
+ok   hidden commitment, tilt-well all parameters, T = 2000, every split: K = 5.381
+ok   hidden commitment, tilt-well all parameters, T = 2000, every split: c0 = 0.04883
+ok   hidden commitment, tilt-well all parameters, T = 2000, every split: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 2000, every split: lambda = 358.7
+ok   hidden commitment, tilt-well all parameters, T = 2000, equal pieces: 7.151
+ok   hidden commitment, tilt-well all parameters, T = 2000, equal pieces: K = 5.38
+ok   hidden commitment, tilt-well all parameters, T = 2000, equal pieces: c0 = 0.04888
+ok   hidden commitment, tilt-well all parameters, T = 2000, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 2000, equal pieces: lambda = 358.7
+ok   hidden commitment, tilt-well all parameters, T = 10000, every split: 7.023
+ok   hidden commitment, tilt-well all parameters, T = 10000, every split: K = 5.24
+ok   hidden commitment, tilt-well all parameters, T = 10000, every split: c0 = 0.02701
+ok   hidden commitment, tilt-well all parameters, T = 10000, every split: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 10000, every split: lambda = 8885
+ok   hidden commitment, tilt-well all parameters, T = 10000, equal pieces: 7.024
+ok   hidden commitment, tilt-well all parameters, T = 10000, equal pieces: K = 5.24
+ok   hidden commitment, tilt-well all parameters, T = 10000, equal pieces: c0 = 0.02701
+ok   hidden commitment, tilt-well all parameters, T = 10000, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 10000, equal pieces: lambda = 8885
+ok   hidden commitment, tilt-well all parameters, T = 100000, every split: 6.725
+ok   hidden commitment, tilt-well all parameters, T = 100000, every split: K = 5.031
+ok   hidden commitment, tilt-well all parameters, T = 100000, every split: c0 = 0.01129
+ok   hidden commitment, tilt-well all parameters, T = 100000, every split: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 100000, every split: lambda = 864500
+ok   hidden commitment, tilt-well all parameters, T = 100000, equal pieces: 6.725
+ok   hidden commitment, tilt-well all parameters, T = 100000, equal pieces: K = 5.031
+ok   hidden commitment, tilt-well all parameters, T = 100000, equal pieces: c0 = 0.01129
+ok   hidden commitment, tilt-well all parameters, T = 100000, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 100000, equal pieces: lambda = 864600
+ok   hidden commitment, tilt-well all parameters, T = 1000000, every split: 6.371
+ok   hidden commitment, tilt-well all parameters, T = 1000000, every split: K = 4.813
+ok   hidden commitment, tilt-well all parameters, T = 1000000, every split: c0 = 0.004584
+ok   hidden commitment, tilt-well all parameters, T = 1000000, every split: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 1000000, every split: lambda = 8.337e+07
+ok   hidden commitment, tilt-well all parameters, T = 1000000, equal pieces: 6.373
+ok   hidden commitment, tilt-well all parameters, T = 1000000, equal pieces: K = 4.813
+ok   hidden commitment, tilt-well all parameters, T = 1000000, equal pieces: c0 = 0.004585
+ok   hidden commitment, tilt-well all parameters, T = 1000000, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 1000000, equal pieces: lambda = 8.34e+07
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, every split: 4.038
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, every split: K = 4.086
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, every split: c0 = 0.0001453
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, every split: J = 5
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, every split: lambda = 6.111e+13
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, equal pieces: 5.21
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, equal pieces: K = 4.099
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, equal pieces: c0 = 0.0002479
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, equal pieces: J = 6
+ok   hidden commitment, tilt-well all parameters, T = 1000000000, equal pieces: lambda = 7.289e+13
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, every split: 1.077
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, every split: K = 3.215
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, every split: c0 = 1.205e-07
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, every split: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, every split: lambda = 6.085e+17
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, equal pieces: 4.368
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, equal pieces: K = 3.56
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, equal pieces: c0 = 2.705e-05
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, equal pieces: J = 5
+ok   hidden commitment, tilt-well all parameters, T = 100000000000, equal pieces: lambda = 6.531e+17
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, every split: 0.9992
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, every split: K = 1.111
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, every split: c0 = 2.986e-07
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, every split: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, every split: lambda = 1.275e+22
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, equal pieces: 3.922
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, equal pieces: K = 3.264
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, equal pieces: c0 = 7.848e-06
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, equal pieces: J = 5
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000, equal pieces: lambda = 6.138e+19
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, every split: 0.9708
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, every split: K = 0.01
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, every split: c0 = 1.242e-06
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, every split: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, every split: lambda = 9.999e+34
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, equal pieces: 2.414
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, equal pieces: K = 2.217
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, equal pieces: c0 = 6.864e-08
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, equal pieces: J = 4
+ok   hidden commitment, tilt-well all parameters, T = 1000000000000000, equal pieces: lambda = 4.922e+25
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, every split: 0.7272
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, every split: K = 0.01
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, every split: c0 = 5.844e-07
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, every split: J = 2
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, every split: lambda = 1e+39
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, equal pieces: 1.083
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, equal pieces: K = 1.263
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, equal pieces: c0 = 2.54e-10
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, equal pieces: J = 3
+ok   hidden commitment, tilt-well all parameters, T = 100000000000000000, equal pieces: lambda = 4.325e+29
+ok   hidden commitment, T = 100000, tilt-well all parameters, every split: at least 6.7 (6.7247)
+ok   hidden commitment, T = 1000000000, tilt-well all parameters, every split: at least 4 (4.0383)
+ok   hidden commitment, T = 100000000000, tilt-well all parameters, every split: at least 1.05 (1.0769)
+ok   hidden commitment, T = 100000, tilt-well all parameters, equal pieces: at least 6.7 (6.7249)
+ok   hidden commitment, T = 1000000000, tilt-well all parameters, equal pieces: at least 5.2 (5.2102)
+ok   hidden commitment, T = 1000000000000, tilt-well all parameters, equal pieces: at least 3.9 (3.922)
+ok   hidden commitment, T = 1000000000000000, tilt-well all parameters, equal pieces: at least 2.4 (2.4137)
+ok   hidden commitment, T = 100000000000000000, tilt-well all parameters, equal pieces: at least 1.05 (1.0827)
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000: 3.922
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000: K = 3.264
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000: c0 = 7.848e-06
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000: J = 5
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000: lambda = 6.138e+19
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000000: 2.414
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000000: K = 2.217
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000000: c0 = 6.864e-08
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000000: J = 4
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 1000000000000000: lambda = 4.922e+25
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 100000000000000000: 1.083
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 100000000000000000: K = 1.263
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 100000000000000000: c0 = 2.54e-10
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 100000000000000000: J = 3
+ok   hidden commitment, tilt-well all parameters, equal pieces, T = 100000000000000000: lambda = 4.325e+29
+hidden tilt-well all parameters, every split: at T = 1422, value 1.9674, attempts 7.152
+ok   hidden commitment, tilt-well all parameters, every split: peaks at T = 1422
+ok   hidden commitment, tilt-well all parameters, every split: peak value 7.15
+hidden tilt-well all parameters, equal pieces: at T = 1127, value 1.9689, attempts 7.163
+ok   hidden commitment, tilt-well all parameters, equal pieces: peaks at T = 1127
+ok   hidden commitment, tilt-well all parameters, equal pieces: peak value 7.16
+hidden tilt-well all parameters, eta = 4, every split: crossing 646998835250.0
+ok   hidden commitment, tilt-well all parameters, eta = 4, every split: nontrivial through T = 6.47e+11
+hidden tilt-well all parameters, eta = 4, equal pieces: crossing 1.27656854716416e+17
+ok   hidden commitment, tilt-well all parameters, eta = 4, equal pieces: nontrivial through T = 1.2766e+17
 Ranges
 ok   at b0 = 0.01853, kappa reaches 3/2 after T = 106
 ok   kappa reaches 2/3 after T = 18

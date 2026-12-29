@@ -14,6 +14,10 @@ EPS = 2.0 ** (-56 if CONTROLS else -64)
 WIDTH = (124000, 27000 if CONTROLS else 24500)
 SIGMA = 0.75 if CONTROLS else 0.7
 POLYS, SHARE, VERTEX, LOW = (5, 6), (11 / 28, 17 / 28), (6.3, 1.41), 1.41
+HIDDEN_POLYS, HIDDEN_SHARE = (5,), (1.0,)
+HIDDEN_WIDTH = (WIDTH[0],)
+HIDDEN_COEFFS = HIDDEN_POLYS[0] * N
+HIDDEN_WMAX = 1 / HIDDEN_POLYS[0]
 failed, count = [], 0
 
 
@@ -50,20 +54,32 @@ def hard_shift(sigma):
                                          for c in cases)
 
 
+def hidden_gauss_shift(sigma, rho2):
+    """b0 for hidden-commitment key parts on the five s1 polynomials, at variance rho2."""
+    return sqrt(HIDDEN_POLYS[0] * N * TAU * (rho2 - sigma * sigma)) / HIDDEN_WIDTH[0]
+
+
+def hidden_shift(sigma):
+    """b0 for hidden-commitment hard key parts: only s1 is shown, and its worst hard width is LOW."""
+    return hidden_gauss_shift(sigma, LOW * LOW)
+
+
 def ripple(sigma):
     return exp(-2 * pi * pi * sigma * sigma)
 
 
-def log_lower(t, k, sigma, b0, share, low, free=False, local=False):
-    """The logarithm of the lower bound on attempts; sigma = 0 gives the continuous bound. free: kappa with no cap."""
+def log_lower(t, k, sigma, b0, share, low, free=False, local=False, hidden=False):
+    """The logarithm of the lower bound on attempts; sigma = 0 gives the continuous bound. free: kappa with no cap.
+    hidden: only the five s1 polynomials are shown."""
+    polys, width, coeffs = (HIDDEN_POLYS, HIDDEN_WIDTH, HIDDEN_COEFFS) if hidden else (POLYS, WIDTH, COEFFS)
     q = ripple(sigma) if sigma else 0
-    drift = 13 * q * sigma ** 2 * sqrt(COEFFS / (low * low - sigma * sigma))
-    gain = sqrt(EPS) * (1 + sqrt((k + 1 / k) * sqrt(2 * pi) * exp(k * k / 2) * exp(2.1 * COEFFS * q)))
-    discount = exp(sum(w * log(1 - 2 * TAU * (w / p) / N) for w, p in zip(share, POLYS)))
+    drift = 13 * q * sigma ** 2 * sqrt(coeffs / (low * low - sigma * sigma))
+    gain = sqrt(EPS) * (1 + sqrt((k + 1 / k) * sqrt(2 * pi) * exp(k * k / 2) * exp(2.1 * coeffs * q)))
+    discount = exp(sum(w * log(1 - 2 * TAU * (w / p) / N) for w, p in zip(share, polys)))
     kappa = (k + k / (k * k + 2)) * (1 - drift / k) * sqrt(discount * t) * b0
     if free:
         return kappa
-    extra = t * (1.7 * N * TAU * sigma ** 2 + 7) * sum(p / (s * s) for p, s in zip(POLYS, WIDTH)) if sigma else 0
+    extra = t * (1.7 * N * TAU * sigma ** 2 + 7) * sum(p / (s * s) for p, s in zip(polys, width)) if sigma else 0
     if gain >= 1:
         return -1e9
     if local:
@@ -120,20 +136,23 @@ ETA = 4
 VAR, BEND = tilt_constants(ETA)
 
 
-def log_tilt(t, tilt, first, width, local=False):
+def log_tilt(t, tilt, first, width, local=False, hidden=False):
     """The bound for key parts uniform on [-ETA, ETA], with the weight 'first' on the first block; also its parts.
-    With first = 0 the first block is dropped."""
-    share, POLYS = ((first, 1 - first), (5, 6)) if first else ((1,), (6,))
+    With first = 0 the first block is dropped. hidden: only the five s1 polynomials are shown."""
+    if hidden:
+        share, polys = (1,), (5,)
+    else:
+        share, polys = ((first, 1 - first), (5, 6)) if first else ((1,), (6,))
     width = width[-len(share):]
-    w = [x / p for x, p in zip(share, POLYS)]
+    w = [x / p for x, p in zip(share, polys)]
     sq = [N * TAU * VAR / (s * s) for s in width]
     b0 = exp(sum(x / 2 * log(b / y) for x, b, y in zip(share, sq, w)))
     discount = exp(sum(x * log(1 - 2 * TAU * y / N) for x, y in zip(share, w)))
     gain = sqrt(EPS) * (1 + exp(tilt * tilt / 2))
     kappa = min(2 / 3, tilt * discount * sqrt(t) * b0)
-    main = exp(-kappa + 9 / 32 * kappa * (1 / discount - 1) + 3 * t * sum(p / (s * s) for p, s in zip(POLYS, width)))
-    tails = 4.67 * BEND * tilt ** 3 / N * sum(p * y * y * sqrt(27 / 8 * t * b / y) for p, b, y in zip(POLYS, sq, w))
-    square = exp(0.87 * t * sum(p * b for p, b in zip(POLYS, sq))) - 1
+    main = exp(-kappa + 9 / 32 * kappa * (1 / discount - 1) + 3 * t * sum(p / (s * s) for p, s in zip(polys, width)))
+    tails = 4.67 * BEND * tilt ** 3 / N * sum(p * y * y * sqrt(27 / 8 * t * b / y) for p, b, y in zip(polys, sq, w))
+    square = exp(0.87 * t * sum(p * b for p, b in zip(polys, sq))) - 1
     if gain >= 1 or (local and t * gain >= 1):
         value = -1e9
     elif local:
@@ -481,52 +500,58 @@ BLUR_MAX = LOW / sqrt(2)  # the largest blur, where 2 blur^2 = rho0^2
 CHECKED_ALL_US = (0.01, 0.04, 0.1, 0.2, 0.32, 0.46, 0.6, 0.73, 0.84, 0.92, 0.97, 0.995)
 
 
-def checked_eval(t, k, blur, sharp):
+def checked_shape(hidden):
+    """The polynomials, shares, widths, coefficients and largest share per polynomial for the checked bound."""
+    if hidden:
+        return HIDDEN_POLYS, HIDDEN_SHARE, HIDDEN_WIDTH, HIDDEN_COEFFS, HIDDEN_WMAX
+    return POLYS, SHARE, WIDTH, COEFFS, WMAX3
+
+
+def checked_eval(t, k, blur, sharp, hidden=False):
     """For fixed T, K and blur, a function giving the best (value, lambda, J, kappa, xi).
-    None when the blur is outside its range, or Delta >= K, or x >= 1, or no J fits."""
+    None when the blur is outside its range, or Delta >= K, or x >= 1, or no J fits.
+    hidden: only the five s1 polynomials are shown."""
+    polys, share, width, coeffs, wmax = checked_shape(hidden)
     if blur < 0.5 or blur > BLUR_MAX * (1 + 1e-12):
         return None
     q = ripple(blur)
-    drift = 13 * q * blur ** 2 * sqrt(t * COEFFS / (LOW * LOW - blur * blur))
+    drift = 13 * q * blur ** 2 * sqrt(t * coeffs / (LOW * LOW - blur * blur))
     if drift >= k:
         return None
     V = (k + 1 / k) * sqrt(2 * pi) * exp(k * k / 2)
-    arg = 2.1 * t * COEFFS * q
+    arg = 2.1 * t * coeffs * q
     if arg > 700:
         return None
     gain = sqrt(t * EPS) * (1 + sqrt(V * exp(arg)))
     if gain >= 1:
         return None
-    b0 = hard_shift(blur)
-    a0 = 2 * TAU * (SHARE[0] / POLYS[0]) / (N * t)
-    a1 = 2 * TAU * (SHARE[1] / POLYS[1]) / (N * t)
-    limit = int(N * t / (2 * TAU * WMAX3)) - 1
+    b0 = hidden_shift(blur) if hidden else hard_shift(blur)
+    a = [2 * TAU * (w / p) / (N * t) for w, p in zip(share, polys)]
+    limit = int(N * t / (2 * TAU * wmax)) - 1
     if limit < 2:
         return None
     pen = 2 * log(1 - gain)
-    base_xi = t * COEFFS / 2 ** 112
+    base_xi = t * coeffs / 2 ** 112
     pref = N * TAU * blur ** 2 / 2
     kk = k * k
     if sharp:
-        thr = [1 + 9 * t / s ** 2 for s in WIDTH]
+        thr = [1 + 9 * t / s ** 2 for s in width]
 
         def cxi(lam):
-            m0 = thr[0] if thr[0] > lam else lam
-            m1 = thr[1] if thr[1] > lam else lam
-            c = exp(SHARE[0] * log(m0) + SHARE[1] * log(m1))
-            xi = base_xi + pref * (POLYS[0] * t * t / (WIDTH[0] ** 2 * m0)
-                                   + POLYS[1] * t * t / (WIDTH[1] ** 2 * m1))
+            m = [x if x > lam else lam for x in thr]
+            c = exp(sum(w * log(x) for w, x in zip(share, m)))
+            xi = base_xi + pref * sum(p * t * t / (s * s * x) for p, s, x in zip(polys, width, m))
             return c, xi
     else:
-        c0 = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(SHARE, WIDTH)))
-        S = sum(p / s ** 2 for p, s in zip(POLYS, WIDTH))
+        c0 = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(share, width)))
+        S = sum(p / s ** 2 for p, s in zip(polys, width))
 
         def cxi(lam):
             return floor_factor(lam) * c0, base_xi + pref * (t * t / lam) * S
 
     def Bval(j, D):
         depth = k * (1 + j / (kk + j)) ** (1 / j)
-        disc = exp(SHARE[0] * log(1 - j * a0) + SHARE[1] * log(1 - j * a1))
+        disc = exp(sum(w * log(1 - j * x) for w, x in zip(share, a)))
         return depth * sqrt(disc) * D
 
     def best_j(lam):
@@ -556,7 +581,7 @@ def checked_eval(t, k, blur, sharp):
         kappa, j = best
         return kappa - xi + pen, j, kappa, xi
 
-    lam_min = 112 * t * blur ** 2 * TAU ** 2 / (27 * WIDTH[1] ** 2)
+    lam_min = 112 * t * blur ** 2 * TAU ** 2 / (27 * min(width) ** 2)
 
     def best_lam(iters=14):
         lo, hi = log(max(1e-6, lam_min)), log(1e12)
@@ -578,50 +603,49 @@ def checked_eval(t, k, blur, sharp):
     return best_lam
 
 
-def checked_fixed(t, j, k, blur, sharp):
-    """For fixed T, J, K and blur: the best (value, lambda), or None when infeasible."""
+def checked_fixed(t, j, k, blur, sharp, hidden=False):
+    """For fixed T, J, K and blur: the best (value, lambda), or None when infeasible.
+    hidden: only the five s1 polynomials are shown."""
+    polys, share, width, coeffs, wmax = checked_shape(hidden)
     if blur < 0.5 or blur > BLUR_MAX * (1 + 1e-12):
         return None
     q = ripple(blur)
-    drift = 13 * q * blur ** 2 * sqrt(t * COEFFS / (LOW * LOW - blur * blur))
+    drift = 13 * q * blur ** 2 * sqrt(t * coeffs / (LOW * LOW - blur * blur))
     if drift >= k:
         return None
     V = (k + 1 / k) * sqrt(2 * pi) * exp(k * k / 2)
-    arg = 2.1 * t * COEFFS * q
+    arg = 2.1 * t * coeffs * q
     if arg > 700:
         return None
     gain = sqrt(t * EPS) * (1 + sqrt(V * exp(arg)))
     if gain >= 1:
         return None
-    if 2 * j * TAU * WMAX3 >= N * t:
+    if 2 * j * TAU * wmax >= N * t:
         return None
-    b0 = hard_shift(blur)
-    a0 = 2 * TAU * (SHARE[0] / POLYS[0]) / (N * t)
-    a1 = 2 * TAU * (SHARE[1] / POLYS[1]) / (N * t)
+    b0 = hidden_shift(blur) if hidden else hard_shift(blur)
+    a = [2 * TAU * (w / p) / (N * t) for w, p in zip(share, polys)]
     pen = 2 * log(1 - gain)
-    base_xi = t * COEFFS / 2 ** 112
+    base_xi = t * coeffs / 2 ** 112
     pref = N * TAU * blur ** 2 / 2
     kk = k * k
     depth = k * (1 + j / (kk + j)) ** (1 / j)
-    disc = exp(SHARE[0] * log(1 - j * a0) + SHARE[1] * log(1 - j * a1))
+    disc = exp(sum(w * log(1 - j * x) for w, x in zip(share, a)))
     if sharp:
-        thr = [1 + 9 * t / s ** 2 for s in WIDTH]
+        thr = [1 + 9 * t / s ** 2 for s in width]
 
         def cxi(lam):
-            m0 = thr[0] if thr[0] > lam else lam
-            m1 = thr[1] if thr[1] > lam else lam
-            c = exp(SHARE[0] * log(m0) + SHARE[1] * log(m1))
-            xi = base_xi + pref * (POLYS[0] * t * t / (WIDTH[0] ** 2 * m0)
-                                   + POLYS[1] * t * t / (WIDTH[1] ** 2 * m1))
+            m = [x if x > lam else lam for x in thr]
+            c = exp(sum(w * log(x) for w, x in zip(share, m)))
+            xi = base_xi + pref * sum(p * t * t / (s * s * x) for p, s, x in zip(polys, width, m))
             return c, xi
     else:
-        c0 = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(SHARE, WIDTH)))
-        S = sum(p / s ** 2 for p, s in zip(POLYS, WIDTH))
+        c0 = exp(sum(w * log(1 + 9 * t / s ** 2) for w, s in zip(share, width)))
+        S = sum(p / s ** 2 for p, s in zip(polys, width))
 
         def cxi(lam):
             return floor_factor(lam) * c0, base_xi + pref * (t * t / lam) * S
 
-    lam_min = 112 * t * blur ** 2 * TAU ** 2 / (27 * WIDTH[1] ** 2)
+    lam_min = 112 * t * blur ** 2 * TAU ** 2 / (27 * min(width) ** 2)
 
     def val(lam):
         c, xi = cxi(lam)
@@ -645,9 +669,9 @@ def checked_fixed(t, j, k, blur, sharp):
     return v, lam
 
 
-def checked_polish(t, j, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-7):
+def checked_polish(t, j, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-7, hidden=False):
     """Pattern search over K and blur for fixed T and J."""
-    r = checked_fixed(t, j, k, blur, sharp)
+    r = checked_fixed(t, j, k, blur, sharp, hidden)
     if r is None:
         return None
     v, lam = r
@@ -658,7 +682,7 @@ def checked_polish(t, j, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-7):
             k2, b2 = k * exp(dk), blur + db
             if k2 <= 0.1 or b2 < 0.5 or b2 > BLUR_MAX:
                 continue
-            r2 = checked_fixed(t, j, k2, b2, sharp)
+            r2 = checked_fixed(t, j, k2, b2, sharp, hidden)
             if r2 is not None and r2[0] > v:
                 v, k, blur, lam = r2[0], k2, b2, r2[1]
                 moved = True
@@ -668,9 +692,9 @@ def checked_polish(t, j, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-7):
     return v, k, blur, lam
 
 
-def checked_env_polish(t, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-6):
+def checked_env_polish(t, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-6, hidden=False):
     """Pattern search over K and blur, optimizing J and lambda at each point."""
-    f = checked_eval(t, k, blur, sharp)
+    f = checked_eval(t, k, blur, sharp, hidden)
     if f is None:
         return None
     v, lam, j, kappa, xi = f()
@@ -681,7 +705,7 @@ def checked_env_polish(t, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-6):
             k2, b2 = k * exp(dk), blur + db
             if k2 <= 0.1 or b2 < 0.5 or b2 > BLUR_MAX:
                 continue
-            f2 = checked_eval(t, k2, b2, sharp)
+            f2 = checked_eval(t, k2, b2, sharp, hidden)
             if f2 is None:
                 continue
             v2, lam2, j2, kappa2, xi2 = f2()
@@ -694,20 +718,20 @@ def checked_env_polish(t, sharp, k, blur, sk=0.03, sb=0.002, tol=1e-6):
     return v, k, blur, lam, j
 
 
-def best_checked_all(t, sharp, nk=16, top=4, jwin=3):
+def best_checked_all(t, sharp, nk=16, top=4, jwin=3, hidden=False):
     """The best checked-input bound over K, blur, integer J and lambda.
     A grid over K and blur seeds an envelope search, then a fixed-J polish around the best orders."""
     ks = [0.4 * (10.0 / 0.4) ** (i / (nk - 1)) for i in range(nk)]
 
     def blur_min(k):
-        if checked_eval(t, k, BLUR_MAX, sharp) is None:
+        if checked_eval(t, k, BLUR_MAX, sharp, hidden) is None:
             return None
         lo, hi = 0.5, BLUR_MAX
-        if checked_eval(t, k, lo, sharp) is not None:
+        if checked_eval(t, k, lo, sharp, hidden) is not None:
             return lo
         for _ in range(35):
             mid = (lo + hi) / 2
-            if checked_eval(t, k, mid, sharp) is not None:
+            if checked_eval(t, k, mid, sharp, hidden) is not None:
                 hi = mid
             else:
                 lo = mid
@@ -722,7 +746,7 @@ def best_checked_all(t, sharp, nk=16, top=4, jwin=3):
             blur = BLUR_MAX if u is None else bmin + (BLUR_MAX - bmin) * u
             if blur > BLUR_MAX * (1 + 1e-12):
                 continue
-            f = checked_eval(t, k, blur, sharp)
+            f = checked_eval(t, k, blur, sharp, hidden)
             if f is None:
                 continue
             v, lam, j, kappa, xi = f()
@@ -738,14 +762,14 @@ def best_checked_all(t, sharp, nk=16, top=4, jwin=3):
             break
     refined = []
     for v, k, blur, lam, j in seeds:
-        r = checked_env_polish(t, sharp, k, blur)
+        r = checked_env_polish(t, sharp, k, blur, hidden=hidden)
         if r is not None:
             refined.append(r)
     refined.sort(key=lambda p: -p[0])
     best = (-1e9, 0.0, 0.0, 0.0, 0)
     for v, k, blur, lam, j0 in refined[:2]:
         for j in range(max(2, j0 - jwin), j0 + jwin + 1):
-            r = checked_polish(t, j, sharp, k, blur)
+            r = checked_polish(t, j, sharp, k, blur, hidden=hidden)
             if r is not None and r[0] > best[0]:
                 best = (r[0], r[1], r[2], r[3], j)
     return best
@@ -985,38 +1009,42 @@ for t, p in ((9, 2.43), (13, 3.94), (17, 5.44), (25, 6.03), (35, 6.26), (67, 6.5
           opt_table[t][3], p, True)
 
 
-def tilt_setup(t, eta, stock=STOCK):
-    """Constants for the checked-input bound with tilt-well key parts and fixed t."""
+def tilt_setup(t, eta, stock=STOCK, hidden=False):
+    """Constants for the checked-input bound with tilt-well key parts and fixed t.
+    hidden: only the five s1 polynomials are shown."""
+    polys, width = (HIDDEN_POLYS, HIDDEN_WIDTH) if hidden else (POLYS, WIDTH)
+    if hidden:
+        stock = HIDDEN_SHARE
     var, bend = tilt_constants(eta)
-    w = [s / p for s, p in zip(stock, POLYS)]
-    B = [N * TAU * var / (s * s) for s in WIDTH]
+    w = [s / p for s, p in zip(stock, polys)]
+    B = [N * TAU * var / (s * s) for s in width]
     b0 = exp(sum(s / 2 * log(b / x) for s, b, x in zip(stock, B, w)))
-    basec = exp(sum(s * log(1 + 9 * t / (W * W)) for s, W in zip(stock, WIDTH)))
-    return var, bend, w, B, b0, basec, stock
+    basec = exp(sum(s * log(1 + 9 * t / (W * W)) for s, W in zip(stock, width)))
+    return var, bend, w, B, b0, basec, stock, polys, width
 
 
 def tilt_eval_all(t, k, c0, lam, sharp, eta, setup=None, jcap=40):
     """The checked-input bound with the best integer J for fixed K, c0 and floor lambda,
     and the J and kappa that attain it."""
-    var, bend, w, B, b0, basec, stock = setup if setup else tilt_setup(t, eta)
+    var, bend, w, B, b0, basec, stock, polys, width = setup if setup else tilt_setup(t, eta)
     x = sqrt(t * EPS) * (1 + exp(k * k / 2))
     if x >= 1:
         return -1e9, 0, 0.0, x, 0.0
     if sharp:
-        M = [max(1 + 9 * t / (W * W), lam) for W in WIDTH]
+        M = [max(1 + 9 * t / (W * W), lam) for W in width]
         c = exp(sum(s * log(m) for s, m in zip(stock, M)))
         r = [t * TAU * b / (2 * N * m) for b, m in zip(B, M)]
         tails_base = 3.03 / N * sum(
-            p * y ** 1.5 * sqrt(b / m) for p, y, b, m in zip(POLYS, w, B, M))
+            p * y ** 1.5 * sqrt(b / m) for p, y, b, m in zip(polys, w, B, M))
     else:
-        M = [lam, lam]
+        M = [lam] * len(width)
         c = floor_factor(lam) * basec
         r = [t * TAU * b / (2 * N * lam) for b in B]
         tails_base = 3.03 / N * sqrt(1 / lam) * sum(
-            p * y ** 1.5 * sqrt(b) for p, y, b in zip(POLYS, w, B))
+            p * y ** 1.5 * sqrt(b) for p, y, b in zip(polys, w, B))
     if max(r) >= 1:
         return -1e9, 0, 0.0, x, 0.0
-    sqexp = t * t * sum(p * b / (4 * m * (1 - y)) for p, b, m, y in zip(POLYS, B, M, r))
+    sqexp = t * t * sum(p * b / (4 * m * (1 - y)) for p, b, m, y in zip(polys, B, M, r))
     if sqexp >= log(2):
         return -1e9, 0, 0.0, x, sqexp
     square = exp(sqexp) - 1
@@ -1031,7 +1059,7 @@ def tilt_eval_all(t, k, c0, lam, sharp, eta, setup=None, jcap=40):
         jmax += 1
     if jmax < 2:
         return -1e9, 0, 0.0, x, sqexp
-    lg = [p * y for p, y in zip(POLYS, w)]
+    lg = [p * y for p, y in zip(polys, w)]
     lc = log(c0)
 
     def D(q):
@@ -1088,7 +1116,7 @@ def tilt_eval_all(t, k, c0, lam, sharp, eta, setup=None, jcap=40):
         if kap <= 0:
             continue
         total = exp(-kap) + tails + square
-        val = 2 * log(1 - x) - log(total) - t * 11 * N / 2 ** 112
+        val = 2 * log(1 - x) - log(total) - t * sum(polys) * N / 2 ** 112
         if val > best[0] + 1e-15 or (abs(val - best[0]) <= 1e-15 and j < best[1]):
             best = (val, j, kap)
     if best[0] <= -1e9:
@@ -1152,15 +1180,16 @@ def nelder_mead(f, x0, step, bounds, maxiter=3000, tol=1e-10):
 
 
 def best_tilt_all(t, sharp, eta=None, warm=None, nk=8, nc=10, nl=10, seeds=6,
-                  tol=1e-10, maxiter=3000, grid=True):
-    """The best checked-input bound over K, c0, integer J and floor lambda, with r_m < 1."""
+                  tol=1e-10, maxiter=3000, grid=True, hidden=False):
+    """The best checked-input bound over K, c0, integer J and floor lambda, with r_m < 1.
+    hidden: only the five s1 polynomials are shown."""
     eta = ETA if eta is None else eta
-    setup = tilt_setup(t, eta)
-    var, bend, w, B, b0, basec, _ = setup
+    setup = tilt_setup(t, eta, hidden=hidden)
+    var, bend, w, B, b0, basec, _, _, width = setup
     kx = tilt_kmax(t)
     if kx <= 0.3:
         return -1e9, 0.0, 0.0, 0.0, 0, 0.0
-    lam_min = t * var * TAU ** 2 / (2 * WIDTH[1] ** 2)
+    lam_min = t * var * TAU ** 2 / (2 * min(width) ** 2)
     llo = max(1e-12, 1.001 * lam_min)
     lhi = max(0.5 * var * t * t, 1e5 * t * t, 100 * llo)
     klo, khi = 0.01, 0.999 * kx
@@ -1227,7 +1256,7 @@ def best_tilt_all(t, sharp, eta=None, warm=None, nk=8, nc=10, nl=10, seeds=6,
     if best[0] <= -1e8:
         return -1e9, 0.0, 0.0, 0.0, 0, 0.0
     if sharp:
-        thr = min(1 + 9 * t / (W * W) for W in WIDTH)
+        thr = min(1 + 9 * t / (W * W) for W in width)
         if best[3] <= thr:
             v = tilt_eval_all(t, best[1], best[2], 1.0, sharp, eta, setup)
             best = (v[0], best[1], best[2], 1.0, v[1], v[2])
@@ -1494,17 +1523,18 @@ for sharp, pt, pv, label in ((False, 913, 7.197, "every split"),
     check(f"tilt-well all weights, {label}: peak value {pv:g}", exp(v0) if ok else 0.0, pv, 4)
 
 
-def tilt_all_crossing(eta, sharp, steps=30):
-    """The last T with a positive all-parameters bound, by doubling then bisection with warm starts."""
+def tilt_all_crossing(eta, sharp, steps=30, hidden=False):
+    """The last T with a positive all-parameters bound, by doubling then bisection with warm starts.
+    hidden: only the five s1 polynomials are shown."""
     t = 1000
-    f = best_tilt_all(t, sharp, eta)
+    f = best_tilt_all(t, sharp, eta, hidden=hidden)
     if f[0] <= 0:
         return None
     warm = (f[1], f[2], f[3], t)
     lo = t
     while True:
         t *= 2
-        f = best_tilt_all(t, sharp, eta, warm=warm, grid=False)
+        f = best_tilt_all(t, sharp, eta, warm=warm, grid=False, hidden=hidden)
         if f[0] <= 0:
             hi = t
             break
@@ -1514,7 +1544,7 @@ def tilt_all_crossing(eta, sharp, steps=30):
             return None
     for _ in range(steps):
         mid = (lo + hi) / 2
-        fm = best_tilt_all(mid, sharp, eta, warm=warm, grid=False)
+        fm = best_tilt_all(mid, sharp, eta, warm=warm, grid=False, hidden=hidden)
         if fm[0] > 0:
             lo = mid
             warm = (fm[1], fm[2], fm[3], mid)
@@ -1599,6 +1629,251 @@ for eta in ETAS:
         last = opt_crossing(eta, sharp)
         check(f"tilt-well best floor, eta = {eta}, {label}: nontrivial through T = {opt_crossing_printed[sharp]}",
               last, opt_crossing_printed[sharp], 5)
+print("Hidden commitment: free inputs")
+h_cont = hidden_shift(0.0)
+h_disc = hidden_shift(SIGMA)
+h_stock = hidden_gauss_shift(0.0, VAR)
+h_258 = hidden_gauss_shift(SIGMA, 20 / 3)
+print(f"hidden b0: hard continuous {h_cont:.5f}, hard discrete {h_disc:.5f}, "
+      f"stock {h_stock:.5f}, width 2.58 {h_258:.5f}")
+print("   T | hard, K = 7.9 | hard continuous, K = 8 | stock, K = 5.8 | width 2.58, K = 8")
+hidden_free = {}
+for t in (2, 3, 5, 9, 13, 17, 25):
+    hidden_free[t] = (
+        exp(log_lower(t, 7.9, SIGMA, h_disc, HIDDEN_SHARE, LOW, hidden=True)),
+        exp(log_lower(t, 8, 0, h_cont, HIDDEN_SHARE, LOW, hidden=True)),
+        exp(log_tilt(t, 5.8, 1.0, HIDDEN_WIDTH, hidden=True)[0]),
+        exp(log_lower(t, 8, SIGMA, h_258, HIDDEN_SHARE, LOW, hidden=True)),
+    )
+    print(f"{t:4d} | " + " ".join(f"{x:10.4g}" for x in hidden_free[t]))
+hidden_local = {}
+for t in (9, 13, 17):
+    hidden_local[t] = (
+        exp(log_lower(t, 7.9, SIGMA, h_disc, HIDDEN_SHARE, LOW, local=True, hidden=True)),
+        exp(log_tilt(t, 5.8, 1.0, HIDDEN_WIDTH, local=True, hidden=True)[0]),
+        exp(log_lower(t, 8, SIGMA, h_258, HIDDEN_SHARE, LOW, local=True, hidden=True)),
+    )
+    print(f"hidden local, T = {t}: hard {hidden_local[t][0]:.4g}, stock {hidden_local[t][1]:.4g}, "
+          f"width 2.58 {hidden_local[t][2]:.4g}")
+hidden_free_printed = {
+    2: (1.027, 1.026, 1.056, 1.072),
+    3: (1.06, 1.061, 1.111, 1.152),
+    5: (1.156, 1.167, 1.272, 1.398),
+    9: (1.478, 1.539, 1.838, 2.392),
+    13: (2.043, 2.221, 2.944, 4.794),
+    17: (3.008, 3.451, 5.13, 10.95),
+    25: (7.66, 10.06, 19.26, 79.56),
+}
+hidden_local_printed = {
+    9: (1.674, 2.003, 2.886),
+    13: (2.448, 3.333, 6.308),
+    17: (3.818, 6.039, 15.75),
+}
+check("hidden commitment: b0 hard discrete", h_disc, 0.002472, 4)
+check("hidden commitment: b0 stock", h_stock, 0.005215, 4)
+check("hidden commitment: b0 width 2.58", h_258, 0.005019, 4)
+for t in (2, 3, 5, 9, 13, 17, 25):
+    for name, x, p in zip(("hard, K = 7.9", "hard continuous, K = 8", "stock, K = 5.8", "width 2.58, K = 8"),
+                          hidden_free[t], hidden_free_printed[t]):
+        check(f"hidden commitment, free inputs, T = {t}, {name}: {p:g}", x, p, 4)
+for t in (9, 13, 17):
+    for name, x, p in zip(("hard", "stock", "width 2.58"), hidden_local[t], hidden_local_printed[t]):
+        check(f"hidden commitment, local test, T = {t}, {name}: {p:g}", x, p, 4)
+
+print("Hidden commitment: checked inputs with the best floor, K, blur, J and lambda")
+print("   T | every split | K | blur | J | lambda | equal pieces | K | blur | J | lambda")
+HIDDEN_CHECKED_TS = (9, 17, 35, 67, 100, 150, 191, 207, 500, 1000, 1324, 2979, 5000, 10000,
+                     100000, 1000000, 3000000)
+hidden_checked_printed = {
+    (9, False): (1.17, 7.308, 0.7215, 2, 0.3689),
+    (9, True): (1.17, 7.308, 0.7216, 2, 1),
+    (17, False): (1.34, 7.379, 0.7408, 2, 0.37),
+    (17, True): (1.34, 7.38, 0.7411, 2, 1),
+    (35, False): (1.84, 7.458, 0.7622, 2, 0.3725),
+    (35, True): (1.84, 7.46, 0.7628, 2, 1),
+    (67, False): (3.18, 7.525, 0.7808, 2, 0.3771),
+    (67, True): (3.21, 7.529, 0.7819, 2, 1),
+    (100, False): (5.55, 7.563, 0.7919, 2, 0.382),
+    (100, True): (5.67, 7.569, 0.7933, 2, 1),
+    (150, False): (12.7, 7.6, 0.8027, 2, 0.3897),
+    (150, True): (13.3, 7.609, 0.8047, 2, 1),
+    (191, False): (24.7, 7.619, 0.809, 2, 0.3962),
+    (191, True): (26.7, 7.631, 0.8113, 2, 1),
+    (207, False): (31.9, 7.626, 0.811, 2, 0.3987),
+    (207, True): (35.0, 7.638, 0.8135, 2, 1),
+    (500, False): (2460, 7.678, 0.8323, 5, 0.4475),
+    (500, True): (4130, 7.705, 0.8365, 5, 1),
+    (1000, False): (1.14e6, 7.69, 0.8476, 9, 0.5386),
+    (1000, True): (7.08e6, 7.733, 0.8528, 9, 1),
+    (1324, False): (3.00e7, 7.671, 0.8535, 11, 0.6199),
+    (1324, True): (5.51e8, 7.734, 0.8588, 12, 1),
+    (2979, False): (1.42e12, 7.636, 0.8714, 22, 1.013),
+    (2979, True): (7.95e15, 7.685, 0.8736, 26, 1),
+    (5000, False): (4.19e14, 7.583, 0.8837, 29, 1.744),
+    (5000, True): (9.44e18, 7.594, 0.8809, 43, 1),
+    (10000, False): (8.02e15, 7.5, 0.9016, 36, 5.023),
+    (10000, True): (1.76e17, 7.497, 0.9003, 41, 4.079),
+    (100000, False): (2.25e12, 7.202, 0.9657, 30, 635.9),
+    (100000, True): (2.29e12, 7.202, 0.9657, 30, 634.7),
+    (1000000, False): (3.96e7, 6.052, 0.997, 19, 1.075e5),
+    (1000000, True): (4.01e7, 6.052, 0.997, 19, 1.074e5),
+    (3000000, False): (3.18, 1.836, 0.997, 2, 1.05e7),
+    (3000000, True): (3.19, 1.836, 0.997, 2, 1.053e7),
+}
+hidden_checked = {}
+for t in HIDDEN_CHECKED_TS:
+    rows = []
+    for sharp in (False, True):
+        cv, ck, cb, clam, cj = best_checked_all(t, sharp, hidden=True)
+        att = exp(cv) if cv > -1e8 else 0.0
+        rows.append((att, ck, cb, cj, clam, cv))
+    hidden_checked[t] = (rows[0], rows[1])
+    rw, re = hidden_checked[t]
+    print(f"{t:7d} | {rw[0]:11.4g} | {rw[1]:7.4g} | {rw[2]:7.4g} | {rw[3]:2d} | {rw[4]:9.4g} | "
+          f"{re[0]:11.4g} | {re[1]:7.4g} | {re[2]:7.4g} | {re[3]:2d} | {re[4]:9.4g}")
+for t in HIDDEN_CHECKED_TS:
+    for sharp, i in ((False, 0), (True, 1)):
+        pa, pk, pb, pj, pl = hidden_checked_printed[t, sharp]
+        row = hidden_checked[t][i]
+        label = f"hidden commitment, checked inputs, T = {t}, {'equal pieces' if sharp else 'every split'}"
+        check(f"{label}: {pa:g}", row[0], pa, 3)
+        v_ok = float(f"{row[0]:.2e}") == float(f"{pa:.2e}")
+        check(f"{label}: K = {pk:g}", row[1] if v_ok else -1, pk, 4)
+        check(f"{label}: blur = {pb:g}", row[2] if v_ok else -1, pb, 4)
+        check(f"{label}: J = {pj}", row[3] if v_ok else -1, pj, 3)
+        check(f"{label}: lambda = {pl:g}", row[4] if v_ok else -1, pl, 4)
+for t, p in ((500, 2400), (1000, 1.1e6), (100000, 2.2e12), (1000000, 3.8e7)):
+    bound(f"hidden commitment, T = {t}, checked inputs, every split: at least {p:g}",
+          hidden_checked[t][0][0], p, True)
+for t, p in ((500, 4000), (1000, 7e6), (100000, 2.2e12), (1000000, 3.9e7)):
+    bound(f"hidden commitment, T = {t}, checked inputs, equal pieces: at least {p:g}",
+          hidden_checked[t][1][0], p, True)
+hidden_checked_peak = {}
+for sharp, (pt, pv, label) in ((False, (10458, 8.10e15, "every split")),
+                               (True, (5009, 9.44e18, "equal pieces"))):
+    vm = best_checked_all(pt - 1, sharp, hidden=True)[0]
+    v0 = best_checked_all(pt, sharp, hidden=True)[0]
+    vp = best_checked_all(pt + 1, sharp, hidden=True)[0]
+    ok = v0 > vm and v0 > vp
+    hidden_checked_peak[sharp] = (pt, exp(v0))
+    print(f"hidden checked inputs, {label}: at T = {pt}, value {v0:.4f}, attempts {exp(v0):.4g}")
+    check(f"hidden commitment, checked inputs, {label}: the bound peaks at T = {pt}",
+          pt if ok else 0, pt, 5)
+    check(f"hidden commitment, checked inputs, {label}: peak value {pv:g}",
+          exp(v0) if ok else 0.0, pv, 3)
+hidden_v31 = best_checked_all(3100000, False, hidden=True)[0]
+hidden_v32 = best_checked_all(3200000, False, hidden=True)[0]
+print(f"hidden checked inputs: value at T = 3,100,000 is {hidden_v31:.4f}; "
+      f"at T = 3,200,000 is {hidden_v32:.4f}")
+check("hidden commitment, checked inputs: positive at T = 3,100,000 and not at T = 3,200,000",
+      1 if hidden_v31 > 0 and hidden_v32 <= 0 else 0, 1, 2)
+
+print("Hidden commitment: checked inputs for tilt-well key parts with all four parameters, eta = 4")
+print("         T | every split | K | c0 | J | lambda | equal pieces | K | c0 | J | lambda")
+HIDDEN_TILT_TS = (9, 17, 35, 67, 100, 200, 500, 941, 955, 1000, 2000, 10000, 100000, 1000000,
+                  10 ** 9, 10 ** 11, 10 ** 12, 10 ** 15, 10 ** 17)
+hidden_tilt_printed = {
+    (9, False): (1.128, 5.46, 0.4185, 2, 0.3854),
+    (9, True): (1.131, 5.464, 0.3006, 2, 1),
+    (17, False): (1.277, 5.532, 0.1756, 2, 0.401),
+    (17, True): (1.289, 5.541, 0.1268, 2, 1),
+    (35, False): (1.835, 5.639, 0.07632, 2, 0.433),
+    (35, True): (1.936, 5.655, 0.05933, 2, 1),
+    (67, False): (3.615, 5.675, 0.08445, 4, 0.5622),
+    (67, True): (4.387, 5.7, 0.07929, 4, 1),
+    (100, False): (5.118, 5.643, 0.1025, 5, 0.9446),
+    (100, True): (6.699, 5.639, 0.1258, 6, 1),
+    (200, False): (6.542, 5.574, 0.1026, 6, 3.54),
+    (200, True): (6.994, 5.567, 0.1109, 6, 3.526),
+    (500, False): (7.058, 5.497, 0.07939, 6, 22.32),
+    (500, True): (7.132, 5.496, 0.08043, 6, 22.32),
+    (941, False): (7.141, 5.444, 0.06394, 6, 79.37),
+    (941, True): (7.162, 5.444, 0.06419, 6, 79.37),
+    (955, False): (7.142, 5.443, 0.06361, 6, 81.75),
+    (955, True): (7.162, 5.443, 0.06385, 6, 81.75),
+    (1000, False): (7.144, 5.439, 0.06259, 6, 89.65),
+    (1000, True): (7.162, 5.439, 0.06281, 6, 89.65),
+    (2000, False): (7.146, 5.381, 0.04883, 6, 358.7),
+    (2000, True): (7.151, 5.38, 0.04888, 6, 358.7),
+    (10000, False): (7.023, 5.24, 0.02701, 6, 8885),
+    (10000, True): (7.024, 5.24, 0.02701, 6, 8885),
+    (100000, False): (6.725, 5.031, 0.01129, 6, 8.645e5),
+    (100000, True): (6.725, 5.031, 0.01129, 6, 8.646e5),
+    (1000000, False): (6.371, 4.813, 0.004584, 6, 8.337e7),
+    (1000000, True): (6.373, 4.813, 0.004585, 6, 8.34e7),
+    (10 ** 9, False): (4.038, 4.086, 0.0001453, 5, 6.111e13),
+    (10 ** 9, True): (5.21, 4.099, 0.0002479, 6, 7.289e13),
+    (10 ** 11, False): (1.077, 3.215, 1.205e-07, 2, 6.085e17),
+    (10 ** 11, True): (4.368, 3.56, 2.705e-05, 5, 6.531e17),
+    (10 ** 12, False): (0.9992, 1.111, 2.986e-07, 2, 1.275e22),
+    (10 ** 12, True): (3.922, 3.264, 7.848e-06, 5, 6.138e19),
+    (10 ** 15, False): (0.9708, 0.01, 1.242e-06, 2, 9.999e34),
+    (10 ** 15, True): (2.414, 2.217, 6.864e-08, 4, 4.922e25),
+    (10 ** 17, False): (0.7272, 0.01, 5.844e-07, 2, 1e39),
+    (10 ** 17, True): (1.083, 1.263, 2.54e-10, 3, 4.325e29),
+}
+hidden_tilt = {}
+for t in HIDDEN_TILT_TS:
+    rows = []
+    for sharp in (False, True):
+        v, k, c0, lam, j, kap = best_tilt_all(t, sharp, hidden=True)
+        att = exp(v) if v > -1e8 else 0.0
+        rows.append((att, k, c0, j, lam, v))
+    hidden_tilt[t] = (rows[0], rows[1])
+    rw, re = hidden_tilt[t]
+    print(f"{t:10d} | {rw[0]:11.4g} | {rw[1]:7.4g} | {rw[2]:7.4g} | {rw[3]:2d} | {rw[4]:9.4g} | "
+          f"{re[0]:11.4g} | {re[1]:7.4g} | {re[2]:7.4g} | {re[3]:2d} | {re[4]:9.4g}")
+for t in HIDDEN_TILT_TS:
+    for sharp, i in ((False, 0), (True, 1)):
+        pa, pk, pc, pj, pl = hidden_tilt_printed[t, sharp]
+        row = hidden_tilt[t][i]
+        label = f"hidden commitment, tilt-well all parameters, T = {t}, {'equal pieces' if sharp else 'every split'}"
+        check(f"{label}: {pa:g}", row[0], pa, 4)
+        v_ok = float(f"{row[0]:.3e}") == float(f"{pa:.3e}")
+        check(f"{label}: K = {pk:g}", row[1] if v_ok else -1, pk, 4)
+        check(f"{label}: c0 = {pc:g}", row[2] if v_ok else -1, pc, 4)
+        check(f"{label}: J = {pj}", row[3] if v_ok else -1, pj, 3)
+        check(f"{label}: lambda = {pl:g}", row[4] if v_ok else -1, pl, 4)
+for t, p in ((100000, 6.7), (10 ** 9, 4.0), (10 ** 11, 1.05)):
+    bound(f"hidden commitment, T = {t}, tilt-well all parameters, every split: at least {p:g}",
+          hidden_tilt[t][0][0], p, True)
+for t, p in ((100000, 6.7), (10 ** 9, 5.2), (10 ** 12, 3.9), (10 ** 15, 2.4), (10 ** 17, 1.05)):
+    bound(f"hidden commitment, T = {t}, tilt-well all parameters, equal pieces: at least {p:g}",
+          hidden_tilt[t][1][0], p, True)
+hidden_tilt_tail_printed = {
+    10 ** 12: (3.922, 3.264, 7.848e-06, 5, 6.138e19),
+    10 ** 15: (2.414, 2.217, 6.864e-08, 4, 4.922e25),
+    10 ** 17: (1.083, 1.263, 2.54e-10, 3, 4.325e29),
+}
+for t in (10 ** 12, 10 ** 15, 10 ** 17):
+    pa, pk, pc, pj, pl = hidden_tilt_tail_printed[t]
+    row = hidden_tilt[t][1]
+    label = f"hidden commitment, tilt-well all parameters, equal pieces, T = {t}"
+    check(f"{label}: {pa:g}", row[0], pa, 4)
+    v_ok = float(f"{row[0]:.3e}") == float(f"{pa:.3e}")
+    check(f"{label}: K = {pk:g}", row[1] if v_ok else -1, pk, 4)
+    check(f"{label}: c0 = {pc:g}", row[2] if v_ok else -1, pc, 4)
+    check(f"{label}: J = {pj}", row[3] if v_ok else -1, pj, 3)
+    check(f"{label}: lambda = {pl:g}", row[4] if v_ok else -1, pl, 4)
+for sharp, pt, pv, label in ((False, 1422, 7.15, "every split"),
+                              (True, 1127, 7.16, "equal pieces")):
+    vm = best_tilt_all(pt - 1, sharp, hidden=True)[0]
+    v0 = best_tilt_all(pt, sharp, hidden=True)[0]
+    vp = best_tilt_all(pt + 1, sharp, hidden=True)[0]
+    ok = v0 > vm and v0 > vp
+    print(f"hidden tilt-well all parameters, {label}: at T = {pt}, value {v0:.4f}, attempts {exp(v0):.4g}")
+    check(f"hidden commitment, tilt-well all parameters, {label}: peaks at T = {pt}",
+          pt if ok else 0, pt, 5)
+    check(f"hidden commitment, tilt-well all parameters, {label}: peak value {pv:g}",
+          exp(v0) if ok else 0.0, pv, 3)
+hidden_tilt_crossing_printed = {False: 6.4700e11, True: 1.2766e17}
+for sharp, label in ((False, "every split"), (True, "equal pieces")):
+    ct = tilt_all_crossing(ETA, sharp, hidden=True)
+    print(f"hidden tilt-well all parameters, eta = {ETA}, {label}: crossing {ct!r}")
+    check(f"hidden commitment, tilt-well all parameters, eta = {ETA}, {label}: nontrivial through "
+          f"T = {hidden_tilt_crossing_printed[sharp]:g}",
+          ct if ct else 0.0, hidden_tilt_crossing_printed[sharp], 5)
+
 print("Ranges")
 last1 = max(t for t in range(2, 400) if log_lower(t, 7.9, SIGMA, b_disc // 1e-5 * 1e-5, SHARE, LOW, True) <= 1.5)
 last2 = max(t for t in range(2, 400) if 5.8 * disc * sqrt(t) * b0 <= 2 / 3)
