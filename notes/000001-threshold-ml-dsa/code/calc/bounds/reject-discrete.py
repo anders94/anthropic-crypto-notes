@@ -985,26 +985,26 @@ for t, p in ((9, 2.43), (13, 3.94), (17, 5.44), (25, 6.03), (35, 6.26), (67, 6.5
           opt_table[t][3], p, True)
 
 
-def tilt_setup(t, eta):
+def tilt_setup(t, eta, stock=STOCK):
     """Constants for the checked-input bound with tilt-well key parts and fixed t."""
     var, bend = tilt_constants(eta)
-    w = [s / p for s, p in zip(STOCK, POLYS)]
+    w = [s / p for s, p in zip(stock, POLYS)]
     B = [N * TAU * var / (s * s) for s in WIDTH]
-    b0 = exp(sum(s / 2 * log(b / x) for s, b, x in zip(STOCK, B, w)))
-    basec = exp(sum(s * log(1 + 9 * t / (W * W)) for s, W in zip(STOCK, WIDTH)))
-    return var, bend, w, B, b0, basec
+    b0 = exp(sum(s / 2 * log(b / x) for s, b, x in zip(stock, B, w)))
+    basec = exp(sum(s * log(1 + 9 * t / (W * W)) for s, W in zip(stock, WIDTH)))
+    return var, bend, w, B, b0, basec, stock
 
 
 def tilt_eval_all(t, k, c0, lam, sharp, eta, setup=None, jcap=40):
     """The checked-input bound with the best integer J for fixed K, c0 and floor lambda,
     and the J and kappa that attain it."""
-    var, bend, w, B, b0, basec = setup if setup else tilt_setup(t, eta)
+    var, bend, w, B, b0, basec, stock = setup if setup else tilt_setup(t, eta)
     x = sqrt(t * EPS) * (1 + exp(k * k / 2))
     if x >= 1:
         return -1e9, 0, 0.0, x, 0.0
     if sharp:
         M = [max(1 + 9 * t / (W * W), lam) for W in WIDTH]
-        c = exp(sum(s * log(m) for s, m in zip(STOCK, M)))
+        c = exp(sum(s * log(m) for s, m in zip(stock, M)))
         r = [t * TAU * b / (2 * N * m) for b, m in zip(B, M)]
         tails_base = 3.03 / N * sum(
             p * y ** 1.5 * sqrt(b / m) for p, y, b, m in zip(POLYS, w, B, M))
@@ -1103,7 +1103,7 @@ def tilt_kmax(t):
 
 
 def nelder_mead(f, x0, step, bounds, maxiter=3000, tol=1e-10):
-    """Minimizes f on R^3 with coordinate clamping to bounds; f returns a float."""
+    """Minimizes f on R^n with coordinate clamping to bounds; f returns a float."""
     def clamp(x):
         return [min(max(v, lo), hi) for v, (lo, hi) in zip(x, bounds)]
 
@@ -1111,7 +1111,7 @@ def nelder_mead(f, x0, step, bounds, maxiter=3000, tol=1e-10):
         xc = clamp(x)
         return f(xc), xc
 
-    n = 3
+    n = len(x0)
     pts = [clamp(list(x0))]
     for i in range(n):
         p = list(x0)
@@ -1156,7 +1156,7 @@ def best_tilt_all(t, sharp, eta=None, warm=None, nk=8, nc=10, nl=10, seeds=6,
     """The best checked-input bound over K, c0, integer J and floor lambda, with r_m < 1."""
     eta = ETA if eta is None else eta
     setup = tilt_setup(t, eta)
-    var, bend, w, B, b0, basec = setup
+    var, bend, w, B, b0, basec, _ = setup
     kx = tilt_kmax(t)
     if kx <= 0.3:
         return -1e9, 0.0, 0.0, 0.0, 0, 0.0
@@ -1331,6 +1331,169 @@ for sharp, pt, pv, label in ((False, 955, 7.11, "every split"),
     check(f"tilt-well all parameters, {label}: peak value {pv:g}", exp(v0) if ok else 0.0, pv, 3)
 
 
+def best_tilt_weights(t, sharp, eta=None, warm=None, tol=1e-10, maxiter=3000):
+    """The best checked-input bound over K, c0, integer J, floor lambda and the block
+    weight on the first block, with r_m < 1 and the weight split evenly within a block.
+    Returns the value, K, c0, lambda, J, kappa and the first block's weight."""
+    eta = ETA if eta is None else eta
+    var, bend = tilt_constants(eta)
+    kx = tilt_kmax(t)
+    if kx <= 0.3:
+        return -1e9, 0.0, 0.0, 0.0, 0, 0.0, 0.0
+    lam_min = t * var * TAU ** 2 / (2 * WIDTH[1] ** 2)
+    llo = max(1e-12, 1.001 * lam_min)
+    lhi = max(0.5 * var * t * t, 1e5 * t * t, 100 * llo)
+    klo, khi = 0.01, 0.999 * kx
+    lc_lo, lc_hi = -31.0, 8.5
+    ll_lo, ll_hi = log(llo), min(110.0, log(lhi))
+    s_lo, s_hi = log(1e-4), log(0.5)
+
+    def eval_w(k, c0, lam, s1):
+        return tilt_eval_all(t, k, c0, lam, sharp, eta, tilt_setup(t, eta, (s1, 1 - s1)))
+
+    def neg(x):
+        k, lc, ll, ls = x
+        if not (klo < k < khi and lc_lo < lc < lc_hi and ll_lo < ll < ll_hi and s_lo < ls < s_hi):
+            return 1e9
+        v = eval_w(k, exp(lc), exp(ll), exp(ls))[0]
+        return -v if v > -1e8 else 1e9
+
+    if warm is not None and warm[0] > 0 and warm[1] > 0 and warm[2] > 0 and len(warm) > 4:
+        k0, c0_0, lam0, t0, s10 = warm
+        lam0 *= (t / t0) ** 2
+        starts = [s10, 0.8 * s10, 1.25 * s10, 0.0315, 0.05, 0.2, 0.4]
+    else:
+        base = best_tilt_all(t, sharp, eta)
+        if base[0] <= -1e8:
+            return -1e9, 0.0, 0.0, 0.0, 0, 0.0, 0.0
+        k0, c0_0, lam0 = base[1], base[2], base[3]
+        starts = [0.005, 0.015, 0.0315, 0.045, 0.07, 0.2, 0.4]
+    best = None
+    for s1 in starts:
+        x0 = [min(max(k0, klo + 1e-9), khi - 1e-9),
+              min(max(log(c0_0), lc_lo + 1e-9), lc_hi - 1e-9),
+              min(max(log(lam0), ll_lo + 1e-9), ll_hi - 1e-9),
+              min(max(log(s1), s_lo + 1e-9), s_hi - 1e-9)]
+        _, x = nelder_mead(neg, x0, [0.2, 0.4, 0.5, 0.5],
+                           [(klo, khi), (lc_lo, lc_hi), (ll_lo, ll_hi), (s_lo, s_hi)],
+                           maxiter=maxiter, tol=tol)
+        v = eval_w(x[0], exp(x[1]), exp(x[2]), exp(x[3]))
+        r = (v[0], x[0], exp(x[1]), exp(x[2]), v[1], v[2], exp(x[3]))
+        if best is None or r[0] > best[0] + 1e-15:
+            best = r
+        elif abs(r[0] - best[0]) <= 1e-15 and (r[4] < best[4] or (r[4] == best[4] and r[3] < best[3])):
+            best = r
+    if best is None or best[0] <= -1e8:
+        return -1e9, 0.0, 0.0, 0.0, 0, 0.0, 0.0
+    if sharp:
+        thr = min(1 + 9 * t / (W * W) for W in WIDTH)
+        if best[3] <= thr:
+            v = eval_w(best[1], best[2], 1.0, best[6])
+            best = (v[0], best[1], best[2], 1.0, v[1], v[2], best[6])
+    return best
+
+
+print("Checked inputs for tilt-well key parts with all five parameters, eta = 4")
+print("         T | every split | K | c0 | J | lambda | s1 | equal pieces | K | c0 | J | lambda | s1")
+TILT_WEIGHT_TS = TILT_ALL_TS
+tilt_weights_printed = {
+    (9, False): (2.274, 5.775, 0.1581, 3, 0.4879, 0.04506),
+    (9, True): (2.539, 5.798, 0.1308, 3, 1, 0.04434),
+    (17, False): (4.257, 5.762, 0.173, 5, 0.8518, 0.0448),
+    (17, True): (5.594, 5.769, 0.1926, 5, 1, 0.04497),
+    (35, False): (5.958, 5.699, 0.1716, 6, 3.292, 0.04099),
+    (35, True): (6.403, 5.69, 0.184, 6, 3.27, 0.04118),
+    (67, False): (6.623, 5.651, 0.1456, 6, 12.32, 0.03794),
+    (67, True): (6.749, 5.649, 0.1485, 6, 12.32, 0.03796),
+    (100, False): (6.844, 5.622, 0.1286, 6, 27.78, 0.03658),
+    (100, True): (6.901, 5.621, 0.1297, 6, 27.78, 0.03658),
+    (200, False): (7.062, 5.57, 0.102, 6, 112.8, 0.03491),
+    (200, True): (7.076, 5.569, 0.1023, 6, 112.8, 0.03491),
+    (500, False): (7.18, 5.497, 0.0741, 6, 712.5, 0.03356),
+    (500, True): (7.182, 5.497, 0.07413, 6, 712.5, 0.03356),
+    (941, False): (7.197, 5.445, 0.05913, 6, 2530, 0.03297),
+    (941, True): (7.198, 5.445, 0.05913, 6, 2530, 0.03297),
+    (955, False): (7.197, 5.444, 0.05881, 6, 2606, 0.03295),
+    (955, True): (7.198, 5.444, 0.05882, 6, 2606, 0.03295),
+    (1000, False): (7.197, 5.44, 0.05785, 6, 2857, 0.03292),
+    (1000, True): (7.198, 5.44, 0.05785, 6, 2857, 0.03292),
+    (2000, False): (7.175, 5.381, 0.045, 6, 1.142e4, 0.03249),
+    (2000, True): (7.175, 5.381, 0.045, 6, 1.142e4, 0.03249),
+    (10000, False): (7.034, 5.24, 0.02484, 6, 2.825e5, 0.03194),
+    (10000, True): (7.034, 5.24, 0.02485, 6, 2.825e5, 0.03194),
+    (100000, False): (6.722, 5.031, 0.01036, 6, 2.744e7, 0.03169),
+    (100000, True): (6.728, 5.031, 0.01037, 6, 2.746e7, 0.03164),
+    (1000000, False): (6.32, 4.812, 0.004165, 6, 2.63e9, 0.03199),
+    (1000000, True): (6.374, 4.813, 0.00421, 6, 2.648e9, 0.03155),
+    (10 ** 9, False): (1.651, 3.976, 8.156e-6, 2, 1.349e15, 0.2481),
+    (10 ** 9, True): (5.21, 4.099, 0.0002268, 6, 2.313e15, 0.03151),
+}
+tilt_weights = {}
+for t in TILT_WEIGHT_TS:
+    rows = []
+    for sharp in (False, True):
+        v, k, c0, lam, j, kap, s1 = best_tilt_weights(t, sharp)
+        att = exp(v) if v > -1e8 else 0.0
+        rows.append((att, k, c0, j, lam, v, s1))
+    tilt_weights[t] = (rows[0], rows[1])
+    rw, re = tilt_weights[t]
+    print(f"{t:10d} | {rw[0]:11.4g} | {rw[1]:7.4g} | {rw[2]:7.4g} | {rw[3]:2d} | {rw[4]:9.4g} | {rw[6]:8.5g} | "
+          f"{re[0]:11.4g} | {re[1]:7.4g} | {re[2]:7.4g} | {re[3]:2d} | {re[4]:9.4g} | {re[6]:8.5g}")
+for t in TILT_WEIGHT_TS:
+    for sharp, i in ((False, 0), (True, 1)):
+        pa, pk, pc, pj, pl, ps = tilt_weights_printed[t, sharp]
+        row = tilt_weights[t][i]
+        label = f"tilt-well all weights, T = {t}, {'equal pieces' if sharp else 'every split'}"
+        check(f"{label}: {pa:g}", row[0], pa, 4)
+        v_ok = float(f"{row[0]:.3e}") == float(f"{pa:.3e}")
+        check(f"{label}: K = {pk:g}", row[1] if v_ok else -1, pk, 4)
+        check(f"{label}: c0 = {pc:g}", row[2] if v_ok else -1, pc, 4)
+        check(f"{label}: J = {pj}", row[3] if v_ok else -1, pj, 3)
+        check(f"{label}: lambda = {pl:g}", row[4] if v_ok else -1, pl, 4)
+        check(f"{label}: s1 = {ps:g}", row[6] if v_ok else -1, ps, 4)
+for t, p in ((67, 6.62), (941, 7.19), (955, 7.19), (10 ** 6, 6.31), (10 ** 9, 1.65)):
+    bound(f"T = {t}, tilt-well all weights, every split: at least {p:g}",
+          tilt_weights[t][0][0], p, True)
+for t, p in ((67, 6.74), (941, 7.19), (955, 7.19), (10 ** 6, 6.37), (10 ** 9, 5.20)):
+    bound(f"T = {t}, tilt-well all weights, equal pieces: at least {p:g}",
+          tilt_weights[t][1][0], p, True)
+
+tilt_weights_tail = {}
+for t in (10 ** 12, 10 ** 15, 10 ** 17):
+    v, k, c0, lam, j, kap, s1 = best_tilt_weights(t, True)
+    tilt_weights_tail[t] = (exp(v) if v > -1e8 else 0.0, k, c0, j, lam, v, s1)
+print("Equal pieces at large T, with the weights: " + ", ".join(
+    f"T = {t:g}: {tilt_weights_tail[t][0]:.4g} (K = {tilt_weights_tail[t][1]:.4g}, "
+    f"c0 = {tilt_weights_tail[t][2]:.4g}, J = {tilt_weights_tail[t][3]}, "
+    f"lambda = {tilt_weights_tail[t][4]:.4g}, s1 = {tilt_weights_tail[t][6]:.4g})"
+    for t in (10 ** 12, 10 ** 15, 10 ** 17)))
+tilt_weights_tail_printed = {
+    10 ** 12: (3.922, 3.264, 7.138e-6, 5, 1.948e21, 0.03151),
+    10 ** 15: (2.414, 2.217, 6.177e-8, 4, 1.562e27, 0.03151),
+    10 ** 17: (1.083, 1.263, 2.247e-10, 3, 1.373e31, 0.03151),
+}
+for t in (10 ** 12, 10 ** 15, 10 ** 17):
+    pa, pk, pc, pj, pl, ps = tilt_weights_tail_printed[t]
+    row = tilt_weights_tail[t]
+    label = f"tilt-well all weights, equal pieces, T = {t}"
+    check(f"{label}: {pa:g}", row[0], pa, 4)
+    v_ok = float(f"{row[0]:.3e}") == float(f"{pa:.3e}")
+    check(f"{label}: K = {pk:g}", row[1] if v_ok else -1, pk, 4)
+    check(f"{label}: c0 = {pc:g}", row[2] if v_ok else -1, pc, 4)
+    check(f"{label}: J = {pj}", row[3] if v_ok else -1, pj, 3)
+    check(f"{label}: lambda = {pl:g}", row[4] if v_ok else -1, pl, 4)
+    check(f"{label}: s1 = {ps:g}", row[6] if v_ok else -1, ps, 4)
+
+for sharp, pt, pv, label in ((False, 913, 7.197, "every split"),
+                              (True, 899, 7.198, "equal pieces")):
+    vm = best_tilt_weights(pt - 1, sharp)[0]
+    v0 = best_tilt_weights(pt, sharp)[0]
+    vp = best_tilt_weights(pt + 1, sharp)[0]
+    ok = v0 > vm and v0 > vp
+    check(f"tilt-well all weights, {label}: peaks at T = {pt}", pt if ok else 0, pt, 5)
+    check(f"tilt-well all weights, {label}: peak value {pv:g}", exp(v0) if ok else 0.0, pv, 4)
+
+
 def tilt_all_crossing(eta, sharp, steps=30):
     """The last T with a positive all-parameters bound, by doubling then bisection with warm starts."""
     t = 1000
@@ -1370,6 +1533,47 @@ for eta in ETAS:
         check(f"tilt-well all parameters, eta = {eta}, {label}: nontrivial through "
               f"T = {tilt_all_crossing_printed[sharp, eta]:g}",
               ct if ct else 0.0, tilt_all_crossing_printed[sharp, eta], 5)
+
+
+def tilt_weights_crossing(eta, sharp, steps=30):
+    """The last T with a positive all-weights bound, by doubling then bisection with warm starts."""
+    t = 1000
+    f = best_tilt_weights(t, sharp, eta)
+    if f[0] <= 0:
+        return None
+    warm = (f[1], f[2], f[3], t, f[6])
+    lo = t
+    while True:
+        t *= 2
+        f = best_tilt_weights(t, sharp, eta, warm=warm)
+        if f[0] <= 0:
+            hi = t
+            break
+        lo = t
+        warm = (f[1], f[2], f[3], t, f[6])
+        if t > 10 ** 25:
+            return None
+    for _ in range(steps):
+        mid = (lo + hi) / 2
+        fm = best_tilt_weights(mid, sharp, eta, warm=warm)
+        if fm[0] > 0:
+            lo = mid
+            warm = (fm[1], fm[2], fm[3], mid, fm[6])
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+tilt_weights_crossing_printed = {
+    (False, 1): 1.0783e11, (False, 2): 1.0784e11, (False, 3): 1.0784e11, (False, 4): 1.0784e11,
+    (True, 1): 1.2766e17, (True, 2): 1.2766e17, (True, 3): 1.2766e17, (True, 4): 1.2766e17,
+}
+for eta in ETAS:
+    for sharp, label in ((False, "every split"), (True, "equal pieces")):
+        ct = tilt_weights_crossing(eta, sharp)
+        check(f"tilt-well all weights, eta = {eta}, {label}: nontrivial through "
+              f"T = {tilt_weights_crossing_printed[sharp, eta]:g}",
+              ct if ct else 0.0, tilt_weights_crossing_printed[sharp, eta], 5)
 
 
 def opt_crossing(eta, sharp):
