@@ -174,7 +174,7 @@ The rest of the conditions point to other regions of the design space.
 
 ### Hidden commitment
 
-Hiding $`\mathbf{w}`$ lifts the second budget, the narrower one on $`\mathbf{z}'`$, but leaves the high bits of $`\mathbf{w}`$ to be computed jointly.
+Hiding $`\mathbf{w}`$ lifts the second budget, the narrower one on $`\mathbf{z}'`$, but leaves the high bits of $`\mathbf{w}`$ to be computed jointly. With the shown width free, [the counts](../../proofs/lower-bounds/reject-counts.md#hidden-commitment) are still at least 1.57, 2.14, 3.03 and 1,520 attempts at $`T = 9`$, 13, 17 and 67.
 
 ### Dependent key parts
 

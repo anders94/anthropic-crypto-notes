@@ -19,6 +19,9 @@ from _refusals import BOX, N1, N2, Q, TAU, box, crossing, discount, hints, on_li
 
 CONTROLS = "--controls" in sys.argv
 B, EPS, RESIDUE, NARROW = (600000, 2.0 ** -52, 2.0 ** -9, 200) if CONTROLS else (BOX, 2.0 ** -64, 2.0 ** -14, 330)
+N = 256
+HIDDEN_B0 = sqrt(TAU * N * 5 * 1.41 ** 2 / 124000 ** 2)     # the hidden commitment: five s1 polynomials, weight 1/5
+HIDDEN_GAMMA = 1 - 2 * TAU / (5 * N)
 KS = np.array(cuts(4.5))
 V, L = (KS + 1 / KS) * sqrt(2 * pi) * np.exp(KS * KS / 2), KS + KS / (KS * KS + 2)
 PSI = np.array([sqrt(psi_squared(float(k))) for k in KS])
@@ -54,6 +57,29 @@ def checked(t, first, second):
     """ln(1/p) by the theorem of reject-checked.md."""
     x = sqrt(t * EPS) * (1 + np.sqrt(V))
     return max((np.minimum(2 * j, KS * (1 + j / (KS * KS + j)) ** (1 / j) * (np.sqrt(discount(j, t)) * shift(first, second)).max() * t)
+                + 2 * np.log(np.maximum(1 - x, 1e-300))).max() for j in range(2, 9))
+
+
+def hidden_free(t, s):
+    """ln(1/p) by the theorem of reject-gauss.md with a hidden commitment at width s."""
+    b0 = HIDDEN_B0 * 124000 / s
+    x = sqrt(EPS) * (1 + np.sqrt(V))
+    return (t * (np.minimum(2, L * np.sqrt(HIDDEN_GAMMA * t) * b0) + 2 * np.log(np.maximum(1 - x, 1e-300)))).max()
+
+
+def hidden_plain(t, s):
+    """ln(1/p) for local tests or messages alone with a hidden commitment at width s."""
+    b0 = HIDDEN_B0 * 124000 / s
+    x = sqrt(EPS) * (1 + np.sqrt(VF))
+    b = np.sqrt(HIDDEN_GAMMA * t) * b0
+    return (t * (np.minimum(2, LF * b) + np.log(np.maximum(1 - x, 1e-300))) + np.log(np.maximum(1 - t * x, 1e-300))).max()
+
+
+def hidden_checked(t, s):
+    """ln(1/p) by the theorem of reject-checked.md with a hidden commitment at width s, best order J."""
+    b0 = HIDDEN_B0 * 124000 / s
+    x = sqrt(t * EPS) * (1 + np.sqrt(V))
+    return max((np.minimum(2 * j, KS * (1 + j / (KS * KS + j)) ** (1 / j) * sqrt(1 - 2 * j * TAU / (5 * N * t)) * b0 * t)
                 + 2 * np.log(np.maximum(1 - x, 1e-300))).max() for j in range(2, 9))
 
 
@@ -126,6 +152,16 @@ for name, c in (("a random challenge", spread), ("49 neighbouring ones", np.r_[n
     sampled = -log(binom.cdf(55, N2, crossing(sigma, v).sum(axis=(1, 2)) / N2).mean())
     print(f"   ln(1/chance of at most 55 hints) at 31,340, {name}: {sampled:.2f} on samples, {hints(sigma, with_t0):.3f} by Lemma 3")
     check(f"the samples lie above Lemma 3, {name}", sampled - (1 if CONTROLS else 0), hints(sigma, with_t0), 1.06)
+
+print("   hidden commitment, only the five s1 polynomials shown, width s")
+hidden_rows = (("free inputs", hidden_free, (1.57, 2.14, 3.03, 1520)),
+               ("local tests or messages alone", hidden_plain, (1.57, 2.14, 3.03, 1510)),
+               ("checked inputs", hidden_checked, (1.18, 1.26, 1.36, 3.08)))
+for name, bound, printed in hidden_rows:
+    found = [meet(lambda s: bound(t, s), lambda s: box(s, B), 100000, 300000) for t in (9, 13, 17, 67)]
+    print(f"   {name:33s} " + ", ".join(f"{exp(v):.4g} (at {s:.0f})" for v, s in found))
+    for t, (v, _), p in zip((9, 13, 17, 67), found, printed):
+        check(f"hidden commitment, {name}, T = {t}: {p:g}", exp(v), p, 1.05)
 
 print("3. The bytes of an attempt (Theorem 5)")
 share = float((15 * Fraction(523776) ** 2 + 523777 ** 2) / Fraction(Q) ** 2)

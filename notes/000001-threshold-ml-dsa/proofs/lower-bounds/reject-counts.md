@@ -7,6 +7,7 @@ The chief results concern attempts and bytes. At $`T = 17`$ with free inputs and
 | Result | Says |
 |-|-|
 | Theorem 4 | at $`T = 17`$ on free inputs a signature takes 10,000 attempts at any first widths, if the second have a geometric mean of at most 24,500, and 5,000 at any widths under a premise (V′) on the hints |
+| Theorem 4 (hidden commitment) | with only the five $`\mathbf{s}_1`$ polynomials shown, free widths leave 1.57, 2.14, 3.03 and 1,520 attempts at $`T = 9`$, 13, 17 and 67 |
 | Theorem 5 | a signer whose messages fix the high bits of $`\mathbf{A}\mathbf{y} + \mathbf{a}`$, for $`\mathbf{a}`$ free of $`\mathbf{A}`$, sends 750 B for each fresh piece of width 330 or more, and 767 B from width 7,000 |
 | Proposition 6 | the counts for boxes hold for pieces that open wrapped, under a public test |
 | Theorem 7 | on fresh data, a cap that stops at $`Q`$ passes lowers the counts for priced leaks by about a tenth |
@@ -73,6 +74,40 @@ A simulator that reads $`\mathbf{t}`$ has [Theorem 14 of the gap file](reject-ga
 
 With all eleven deviations free, apply part 2 on cells of $`\bar\sigma_1`$, at $`T = 17`$ and the errors of Table 1. Under every distribution of challenges it gives at least 5,000 attempts on free inputs, 4,900 for local tests or messages alone in honest play, 3,300 for a leak priced as hints and 2,600 with the budget of 133 nats. On free inputs the least value lies near $`\bar\sigma_1 = 160{,}000`$ and $`\bar\sigma_2 = 31{,}300`$. [A model](../../code/calc/bounds/reject-widths.py) that takes the coefficients of $`c\mathbf{t}_0`$ as independent normals reads 5,300 there. At $`\sigma_m = 31{,}340`$ Lemma 3 gives $`\Lambda = 7.18`$, where samples of $`\mathbf{t}_0`$ give 7.51 for a random challenge and 7.31 for one with 49 neighbouring ones.<sup>[computed](../../code/calc/bounds/reject-counts.py)</sup> With no credit for $`c\mathbf{t}_0`$, as if the signers could cancel it, steps 2 and 5 with $`g_\sigma(0)`$ for each chance give 3,000 on free inputs.<sup>[computed](../../code/calc/bounds/reject-counts.py)</sup>
 
+### Hidden commitment
+
+If the commitment stays hidden, only the five polynomials on $`\mathbf{s}_1`$ are exposed. The model is that of [the free-input file](reject-gauss.md#hidden-commitment) and [the checked-input file](reject-checked.md#hidden-commitment): five polynomials, weight $`w_m = 1/5`$ on each, and hard key parts whose two blocks are at least 1.41 and form a hard pair, so only the shown width $`\rho_1 \ge 1.41`$ enters and the worst case is $`\rho_1 = 1.41`$. Let $`\sigma_m`$ be the deviations of the five polynomials and $`\bar\sigma`$ their geometric mean. Then
+
+```math
+b_0 = \sqrt{\frac{5 n \tau \rho_1^2}{\bar\sigma^2}}, \qquad \Gamma = 1 - \frac{2\tau}{5n} = 0.9234.
+```
+
+**Lemma 1 (hidden commitment).**<sup>proof</sup> For hard key parts condition 7 holds with this $`b_0`$ and the weights $`1/5`$. Let $`G_h(\bar\sigma)`$ be the best bound on $`\ln(1/p)`$, over cut-offs and, for checked inputs, over the order $`J`$, of one of the hidden theorems: free inputs, local tests or messages alone, or checked inputs. Then $`G_h`$ does not rise in $`\bar\sigma`$.
+
+*Proof.* With equal weights on the five polynomials, the product in condition 7 reads only $`\bar\sigma`$. Its logarithm is linear in the key widths, and at the worst hard pair $`\rho_1 = 1.41`$ gives the displayed $`b_0`$. At fixed weights $`b_0`$ decreases in $`\bar\sigma`$, and each bound rises with $`b_0`$ and reads the widths in no other way. $`\square`$
+
+**Lemma 2 (the hidden box).**<sup>proof</sup> Given the data and the key parts, the check on $`\mathbf{z}`$ passes with chance at most $`e^{-1280R(\bar\sigma)}`$.
+
+*Proof.* The same as Lemma 2, on the five polynomials of $`\mathbf{s}_1`$: the coefficients of $`\mathbf{z}`$ are $`1280`$ independent normals, and Jensen's inequality gives $`\sum_m256R(\sigma_m) \ge 1280R(\bar\sigma)`$. $`\square`$
+
+**Theorem 4 (hidden commitment).**<sup>proof; [computed](../../code/calc/bounds/reject-counts.py)</sup> Take the conditions of one of the hidden theorems in Lemma 1, with hard key parts and any deviations $`\sigma_m`$ on the five polynomials. Let the proof simulate the passes of the test, with or without the check on $`\mathbf{z}`$, or else let (V) hold. Then for every $`s \gt 0`$,
+
+```math
+\ln(1/p) \ge \min(G_h(s), 1280R(s)).
+```
+
+*Proof.* Either $`\bar\sigma \le s`$ and Lemma 1 applies, or $`\bar\sigma \ge s`$ and Lemma 2 does. Both $`G_h`$ and $`R`$ are monotone in the direction that gives the displayed minimum. $`\square`$
+
+| Attempts for a signature, at least | $`T = 9`$ | 13 | 17 | 67 |
+|-|-|-|-|-|
+| free inputs | 1.57 | 2.14 | 3.03 | 1,520 |
+| local tests or messages alone | 1.57 | 2.14 | 3.03 | 1,510 |
+| checked inputs | 1.18 | 1.26 | 1.36 | 3.08 |
+
+**Table 2.** Free widths under a hidden commitment, rounded down. The error is $`2^{-64}`$. All rows take the best cut-off $`K`$; the checked row also takes the best order $`J`$, which is 2 at all four $`T`$. Bound and refusals meet at $`s`$ near 147,000, 153,000, 157,000 and 190,000 for free inputs, and near 137,000, 140,000, 143,000 and 158,000 for checked inputs, at $`T = 9`$, 13, 17 and 67.<sup>[computed](../../code/calc/bounds/reject-counts.py)</sup>
+
+At the reference width 124,000, [the free-input file](reject-gauss.md#hidden-commitment) gives 1.71, 2.57, 4.13 and 86,300 attempts at these $`T`$, and [the checked-input file](reject-checked.md#hidden-commitment) gives 1.20, 1.31, 1.43 and 4.24 at the best cut-off. The free-width bound is lower because it must hold at every width: a wider piece lowers $`G_h`$, and the box check on $`\mathbf{z}`$ must then carry the bound.
+
 ## 2. The bytes of an attempt
 
 Here values are integers. The matrix $`\mathbf{A}`$ is uniform and independent of all states and coins. Fix a party $`j`$, and let $`\mathsf{R}`$ hold the public coins, all key parts, and the pieces and coins of the others. Messages read $`\mathbf{A}`$, public coins, earlier messages and the sender's state and coins, and those of $`j`$ are prefix-free given $`\mathbf{A}`$, $`\mathsf{R}`$ and the earlier ones. Put $`\mathbf{x} = \mathbf{A}\mathbf{y} + \mathbf{a}`$ for the sum $`\mathbf{y}`$ of the pieces on the first block and any function $`\mathbf{a}`$ of states and coins, such as $`\mathbf{y}'`$ or 0. Let $`\mathbf{A}`$, $`\mathsf{R}`$ and the messages of $`j`$ fix the string $`\mathbf{w}_1`$ that is hashed. This holds if a party other than $`j`$ computes $`\mathbf{w}_1`$ in the clear. Put $`\xi = (15(2\gamma_2)^2 + (2\gamma_2 + 1)^2)/q^2`$, the chance that two uniform residues share a cell, which is $`1/16`$ within a factor $`1 + 10^{-12}`$.
@@ -128,7 +163,7 @@ That the test is public plays no part. If passes verify and the sum does not wra
 | a budget of 133 nats | 23,100 | 635 | 75 | 12 |
 | both | 20,200 | 478 | 43 | 3.5 |
 
-**Table 2.** At the reference widths, rounded down.<sup>[computed](../../code/calc/bounds/reject-gap-priced.py)</sup> The counts for $`Q/p`$ attempts are 7 to 12% higher.
+**Table 3.** At the reference widths, rounded down.<sup>[computed](../../code/calc/bounds/reject-gap-priced.py)</sup> The counts for $`Q/p`$ attempts are 7 to 12% higher.
 
 ## 5. Four steps into the models
 

@@ -160,7 +160,7 @@ If the commitment stays hidden, only the five polynomials on $`\mathbf{s}_1`$ ar
 b_0 = \sqrt{\frac{5 n \tau \rho_1^2}{\sigma^2}} = 0.002848, \qquad \Gamma = 1 - \frac{2\tau}{5n} = 0.9234.
 ```
 
-The table below gives the counts at the best $`K`$; the exponent over $`T^{1.5} b_0`$ rises from 6.84 at $`T = 2`$ to 7.28 at $`T = 67`$. At $`T = 67`$ the bound is 86,300 attempts, against 3.98 with checked inputs in [the checked-input file](reject-checked.md#hidden-commitment). Local tests round to the same figures at $`T = 9`$, 13 and 17.
+The table below gives the counts at the best $`K`$; the exponent over $`T^{1.5} b_0`$ rises from 6.84 at $`T = 2`$ to 7.28 at $`T = 67`$. At $`T = 67`$ the bound is 86,300 attempts, against 3.98 with checked inputs in [the checked-input file](reject-checked.md#hidden-commitment). Local tests round to the same figures at $`T = 9`$, 13 and 17. For any shown width, [the counts file](reject-counts.md#hidden-commitment) gives at least 1.57, 2.14, 3.03 and 1,520 attempts at $`T = 9`$, 13, 17 and 67.
 
 | $`T`$ | 2 | 3 | 5 | 7 | 9 | 13 | 17 | 25 |
 |-|-|-|-|-|-|-|-|-|
