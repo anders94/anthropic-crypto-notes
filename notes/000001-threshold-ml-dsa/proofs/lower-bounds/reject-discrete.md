@@ -421,6 +421,43 @@ Choosing the integer $`J`$ to maximize the bound, the theorem is nontrivial thro
 
 Choosing $`\lambda`$ of order $`\rho^2T^2`$ keeps both $`\kappa`$ and the square exponent bounded and removes the square-term ceiling; the resulting large-$`T`$ limit is independent of $`\eta`$, with the optimal $`\lambda`$ scaling as $`\rho^2`$. At $`T = 100`$ the best bound is $`6.52`$ for every split and $`6.58`$ at equal pieces ($`\kappa = 2.97`$, main $`0.051`$, tails $`0.005`$, square $`0.087`$, $`x = 0.035`$); the bound peaks near $`6.6`$ around this $`T`$. At $`T = 1000`$ it is $`5.80`$ ($`\kappa = 3.03`$, main $`0.048`$, square $`0.087`$, $`x = 0.111`$), and at $`T = 10000`$ it is $`3.10`$ ($`x = 0.352`$). With the best floor the theorem stays nontrivial through $`T = 32,236`$ for every split and $`T = 32,242`$ at equal pieces, for $`\eta = 1, 2, 3, 4`$. At $`T = 32,236`$, $`x = 0.632`$, $`2\ln(1 - x) = -2.00`$, $`\kappa = 3.03`$, main $`0.048`$, square $`0.087`$, the tails are negligible, and the optimal $`\lambda`$ is about $`2.7 \times 10^5`$ for $`\eta = 1`$ and $`2.7 \times 10^6`$ for $`\eta = 4`$, with $`r_m \approx 1.6 \times 10^{-7}`$. The remaining conditions are $`x \lt 1`$, $`2J\tau w_m \lt nT`$, $`r_m \lt 1`$ and the $`\kappa`$ equation; at large $`T`$ the binding one is $`x \lt 1`$.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
 
+**All four parameters.** Choosing $`K`$, $`c_0`$, the integer $`J`$ and the floor $`\lambda`$ to maximize the bound gives Table 7. At $`\eta = 4`$ the best $`K`$ falls from about 5.7 at small $`T`$ to 5.44 near the peak, 4.81 at $`T = 10^6`$, 3.96 at $`T = 10^9`$ for every split (4.10 at equal pieces), and 1.26 at $`T = 10^{17}`$ for equal pieces. The best $`c_0`$ falls from about 0.19 to $`7.4 \cdot 10^{-6}`$ at $`T = 10^9`$ for every split ($`2.3 \cdot 10^{-4}`$ at equal pieces) and $`2.2 \cdot 10^{-10}`$ at $`T = 10^{17}`$ at equal pieces, while the best $`\lambda`$ grows roughly as $`T^2`$ at large $`T`$, from 0.52 at $`T = 9`$ to 2506 at $`T = 941`$ and $`1.37 \cdot 10^{31}`$ at $`T = 10^{17}`$. The best $`J`$ is 6 from $`T = 35`$ through $`T = 10^6`$, then falls to 2 for every split at $`T = 10^9`$ and to 5 at equal pieces, and to 2 by $`T = 10^{17}`$ at equal pieces. The bound peaks at $`7.113`$ attempts at $`T = 955`$ for every split, with $`K = 5.443`$, $`c_0 = 0.05923`$, $`J = 6`$ and $`\lambda = 2581`$, and at $`7.114`$ attempts at $`T = 941`$ at equal pieces, with $`K = 5.444`$, $`c_0 = 0.05956`$, $`J = 6`$ and $`\lambda = 2506`$. At equal pieces it remains above one through $`T = 10^{12}`$, $`10^{15}`$ and $`10^{17}`$, with 3.885, 2.394 and 1.076 attempts and $`J = 5, 4, 2`$, while the every-split branch is vacuous at $`T = 10^{12}`$. It stays above one through $`T \approx 7.37 \cdot 10^{10}`$ for every split and through $`T \approx 1.255 \cdot 10^{17}`$ at equal pieces for every $`\eta = 1, 2, 3, 4`$; the every-split cutoff is $`7.3694, 7.3697, 7.3698, 7.3698 \cdot 10^{10}`$ for these $`\eta`$, and the equal-piece cutoff is $`1.2549 \cdot 10^{17}`$ for all four. The cutoff is where the optimized exponent reaches zero, not where a side condition is reached: at $`T = 10^{17}`$ the equal-piece optimum has $`x = 0.24`$. Optimizing $`K`$ and $`c_0`$ raises the peak from about 6.6 to about 7.11 and pushes the cutoff from $`3.2 \cdot 10^4`$ to the values just quoted.<sup>[computed](../../code/calc/bounds/reject-discrete.py)</sup>
+
+| $`T`$ | pieces | attempts | $`K`$ | $`c_0`$ | $`J`$ | $`\lambda`$ |
+|-|-|-|-|-|-|-|
+| 9 | every split | 2.240 | 5.717 | 0.1891 | 2 | 0.5199 |
+| 9 | equal pieces | 2.491 | 5.794 | 0.1348 | 3 | 1.00 |
+| 17 | every split | 4.165 | 5.760 | 0.1756 | 5 | 0.8459 |
+| 17 | equal pieces | 5.467 | 5.768 | 0.1944 | 5 | 1.00 |
+| 35 | every split | 5.856 | 5.697 | 0.1738 | 6 | 3.255 |
+| 35 | equal pieces | 6.298 | 5.688 | 0.1864 | 6 | 3.231 |
+| 67 | every split | 6.525 | 5.650 | 0.1472 | 6 | 12.18 |
+| 67 | equal pieces | 6.650 | 5.648 | 0.1501 | 6 | 12.18 |
+| 100 | every split | 6.748 | 5.621 | 0.1299 | 6 | 27.48 |
+| 100 | equal pieces | 6.805 | 5.620 | 0.1311 | 6 | 27.48 |
+| 200 | every split | 6.971 | 5.569 | 0.1029 | 6 | 111.6 |
+| 200 | equal pieces | 6.985 | 5.569 | 0.1032 | 6 | 111.6 |
+| 500 | every split | 7.094 | 5.496 | 0.07468 | 6 | 705.5 |
+| 500 | equal pieces | 7.096 | 5.496 | 0.07471 | 6 | 705.6 |
+| 941 | every split | 7.113 | 5.444 | 0.05955 | 6 | 2506 |
+| 941 | equal pieces | 7.114 | 5.444 | 0.05956 | 6 | 2506 |
+| 955 | every split | 7.113 | 5.443 | 0.05923 | 6 | 2581 |
+| 955 | equal pieces | 7.114 | 5.443 | 0.05924 | 6 | 2581 |
+| 1000 | every split | 7.113 | 5.439 | 0.05826 | 6 | 2831 |
+| 1000 | equal pieces | 7.114 | 5.439 | 0.05827 | 6 | 2831 |
+| 2000 | every split | 7.094 | 5.381 | 0.04529 | 6 | 11,320 |
+| 2000 | equal pieces | 7.094 | 5.381 | 0.04529 | 6 | 11,320 |
+| 10000 | every split | 6.957 | 5.240 | 0.02497 | 6 | 280,000 |
+| 10000 | equal pieces | 6.957 | 5.240 | 0.02497 | 6 | 280,000 |
+| 100000 | every split | 6.651 | 5.030 | 0.01039 | 6 | 27,210,000 |
+| 100000 | equal pieces | 6.657 | 5.031 | 0.01040 | 6 | 27,230,000 |
+| 1000000 | every split | 6.253 | 4.812 | 0.004169 | 6 | 2,609,000,000 |
+| 1000000 | equal pieces | 6.308 | 4.812 | 0.004214 | 6 | 2,626,000,000 |
+| 1000000000 | every split | 1.524 | 3.956 | 7.422e-6 | 2 | 1.354e15 |
+| 1000000000 | equal pieces | 5.158 | 4.099 | 0.0002255 | 5 | 2.297e15 |
+
+**Table 7.** Attempts for one pass under checked inputs for key parts uniform on $`[-4, 4]`$, choosing $`K`$, $`c_0`$, the integer $`J`$ and the floor $`\lambda`$ to maximize. At equal pieces the floor is inactive where $`\lambda = 1`$ is quoted. Entries are rounded to four significant figures.
+
 ## Local tests
 
 Theorems 1 and 2 also hold without free inputs for local tests under honest play, in the sense of [the continuous file](reject-gauss.md#local-tests-need-no-free-inputs): each party keeps or drops its state alone, by independent coins and with no shared dealt secret, and the attempt passes when all keep theirs, with no further check on the sum. Let $`U_j`$ be the per-party factor whose product the proof bounds: $`e^{\xi-\kappa}`$ in Theorem 1 and $`Ue^{\bar n/2^{112}}`$ in Theorem 2. If $`Tx \lt 1`$, the same hypotheses give
@@ -452,7 +489,7 @@ The following cases are not covered.
 - With a hidden commitment, only the five $`\mathbf{s}_1`$ polynomials are revealed, and the counts there are much smaller.
 - The second row does not cover hard pairs with a width below 1.41, or with several widths on one block.
 - Key parts uniform on $`[-\eta, \eta]`$ are covered for every integer $`\eta \ge 1`$ by the lemma, and sums of independent tilt-well values by the sum lemma. Lean proves only the case $`\eta = 4`$ of the lemma.
-- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts and by Theorem 4 for key parts drawn like ML-DSA keys. At $`\lambda = 8/27`$ the latter is limited by its square term to moderate $`T`$: for the parameters of Table 4 ($`\eta = 4`$) and the best integer $`J`$, through $`T = 29`$ for every split and $`T = 55`$ at equal pieces, and vacuous at $`T = 67`$; narrower key parts extend this, as Table 5 records. Choosing the floor $`\lambda`$ removes this ceiling: with the best $`J`$ and $`\lambda`$ the theorem is nontrivial through $`T = 32,236`$ for every split and $`T = 32,242`$ at equal pieces for every $`\eta = 1, 2, 3, 4`$, and at large $`T`$ the binding condition is $`x \lt 1`$. [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
+- Checked inputs on the integers are covered by Theorem 3 for discrete Gaussian key parts and by Theorem 4 for key parts drawn like ML-DSA keys. At $`\lambda = 8/27`$ the latter is limited by its square term to moderate $`T`$: for the parameters of Table 4 ($`\eta = 4`$) and the best integer $`J`$, through $`T = 29`$ for every split and $`T = 55`$ at equal pieces, and vacuous at $`T = 67`$; narrower key parts extend this, as Table 5 records. Choosing the floor $`\lambda`$ removes this ceiling: with the best $`J`$ and $`\lambda`$ the theorem is nontrivial through $`T = 32,236`$ for every split and $`T = 32,242`$ at equal pieces for every $`\eta = 1, 2, 3, 4`$, and at large $`T`$ the binding condition is $`x \lt 1`$. Choosing $`K`$ and $`c_0`$ as well raises the peak to about 7.11 attempts near $`T = 950`$ and extends the range to $`T \approx 7.37 \cdot 10^{10}`$ for every split and $`T \approx 1.255 \cdot 10^{17}`$ at equal pieces (Table 7). [Theorem 2 on any distribution](any-law.md#2-the-envelope-with-an-error) also holds on the integers, but gives no count.
 - As in the continuous case, the model does not cover steered challenges or keys screened at generation.
 
 ## What Lean covers

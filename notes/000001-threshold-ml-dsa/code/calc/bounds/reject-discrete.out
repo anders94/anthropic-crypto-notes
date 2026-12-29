@@ -632,6 +632,211 @@ ok   T = 17, tilt-well checked inputs, best floor, equal pieces: at least 5.44 (
 ok   T = 25, tilt-well checked inputs, best floor, equal pieces: at least 6.03 (6.048)
 ok   T = 35, tilt-well checked inputs, best floor, equal pieces: at least 6.26 (6.2797)
 ok   T = 67, tilt-well checked inputs, best floor, equal pieces: at least 6.51 (6.5298)
+Checked inputs for tilt-well key parts with all four parameters, eta = 4
+         T | every split | K | c0 | J | lambda | equal pieces | K | c0 | J | lambda
+         9 |        2.24 |   5.717 |  0.1891 |  2 |    0.5199 |       2.491 |   5.794 |  0.1348 |  3 |         1
+        17 |       4.165 |    5.76 |  0.1756 |  5 |    0.8459 |       5.467 |   5.768 |  0.1944 |  5 |         1
+        35 |       5.856 |   5.697 |  0.1738 |  6 |     3.255 |       6.298 |   5.688 |  0.1864 |  6 |     3.231
+        67 |       6.525 |    5.65 |  0.1472 |  6 |     12.18 |        6.65 |   5.648 |  0.1501 |  6 |     12.18
+       100 |       6.748 |   5.621 |  0.1299 |  6 |     27.48 |       6.805 |    5.62 |  0.1311 |  6 |     27.48
+       200 |       6.971 |   5.569 |  0.1029 |  6 |     111.6 |       6.985 |   5.569 |  0.1032 |  6 |     111.6
+       500 |       7.094 |   5.496 | 0.07468 |  6 |     705.5 |       7.096 |   5.496 | 0.07471 |  6 |     705.6
+       941 |       7.113 |   5.444 | 0.05955 |  6 |      2506 |       7.114 |   5.444 | 0.05956 |  6 |      2506
+       955 |       7.113 |   5.443 | 0.05923 |  6 |      2581 |       7.114 |   5.443 | 0.05924 |  6 |      2581
+      1000 |       7.113 |   5.439 | 0.05826 |  6 |      2831 |       7.114 |   5.439 | 0.05827 |  6 |      2831
+      2000 |       7.094 |   5.381 | 0.04529 |  6 | 1.132e+04 |       7.094 |   5.381 | 0.04529 |  6 | 1.132e+04
+     10000 |       6.957 |    5.24 | 0.02497 |  6 |   2.8e+05 |       6.957 |    5.24 | 0.02497 |  6 |   2.8e+05
+    100000 |       6.651 |    5.03 | 0.01039 |  6 | 2.721e+07 |       6.657 |   5.031 |  0.0104 |  6 | 2.723e+07
+   1000000 |       6.253 |   4.812 | 0.004169 |  6 | 2.609e+09 |       6.308 |   4.812 | 0.004214 |  6 | 2.626e+09
+1000000000 |       1.524 |   3.956 | 7.422e-06 |  2 | 1.354e+15 |       5.158 |   4.099 | 0.0002255 |  5 | 2.297e+15
+ok   tilt-well all parameters, T = 9, every split: 2.24
+ok   tilt-well all parameters, T = 9, every split: K = 5.717
+ok   tilt-well all parameters, T = 9, every split: c0 = 0.1891
+ok   tilt-well all parameters, T = 9, every split: J = 2
+ok   tilt-well all parameters, T = 9, every split: lambda = 0.5199
+ok   tilt-well all parameters, T = 9, equal pieces: 2.491
+ok   tilt-well all parameters, T = 9, equal pieces: K = 5.794
+ok   tilt-well all parameters, T = 9, equal pieces: c0 = 0.1348
+ok   tilt-well all parameters, T = 9, equal pieces: J = 3
+ok   tilt-well all parameters, T = 9, equal pieces: lambda = 1
+ok   tilt-well all parameters, T = 17, every split: 4.165
+ok   tilt-well all parameters, T = 17, every split: K = 5.76
+ok   tilt-well all parameters, T = 17, every split: c0 = 0.1756
+ok   tilt-well all parameters, T = 17, every split: J = 5
+ok   tilt-well all parameters, T = 17, every split: lambda = 0.8459
+ok   tilt-well all parameters, T = 17, equal pieces: 5.467
+ok   tilt-well all parameters, T = 17, equal pieces: K = 5.768
+ok   tilt-well all parameters, T = 17, equal pieces: c0 = 0.1944
+ok   tilt-well all parameters, T = 17, equal pieces: J = 5
+ok   tilt-well all parameters, T = 17, equal pieces: lambda = 1
+ok   tilt-well all parameters, T = 35, every split: 5.856
+ok   tilt-well all parameters, T = 35, every split: K = 5.697
+ok   tilt-well all parameters, T = 35, every split: c0 = 0.1738
+ok   tilt-well all parameters, T = 35, every split: J = 6
+ok   tilt-well all parameters, T = 35, every split: lambda = 3.255
+ok   tilt-well all parameters, T = 35, equal pieces: 6.298
+ok   tilt-well all parameters, T = 35, equal pieces: K = 5.688
+ok   tilt-well all parameters, T = 35, equal pieces: c0 = 0.1864
+ok   tilt-well all parameters, T = 35, equal pieces: J = 6
+ok   tilt-well all parameters, T = 35, equal pieces: lambda = 3.231
+ok   tilt-well all parameters, T = 67, every split: 6.525
+ok   tilt-well all parameters, T = 67, every split: K = 5.65
+ok   tilt-well all parameters, T = 67, every split: c0 = 0.1472
+ok   tilt-well all parameters, T = 67, every split: J = 6
+ok   tilt-well all parameters, T = 67, every split: lambda = 12.18
+ok   tilt-well all parameters, T = 67, equal pieces: 6.65
+ok   tilt-well all parameters, T = 67, equal pieces: K = 5.648
+ok   tilt-well all parameters, T = 67, equal pieces: c0 = 0.1501
+ok   tilt-well all parameters, T = 67, equal pieces: J = 6
+ok   tilt-well all parameters, T = 67, equal pieces: lambda = 12.18
+ok   tilt-well all parameters, T = 100, every split: 6.748
+ok   tilt-well all parameters, T = 100, every split: K = 5.621
+ok   tilt-well all parameters, T = 100, every split: c0 = 0.1299
+ok   tilt-well all parameters, T = 100, every split: J = 6
+ok   tilt-well all parameters, T = 100, every split: lambda = 27.48
+ok   tilt-well all parameters, T = 100, equal pieces: 6.805
+ok   tilt-well all parameters, T = 100, equal pieces: K = 5.62
+ok   tilt-well all parameters, T = 100, equal pieces: c0 = 0.1311
+ok   tilt-well all parameters, T = 100, equal pieces: J = 6
+ok   tilt-well all parameters, T = 100, equal pieces: lambda = 27.48
+ok   tilt-well all parameters, T = 200, every split: 6.971
+ok   tilt-well all parameters, T = 200, every split: K = 5.569
+ok   tilt-well all parameters, T = 200, every split: c0 = 0.1029
+ok   tilt-well all parameters, T = 200, every split: J = 6
+ok   tilt-well all parameters, T = 200, every split: lambda = 111.6
+ok   tilt-well all parameters, T = 200, equal pieces: 6.985
+ok   tilt-well all parameters, T = 200, equal pieces: K = 5.569
+ok   tilt-well all parameters, T = 200, equal pieces: c0 = 0.1032
+ok   tilt-well all parameters, T = 200, equal pieces: J = 6
+ok   tilt-well all parameters, T = 200, equal pieces: lambda = 111.6
+ok   tilt-well all parameters, T = 500, every split: 7.094
+ok   tilt-well all parameters, T = 500, every split: K = 5.496
+ok   tilt-well all parameters, T = 500, every split: c0 = 0.07468
+ok   tilt-well all parameters, T = 500, every split: J = 6
+ok   tilt-well all parameters, T = 500, every split: lambda = 705.5
+ok   tilt-well all parameters, T = 500, equal pieces: 7.096
+ok   tilt-well all parameters, T = 500, equal pieces: K = 5.496
+ok   tilt-well all parameters, T = 500, equal pieces: c0 = 0.07471
+ok   tilt-well all parameters, T = 500, equal pieces: J = 6
+ok   tilt-well all parameters, T = 500, equal pieces: lambda = 705.6
+ok   tilt-well all parameters, T = 941, every split: 7.113
+ok   tilt-well all parameters, T = 941, every split: K = 5.444
+ok   tilt-well all parameters, T = 941, every split: c0 = 0.05955
+ok   tilt-well all parameters, T = 941, every split: J = 6
+ok   tilt-well all parameters, T = 941, every split: lambda = 2506
+ok   tilt-well all parameters, T = 941, equal pieces: 7.114
+ok   tilt-well all parameters, T = 941, equal pieces: K = 5.444
+ok   tilt-well all parameters, T = 941, equal pieces: c0 = 0.05956
+ok   tilt-well all parameters, T = 941, equal pieces: J = 6
+ok   tilt-well all parameters, T = 941, equal pieces: lambda = 2506
+ok   tilt-well all parameters, T = 955, every split: 7.113
+ok   tilt-well all parameters, T = 955, every split: K = 5.443
+ok   tilt-well all parameters, T = 955, every split: c0 = 0.05923
+ok   tilt-well all parameters, T = 955, every split: J = 6
+ok   tilt-well all parameters, T = 955, every split: lambda = 2581
+ok   tilt-well all parameters, T = 955, equal pieces: 7.114
+ok   tilt-well all parameters, T = 955, equal pieces: K = 5.443
+ok   tilt-well all parameters, T = 955, equal pieces: c0 = 0.05924
+ok   tilt-well all parameters, T = 955, equal pieces: J = 6
+ok   tilt-well all parameters, T = 955, equal pieces: lambda = 2581
+ok   tilt-well all parameters, T = 1000, every split: 7.113
+ok   tilt-well all parameters, T = 1000, every split: K = 5.439
+ok   tilt-well all parameters, T = 1000, every split: c0 = 0.05826
+ok   tilt-well all parameters, T = 1000, every split: J = 6
+ok   tilt-well all parameters, T = 1000, every split: lambda = 2831
+ok   tilt-well all parameters, T = 1000, equal pieces: 7.114
+ok   tilt-well all parameters, T = 1000, equal pieces: K = 5.439
+ok   tilt-well all parameters, T = 1000, equal pieces: c0 = 0.05827
+ok   tilt-well all parameters, T = 1000, equal pieces: J = 6
+ok   tilt-well all parameters, T = 1000, equal pieces: lambda = 2831
+ok   tilt-well all parameters, T = 2000, every split: 7.094
+ok   tilt-well all parameters, T = 2000, every split: K = 5.381
+ok   tilt-well all parameters, T = 2000, every split: c0 = 0.04529
+ok   tilt-well all parameters, T = 2000, every split: J = 6
+ok   tilt-well all parameters, T = 2000, every split: lambda = 11320
+ok   tilt-well all parameters, T = 2000, equal pieces: 7.094
+ok   tilt-well all parameters, T = 2000, equal pieces: K = 5.381
+ok   tilt-well all parameters, T = 2000, equal pieces: c0 = 0.04529
+ok   tilt-well all parameters, T = 2000, equal pieces: J = 6
+ok   tilt-well all parameters, T = 2000, equal pieces: lambda = 11320
+ok   tilt-well all parameters, T = 10000, every split: 6.957
+ok   tilt-well all parameters, T = 10000, every split: K = 5.24
+ok   tilt-well all parameters, T = 10000, every split: c0 = 0.02497
+ok   tilt-well all parameters, T = 10000, every split: J = 6
+ok   tilt-well all parameters, T = 10000, every split: lambda = 280000
+ok   tilt-well all parameters, T = 10000, equal pieces: 6.957
+ok   tilt-well all parameters, T = 10000, equal pieces: K = 5.24
+ok   tilt-well all parameters, T = 10000, equal pieces: c0 = 0.02497
+ok   tilt-well all parameters, T = 10000, equal pieces: J = 6
+ok   tilt-well all parameters, T = 10000, equal pieces: lambda = 280000
+ok   tilt-well all parameters, T = 100000, every split: 6.651
+ok   tilt-well all parameters, T = 100000, every split: K = 5.03
+ok   tilt-well all parameters, T = 100000, every split: c0 = 0.01039
+ok   tilt-well all parameters, T = 100000, every split: J = 6
+ok   tilt-well all parameters, T = 100000, every split: lambda = 2.721e+07
+ok   tilt-well all parameters, T = 100000, equal pieces: 6.657
+ok   tilt-well all parameters, T = 100000, equal pieces: K = 5.031
+ok   tilt-well all parameters, T = 100000, equal pieces: c0 = 0.0104
+ok   tilt-well all parameters, T = 100000, equal pieces: J = 6
+ok   tilt-well all parameters, T = 100000, equal pieces: lambda = 2.723e+07
+ok   tilt-well all parameters, T = 1000000, every split: 6.253
+ok   tilt-well all parameters, T = 1000000, every split: K = 4.812
+ok   tilt-well all parameters, T = 1000000, every split: c0 = 0.004169
+ok   tilt-well all parameters, T = 1000000, every split: J = 6
+ok   tilt-well all parameters, T = 1000000, every split: lambda = 2.609e+09
+ok   tilt-well all parameters, T = 1000000, equal pieces: 6.308
+ok   tilt-well all parameters, T = 1000000, equal pieces: K = 4.812
+ok   tilt-well all parameters, T = 1000000, equal pieces: c0 = 0.004214
+ok   tilt-well all parameters, T = 1000000, equal pieces: J = 6
+ok   tilt-well all parameters, T = 1000000, equal pieces: lambda = 2.626e+09
+ok   tilt-well all parameters, T = 1000000000, every split: 1.524
+ok   tilt-well all parameters, T = 1000000000, every split: K = 3.956
+ok   tilt-well all parameters, T = 1000000000, every split: c0 = 7.422e-06
+ok   tilt-well all parameters, T = 1000000000, every split: J = 2
+ok   tilt-well all parameters, T = 1000000000, every split: lambda = 1.354e+15
+ok   tilt-well all parameters, T = 1000000000, equal pieces: 5.158
+ok   tilt-well all parameters, T = 1000000000, equal pieces: K = 4.099
+ok   tilt-well all parameters, T = 1000000000, equal pieces: c0 = 0.0002255
+ok   tilt-well all parameters, T = 1000000000, equal pieces: J = 5
+ok   tilt-well all parameters, T = 1000000000, equal pieces: lambda = 2.297e+15
+ok   T = 67, tilt-well all parameters, every split: at least 6.52 (6.5248)
+ok   T = 941, tilt-well all parameters, every split: at least 7.11 (7.1134)
+ok   T = 955, tilt-well all parameters, every split: at least 7.11 (7.1134)
+ok   T = 1000000, tilt-well all parameters, every split: at least 6.25 (6.2526)
+ok   T = 1000000000, tilt-well all parameters, every split: at least 1.52 (1.5237)
+ok   T = 67, tilt-well all parameters, equal pieces: at least 6.64 (6.6504)
+ok   T = 941, tilt-well all parameters, equal pieces: at least 7.11 (7.1141)
+ok   T = 955, tilt-well all parameters, equal pieces: at least 7.11 (7.1141)
+ok   T = 1000000, tilt-well all parameters, equal pieces: at least 6.3 (6.3076)
+ok   T = 1000000000, tilt-well all parameters, equal pieces: at least 5.15 (5.1581)
+Equal pieces at large T: T = 1e+12: 3.885 (K = 3.263, c0 = 7.041e-06, J = 5, lambda = 1.936e+21), T = 1e+15: 2.394 (K = 2.216, c0 = 6.026e-08, J = 4, lambda = 1.556e+27), T = 1e+17: 1.076 (K = 1.261, c0 = 2.165e-10, J = 2, lambda = 1.373e+31)
+ok   tilt-well all parameters, equal pieces, T = 1000000000000: 3.885
+ok   tilt-well all parameters, equal pieces, T = 1000000000000: K = 3.263
+ok   tilt-well all parameters, equal pieces, T = 1000000000000: c0 = 7.041e-06
+ok   tilt-well all parameters, equal pieces, T = 1000000000000: J = 5
+ok   tilt-well all parameters, equal pieces, T = 1000000000000: lambda = 1.936e+21
+ok   tilt-well all parameters, equal pieces, T = 1000000000000000: 2.394
+ok   tilt-well all parameters, equal pieces, T = 1000000000000000: K = 2.216
+ok   tilt-well all parameters, equal pieces, T = 1000000000000000: c0 = 6.026e-08
+ok   tilt-well all parameters, equal pieces, T = 1000000000000000: J = 4
+ok   tilt-well all parameters, equal pieces, T = 1000000000000000: lambda = 1.556e+27
+ok   tilt-well all parameters, equal pieces, T = 100000000000000000: 1.076
+ok   tilt-well all parameters, equal pieces, T = 100000000000000000: K = 1.261
+ok   tilt-well all parameters, equal pieces, T = 100000000000000000: c0 = 2.165e-10
+ok   tilt-well all parameters, equal pieces, T = 100000000000000000: J = 2
+ok   tilt-well all parameters, equal pieces, T = 100000000000000000: lambda = 1.373e+31
+ok   tilt-well all parameters, every split: peaks at T = 955
+ok   tilt-well all parameters, every split: peak value 7.11
+ok   tilt-well all parameters, equal pieces: peaks at T = 941
+ok   tilt-well all parameters, equal pieces: peak value 7.11
+ok   tilt-well all parameters, eta = 1, every split: nontrivial through T = 7.3694e+10
+ok   tilt-well all parameters, eta = 1, equal pieces: nontrivial through T = 1.2549e+17
+ok   tilt-well all parameters, eta = 2, every split: nontrivial through T = 7.3697e+10
+ok   tilt-well all parameters, eta = 2, equal pieces: nontrivial through T = 1.2549e+17
+ok   tilt-well all parameters, eta = 3, every split: nontrivial through T = 7.3698e+10
+ok   tilt-well all parameters, eta = 3, equal pieces: nontrivial through T = 1.2549e+17
+ok   tilt-well all parameters, eta = 4, every split: nontrivial through T = 7.3698e+10
+ok   tilt-well all parameters, eta = 4, equal pieces: nontrivial through T = 1.2549e+17
 ok   tilt-well best floor, eta = 1, every split: nontrivial through T = 32236
 ok   tilt-well best floor, eta = 1, equal pieces: nontrivial through T = 32242
 ok   tilt-well best floor, eta = 2, every split: nontrivial through T = 32236
