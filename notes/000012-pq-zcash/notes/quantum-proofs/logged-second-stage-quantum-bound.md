@@ -1,0 +1,224 @@
+# A quantum bound for the second stage of the logged design
+
+The logged design of [the PQ Zcash note](../../12-quantum-proofs.md) has two stages. In the first stage a block proof checks each wallet's proof directly, and [the quantum bound for that stage](../systems/logged-ledger-theorems-stages.md) applies. The *switch* starts the second stage. From then on strangers merge proofs into trees up to sixteen levels deep and cut payments with no new proof. A block holds a log of merge proofs, shared roots and block proofs, but no head or body of a merged group ([the design](../systems/logged-design.md)). The first-stage bound ends at the first block of the second stage, even for notes made before it: a head gives the extractor no body to rewind, and one false bundle creates value. [The stages page](../systems/logged-ledger-theorems-stages.md) and [the design](../systems/logged-design.md) call a quantum bound on safety in the second stage an open problem.
+
+This note gives one. It is heuristic, in the same sense as [the quantum bound for logged proof-carrying data](logged-pcd-quantum-bound.md): the hashes are treated as ideal, and the oracle $G$ is held in superposition. It extracts the witness of *one named leaf* of the forest, not a whole chain jointly. With the modified merge proof below, the main term reaches $1/2$ at about $2^{63.6}$ queries for supply and $2^{61.2}$ for theft. The block proof's reader adds a small error at those sizes. The hash terms are evaluated at the extractor's and reductions' times from Theorem 1 of [the logged proof-carrying data page](logged-pcd-quantum-bound.md), with its stated choices of slack; at those times the design's 480-bit digests and 255-bit names are not enough. With 576-bit digests and 272-bit names the per-leaf bound at $q=2^{60}$ is 0.136 for supply and 2.24 for theft; 288-bit names raise the $1/2$ thresholds to about $2^{63.3}$ and $2^{61.0}$. The bound also has two other limits. The challenge that the extractor reads is a full $64\times 468$ matrix, about 505 kB, and its derivation from $G$ is assumed rather than proved. And the theorem names one leaf by an efficient rule; the ledger's safety argument needs a witness for some group or approval proof, so a whole-ledger bound by this route is a union bound over all leaves and views, and is much weaker.
+
+## 1. The obstacle
+
+The logged proof-carrying data theorem ([Theorem 1](logged-pcd-quantum-bound.md)) applies to a forest of proofs whose types meet two hypotheses, (L) for the leaves and (N) for the nodes. The ledger's group and approval proofs meet (L) by column knowledge. The obstacle is (N).
+
+Recall (N). A node type has $r$ rounds, and in some round $i^\circ<r$ the challenge is $\rho_{i^\circ}=(a,a')$, where $a$ is uniform in $K^k$. The next clear part holds a *symbol* $y_c\in K$ for each slot $c$. A *word* $\Omega\in K^k$ has a slice for each child, and a predicate says whether $\Omega$ is valid for the node's point, slot and content $R$; validity implies that every slice passes Check. The prefix up to round $i^\circ$, which includes the committed string $f$, determines a single word $\Omega^*(\mathrm{pre}_{i^\circ})$. For every good pair, $\Omega^*$ is valid and $y_c=\langle a,\Omega^*\rangle$.
+
+The ledger's merge proof, Theorem S2 of [the soundness page](../systems/logged-ledger-theorems-soundness.md) and Theorem S5 of [its Keccak instance](../recursion/merging-cutting-proofs-instance.md), does not meet (N). Its word is a $k_1\times k_2$ matrix per slot: each slot's bodies are packed into a block $\Omega_c$ of $k_1k_2$ field elements, with $k_1=64$ and $k_2=13j$, so $k_1k_2=29{,}952$ at $j=36$. Its round-2 challenge is a rank-one pair $(a,a')$ with $a\in K^{k_1}$ and $a'\in K^{\bar c k_2}$, and the prover logs a single evaluation
+
+```math
+\omega=a\Omega a'=\sum_c a\Omega_c a',
+```
+
+for all slots together. The challenge has $k_1+\bar c k_2$ elements, 1,936 with four slots and 532 with one, and the challenge cell holds $(a,a',\lambda)$ in about $2^{18.78}$ bits (56 kB) with four slots or $2^{18.05}$ bits (34 kB) with one. A single $\omega$ is not a symbol per slot, and $(a,a')$ has far too few entries to be uniform over the $k_1k_2$-element word. The logged theorem's read site is $(z_{i^\circ},c_j,n_j,c_{j-1})$: it reads slot $c$'s symbol and the challenge $a$ from the cell at the node's point, and tests the Fourier value of $a$ at a candidate word. With a rank-one challenge and one bilinear evaluation, the read cannot recover $\Omega_c$: many words give the same $\omega$ at a fixed $(a,a')$, and $\omega$ mixes the slots. The cut slots make it worse: the original right chain reads no native value, but its single $\omega$ serves all slots, cut ones included.
+
+## 2. A merge proof that logs a full matrix
+
+We modify the round-2 challenge and the right-hand chain of the merge proof. Call the result S2'. The rows, gates, grid, packing, equations, left-hand chain and the last tests stay as in [the soundness page](../systems/logged-ledger-theorems-soundness.md). The change is in the challenge, the symbols and the right chain.
+
+**Packing.** A row is a vector $r\in K^k$ with $k=1{,}640$. Its 13 *packs* are the elements of $K$ given by the Keccak layout of [the instance page](../recursion/merging-cutting-proofs-instance.md): twelve packs of 128 state bits and one pack of the 64 remaining state bits and the selector. Write $\mathrm{pack}(r)\in K^{13}$. Let
+
+```math
+W^*\colon K^{13}\to K^k,\qquad \langle W^*B,r\rangle=\langle B,\mathrm{pack}(r)\rangle.
+```
+
+This defines $W^*$ uniquely; it is $K$-linear. On the state entries $i<1{,}600$ it sends $B$ to $\beta_{i\bmod 128}B_{\lfloor i/128\rfloor}$, on the selector entry $1{,}620$ to $B_{12}$, and on the remaining entries to 0.
+
+**Challenge and symbol.** In round 2 the challenge is $(A,\lambda)$, where $A\in K^{k_1\times k_2}$ is uniform and *shared by all slots*, and $\lambda$ are the equation weights as before. There is no $a'$. In round 3 the prover sends, for each slot $c$, its $P_1^c$ as before, and in addition
+
+```math
+P'^c(Z_1)=\sum_{\pi_2\in\Pi'}\Phi^{A,c}(Z_1,\pi_2),\qquad y_c=\langle A,\Omega_c\rangle.
+```
+
+Here $\Omega_c[{\pi_1},{\pi_2}]=\mathrm{pack}(r^c_{\pi_1,\pi_2})$ for $\pi_1\in\Pi_1$, $\pi_2\in\Pi'$, and
+
+```math
+U^A_{\pi_1,\pi_2}=W^*\big(A[{\pi_1},{\pi_2}]\big),\qquad \Phi^{A,c}=\langle U^A,r^c\rangle,
+```
+
+with $U^A$ interpolated on $\Pi_1\times\Pi'$ (degree at most $k_1-1=63$ in $Z_1$ and $|\Pi'|-1=j-1$ in $Z_2$) and $r^c$ interpolated on $\Pi_1\times\Pi_2$. Then
+
+```math
+\sum_{\pi_1\in\Pi_1}P'^c(\pi_1)
+=\sum_{\pi_1\in\Pi_1}\sum_{\pi_2\in\Pi'}\langle U^A_{\pi_1,\pi_2},r^c_{\pi_1,\pi_2}\rangle
+=\sum_{\pi_1,\pi_2}\langle A[{\pi_1},{\pi_2}],\Omega_c[{\pi_1},{\pi_2}]\rangle
+=\langle A,\Omega_c\rangle=y_c.
+```
+
+**Right chain, per slot.** The degrees follow from those of $U^A$ and $r^c$. Since $r^c$ has degree at most $|\Pi_2|-1=4j+2$ in $Z_2$, $\Phi^{A,c}$ has degree at most $2(k_1-1)=126$ in $Z_1$ and at most $|\Pi_2|+|\Pi'|-2=5j+1=181$ in $Z_2$. The prover sends:
+
+- round 3: $P'^c$, of degree at most 126 in $Z_1$, and $y_c$;
+- round 4: $P'^c_2(Z_2)=\Phi^{A,c}(\xi_1,Z_2)$, of degree at most 181;
+- round 6: $J''(Z)$, which interpolates $\Phi^{A,c}(\xi_1,\xi_2)$ at the points $z_c$ (degree at most $\bar c-1=3$), and $v(Z)$, which interpolates $r^c(\xi_1,\xi_2)$ at the $z_c$ (degree below $\bar c=4$).
+
+The value $U^A(\xi_1,\xi_2)$ is a single field element, the same for all slots, which the verifier computes from $A$; the prover does not send it. The right tests are
+
+| Round | Test, for each slot $c$ |
+| --- | --- |
+| 3 | $\sum_{\pi_1\in\Pi_1}P'^c(\pi_1)=y_c$ |
+| 4 | $\sum_{\pi_2\in\Pi'}P'^c_2(\pi_2)=P'^c(\xi_1)$ |
+| 6 | $P'^c_2(\xi_2)=J''(z_c)$ |
+| 7 | $J''(\xi_5)=\langle U^A(\xi_1,\xi_2),v\rangle$ |
+
+The left chain is unchanged: $\sum_{\Pi_1}P_1^c=0$, $\sum_{\Pi_2}P_2^c=P_1^c(\xi_1)$, the middle coefficient of $J^c$ is $P_2^c(\xi_2)$, $J^c(\xi_4)=nv_cJ'(z_c)$ and $\hat S(\xi_4;v)=J'(\xi_5)$, with the correct native value $nv_c=\hat\Gamma^c(\xi_4)$. The last tests tie $v$ to the commitment as before.
+
+The per-slot round-6 test is necessary. A single summed test $\sum_cJ''(z_c)=\sum_cP'^c_2(\xi_2)$ would let a prover cancel a false $P'^c_2(\xi_2)$ in one slot against another slot. The round-7 test is single because $U^A(\xi_1,\xi_2)$ is shared; it catches $v\ne v^*$ through $J''(\xi_5)$.
+
+With one slot, the six-round proof of Theorem 2 of [the merging page](../recursion/merging-cutting-proofs.md) is modified the same way. Round 2 challenges $(A,\lambda)$; round 3 sends $P_1$, $P'$, $y$; the challenge is $(\xi_1,\xi_3)$; round 4 sends $P_2=(\Phi+\xi_3\Phi^A)(\xi_1,Z)$; the challenge is $\xi_2$; round 5 sends $v$, $J$; the challenge is $(\xi_4,\xi_5,\theta)$; round 6 sends $\mathsf{g}'$ and the strata. The tests are
+
+```math
+\sum_{\Pi_1}P_1=0,\quad \sum_{\Pi_1}P'(\pi_1)=y,\quad
+\sum_{\Pi_2}P_2=(P_1+\xi_3P')(\xi_1),
+```
+
+```math
+[\text{middle coefficient of }J+\langle(U+\xi_3U^A)(\xi),v\rangle]=P_2(\xi_2),
+```
+
+```math
+J(\xi_4)=nv\cdot\hat S(\xi_4;v),\quad \mathrm{Tr}(\mathsf{g}')(\theta)=v(\theta),
+```
+
+and the fitting tests. The combined polynomial in $(\xi_1,\xi_3)$ has degree at most 315.
+
+**Soundness.** The errors are those of Theorem S2.3. With four slots, rounds 2 to 8 have errors
+
+```math
+\frac{3}{|K|},\quad\frac{5(k_1-1)}{|K|}=\frac{315}{|K|},\quad
+\frac{5(|\Pi_2|-1)}{|K|}=\frac{730}{|K|},\quad\frac{2\bar m-2}{|K|}=\frac{486}{|K|},\quad
+\frac{4(\bar c-1)}{|K|}=\frac{12}{|K|},
+```
+
+```math
+\frac{k+16\bar r-1}{|K|-2^{64}}=\frac{12{,}775}{|K|-2^{64}},\qquad \left(\frac{\Theta}{\ell}\right)^t,
+```
+
+with $\Theta=2k+3\bar r-1$ and $\bar r=696$. With one slot the errors are $3/|K|$, $315/|K|$, $730/|K|$, $\max(2\bar m-2,k+16\bar r-1)/(|K|-2^{64})=4{,}743/(|K|-2^{64})$ and $(\Theta/\ell)^{23}$, with $\bar r=194$ and $\Theta=k+3\bar r-1=2{,}221$.
+
+*Why they do not grow.* Suppose slot $c$ holds and $y_c$ is false. The round-3 test forces $P'^c\ne P'^{c,*}$. Off the at most 126 roots of $P'^c-P'^{c,*}$, $P'^c(\xi_1)\ne P'^{c,*}(\xi_1)$, so the round-4 test forces $P'^c_2\ne P'^{c,*}_2$. Off the at most 181 roots of $P'^c_2-P'^{c,*}_2$, $P'^c_2(\xi_2)\ne J''^*(z_c)$, so the per-slot round-6 test forces $J''(z_c)\ne J''^*(z_c)$ for some slot $c$, hence $J''\ne J''^*$. Off the at most 3 roots of $J''-J''^*$, $J''(\xi_5)\ne\langle U^A(\xi_1,\xi_2),v^*(\xi_5)\rangle$, so the round-7 test forces $v\ne v^*$. (If $U^A(\xi_1,\xi_2)=0$, the round-7 test cannot pass off the bad set, so there is no special case.) The last test catches $v\ne u$ through $\tilde D(v-u)$, of degree below $k+16\bar r$. The right chain reads no native value. Whether slot $c$ fails is settled before $\rho_2$, since the rows are fixed by $f$, $\rho_1$ and $\mathsf g$, so the two cases' errors do not add. The degrees 126, 181 and 3 lie within the errors 315, 730 and 12 that the first case pays in the same rounds. The one-slot proof is the same with the combined polynomial of degree at most 315.
+
+**Costs.** The challenge cell grows. $A$ has $k_1k_2=29{,}952$ elements at $j=36$, and $\lambda$ has about 1,600 elements (the [script](../../code/quantum-proofs/logged-second-stage-quantum-bound/second_stage.py) uses an estimate of 1,584 from the equation layout: 64 variables per call for $\pi_1$, 24 for $j$ and 47 for the place in the call, about 135 per call; about 92 per tie; and about 1,357 for the other equations). At 16 bytes per element this is 31,536 elements, 504,576 bytes, or $2^{21.94}$ bits at $j=36$. At $j=35$ it is 30,704 elements and $2^{21.91}$ bits; at $j=31$, 27,376 elements and $2^{21.74}$ bits. The original cell had 3,520 elements and $2^{18.78}$ bits with four slots, and 2,116 elements and $2^{18.05}$ bits with one slot. So the cell is about 9 times larger with four slots and 15 times larger with one.
+
+The verifier's extra work is linear in the challenge. In field multiplications it is 31,656 for $A$ and $W^*$, 9,942 for the right chain with four slots (3,708 with one), 12,748 for the left chain with four slots (3,187 with one), and 244 for $\hat S$: totals 54,590 $=2^{15.74}$ with four slots and 38,795 $=2^{15.24}$ with one. The honest prover does about $k_1jk+(|\Pi_2|+|\Pi'|)(jk+k)\approx 14{,}883{,}000=2^{23.83}$ extra multiplications per slot, or $2^{25.83}$ with four slots.
+
+The sponge cost of the challenge cell is 504,576 bytes at 136 bytes per permutation, or 3,710 permutations $=2^{11.86}$. Check of a four-slot merge proof uses 1,965 calls at $j=31$ (2,069 at $j=35$), or $2^{10.94}$. At $2^{14.0}$ AND gates per $GF(2^{128})$ product and $2^{15.2}$ per Keccak permutation, the cell costs $2^{27.09}$ gates and Check $2^{26.17}$. In a run of $T$ steps, the time model therefore allows at most $T/2^{15.7}$ merge proofs by the verifier's multiplications, $T/2^{25.8}$ by the honest prover's extra work, and $T/2^{11.9}$ by the sponge. At $T=2^{60}$ these are $2^{44.3}$, $2^{34.2}$ and $2^{48.1}$; at $T=2^{64}$ they are $2^{48.3}$, $2^{38.2}$ and $2^{52.1}$.
+
+The body grows by about 15 kB. With four slots, round 3's $P'^c$ has degree 126, or 127 elements per slot (508 in all), against 64 for the old $P'$, a gain of 444; round 4's $P'^c_2$ has degree 181, or 182 per slot (728 in all), against 182 for the old $P'_2$, a gain of 546; round 6's $J''$ has degree 3, or 4 elements, against 7, a loss of 3. The total is 987 elements, 15,792 bytes. A four-slot merge body grows from 232 kB to about 247 kB.
+
+## 3. The hypotheses for S2'
+
+**(L) for the leaves.** The group and approval proofs meet (L) by column knowledge: the prefix includes the full committed string $f$, and the short proof's decoder finds a witness from the transcript and these columns alone ([the random-modulus page](../short-proofs/random-modulus-rows.md)). The body need not reveal the witness. (The Ligero variant of [the logged theorem](logged-pcd-quantum-bound.md) instead has a body that shows combinations of its wires, the witness included; the ledger's proofs are not of that kind.)
+
+**(N) for S2'.** Take $K=\mathbb F_{2^{128}}$ and $i^\circ=2$. The challenge is $(A,\lambda)$; the $K^k$ part is $A$ with $k=k_1k_2=29{,}952$, and $\lambda$ is the rest. The next clear part, round 3, holds $y_c=\langle A,\Omega_c\rangle$ for each slot $c$. The word $\Omega_c\in K^{k_1k_2}$ is the packed block of slot $c$'s rows; the slice for child $n$ is the child's packed bodies, and validity is the efficient predicate that the rows decode and every child record passes Check and $\varphi$. The prefix $(c,R,f,z_2,m_1,m_2,\rho_1)$ determines the rows (Theorem S2.3': the rows are fixed by $f$, $\rho_1$ and $\mathsf g$), hence the packs and $\Omega_c$. For every good pair, $\Omega_c$ is valid and $y_c=\langle A,\Omega_c\rangle$. The challenge $A$ is shared by all slots, but the prefix includes $c$, so the single word $\Omega^*(\mathrm{pre}_{i^\circ})$ is $\Omega_c$ for that slot. The read site $(z_2,c_j,n_j,c_{j-1})$ reads $y_c$ and $A$ from the cell at the node's point, and the Fourier test on $A$ recovers $\Omega_c$. The right chain reads no native value, and the left chain reads only $nv_c$, so cut slots are handled.
+
+The read site's threshold uses the grinding of round 2 and the number of triples $(c,n,c')$. The test sites' threshold uses $b_i$ and the number of slots. In the forest below we take $b$ to be the minimum of $b_i-\log_2 s_i$ over types and rounds, so $2^b\tau_0$ is the smallest test-site threshold, and we take 32 read sites at a point (a path shows at most 17 proofs, so this is conservative). With $b_0=20$ for the read site, $2^{20}\tau_0/32=2^{15}\tau_0$, which is larger than the test-site threshold $2^7\tau_0$ for supply, so the test sites dominate and using the minimum $b$ is conservative.
+
+## 4. The forest and the theorem
+
+The second-stage forest has a block proof at the top and merge proofs as nodes. A block proof is over $G'$, which is independent of $G$ ([the main page](../systems/logged-ledger-theorems.md)): $G$ gives the challenges and derives the keys, $G'$ serves the block proofs, and $G''$ the constants. The log's proofs are over $G$. The block proof's body and its head items are read by its reader (Theorem S4.3(a) of [the main page](../systems/logged-ledger-theorems.md)), which reads the log of $G'$ queries and returns the body of the top merge proof. In the quantum reduction the reader reads from the oracle, so its error is the $\kappa$ of step 1 of S9 of [the stages page](../systems/logged-ledger-theorems-stages.md),
+
+```math
+\kappa=\big(\Lambda'\sqrt{\varepsilon_{\mathrm s}}+8\sqrt{2^{13}Q^3p_0}\big)^2+(4Q+29Q^3)p_0,\qquad
+\Lambda'=2q+\sqrt{q_c+7N_g+48},
+```
+
+with $\varepsilon_{\mathrm s}=2^{-133}$, $N_g\le2^{38.42}$ and $p_0=2^{-256}$. This is $2^{-11.0}$ at $q=2^{60}$, $2^{-3.0}$ at $q=2^{64}$, $1/2$ at $2^{65.0}$ and 1 at $2^{65.5}$. The fixed-$G'$ reader bound (Se) is much smaller ($\varepsilon_{\mathrm s}EQ'+2(T+1)^2p_0\approx2^{-73}$ at $q=2^{60}$), but it is not the error of reading the block proof from the oracle, so the script uses $\kappa$ and calls it $\kappa'$. It is paid once per block proof, or once per view in the whole-ledger union bound.
+
+The top merge proof's body and heads come from this reader. A head item proves Open and Tie for the merged group: Open tests the head against the stub, and Tie tests the ports against the bundle and the on-chain names. The leaf's extracted body has ports, and its head's ports agree with them up to a collision of $h_{\mathrm{dg}}$, which the Hash term pays. The merge proofs are nodes of S2' and meet (N); the leaves are group proofs (7 rounds) or approval proofs (3 rounds) and meet (L) by column knowledge. The depth is at most 16 (Rule 5 of the design allows at most 15 ancestors; genesis has depth 15).
+
+The forest parameters are the maxima over the types on a path:
+
+| Parameter | Value | Where it comes from |
+| --- | --- | --- |
+| $r$ | 8 | four-slot merge proof (group 7, approval 3, one-slot merge 6) |
+| $\ell$ | $2^{16}$ | merge and group proofs (approval $2^{10}$) |
+| columns opened | 40 | group proof (approval 37, merge 32 or 23) |
+| $d$ | 16 | V7 and Rule 5 |
+| $\delta$ | $2^{-3}$ | slack in Theorem 1 |
+| $b$ | 7 supply, 0 theft | minimum of $b_i-\log_2 s_i$ over types and rounds |
+| $b_0$ | 20 | round-2 grinding of the four-slot merge proof (one-slot 19) |
+| read sites | 32 | conservative (a path shows at most 17 proofs) |
+| slots | folded into $\hat\varepsilon$ | see below |
+
+The error $\hat\varepsilon$ and the threshold $b$ come from the S10 table of [the stages page](../systems/logged-ledger-theorems-stages.md). For supply (a block with no approval proofs) the largest $s\,2^{-b_i}\varepsilon_i$ is the four-slot merge proof's round 7: error $2^{-114.3}$, grinding 18 bits, four slots, so $\hat\varepsilon=2^{-130.3}$. The smallest test-site threshold is round 6 of the same proof: 9 bits of grinding over four slots, so $b=9-2=7$. For theft (a block with approvals) the approval proof's round 2 has error $2^{-125.4}$ and no grinding, so $\hat\varepsilon=2^{-125.4}$, and its round 1 has no grinding, so $b=0$. Grinding the approval proof changes the balance: with 5, 6 or 7 bits in all three rounds, $\hat\varepsilon=2^{-130.3}$ and $b=5,6,7$; with 6 more bits in rounds 2 and 3 only, $\hat\varepsilon=2^{-130.3}$ but $b$ stays 0 because round 1 is ungrounded; with 7 bits in all three rounds, theft reaches the supply figures ($\hat\varepsilon=2^{-130.3}$, $b=7$).
+
+**Named leaf or whole ledger.** Theorem 1 extracts the leaf named by the efficient rule that the experiment uses. The ledger's classical safety proof (Theorem A of [the main page](../systems/logged-ledger-theorems.md)) selects all groups for supply; for theft it goes to the named bundle, or the first mined bundle that shows a nullifier of one of the entry's real inputs, and there selects the untouched approval proofs and recalls the others. This rule selects a set of leaves, not one. The logged theorem's open problem "Naming the leaf" is about naming a leaf with no witness; here the issue is different: the safety event does not name a single leaf. So the per-leaf bound below is for any efficient rule fixed in advance (for example, the first leaf on the path, or the leaf of a named slot), and the whole-block and whole-ledger figures are union bounds over all leaves or views. In those, each leaf gets slack $\delta/N$, and the block proof's reader error is paid once per block or once per view. The block union bound uses $N=2^{18}$ leaves; this is conservative, since a block proof has at most $2^{13}$ items ([the design](../systems/logged-design.md)) and so at most $2^{14}$ leaves, and the largest shape holds about 1,170 groups with approvals at $K=256$. The whole-ledger bound uses $N^*=2^{46}$ views, the cap of [the main page](../systems/logged-ledger-theorems.md) on slots, groups, approval proofs and items in all views. The $N=2^{14}$ crossings are also given below.
+
+**The long challenge.** The cell that holds $A$ is about 505 kB. It may be split into blocks $G(z,1),G(z,2),\ldots$, and the time model counts one step per block, so the size is allowed. But deriving $A$ as the answer to a single point $z$ from $G$ is an assumption: hashing $z$ first would need an indifferentiability argument, like Theorem 4 of Zhandry, which the logged theorem does not include. [The logged theorem](logged-pcd-quantum-bound.md) lists this as the open problem "The long challenge". Our $A$ is a full-rank uniform matrix, not a low-rank one, so the other open problem there ("low-rank matrix in place of $a$") does not arise.
+
+## 5. The numbers
+
+The script [second_stage.py](../../code/quantum-proofs/logged-second-stage-quantum-bound/second_stage.py) evaluates the bound; its output is [second_stage.out](../../code/quantum-proofs/logged-second-stage-quantum-bound/second_stage.out). Times in the *extractor* and *reductions* columns are in units of $T$, one run of the experiment; the *stages* columns are absolute call counts, $t_1=\text{first}\cdot T$ and $t_2=\text{second}\cdot T$, the first and second stages of the hash games in Hash. For example, at $q=2^{60}$ supply the extractor is $2^{108.80}T$, which is $2^{168.80}$ calls, and the reductions are $2^{113.28}T=2^{173.28}$; the stages are $2^{173.2}$ and $2^{169.1}$.
+
+The per-leaf bound (one named leaf, depth 16, $\delta=2^{-3}$, with $\kappa'$):
+
+| Case | $q$ | main | $\kappa'$ | digests $1/\delta$ | names $1/\delta$ | sponge $\delta$ | stages $t_1,t_2$ |
+| --- | --: | --: | --: | --: | --: | --: | --: |
+| supply | $2^{60}$ | 0.00327 | $2^{-11.0}$ | 534.2 / 537.2 | 264.9 / 267.9 | 538.1 | $2^{173.2}$, $2^{169.1}$ |
+| supply | $2^{62}$ | 0.0523 | $2^{-7.0}$ | 549.2 / 552.2 | 274.4 / 277.4 | 553.2 | $2^{178.2}$, $2^{174.4}$ |
+| supply | $2^{64}$ | 0.8366 | $2^{-3.0}$ | 573.2 / 576.2 | 285.8 / 288.8 | 577.0 | $2^{186.2}$, $2^{181.7}$ |
+| theft | $2^{60}$ | 0.0976 | $2^{-11.0}$ | 549.2 / 552.2 | 273.0 / 276.0 | 553.1 | $2^{178.2}$, $2^{174.0}$ |
+| theft | $2^{62}$ | 1.561 | $2^{-7.0}$ | 573.2 / 576.2 | 284.7 / 287.7 | 577.0 | $2^{186.2}$, $2^{181.6}$ |
+| theft | $2^{64}$ | 24.98 | $2^{-3.0}$ | 597.2 / 600.2 | 296.7 / 299.7 | 601.0 | $2^{194.2}$, $2^{189.6}$ |
+
+The *digests* column is the width (in bits) at which the digest and collision terms equal 1 and $\delta=2^{-3}$, with the sponge as the yardstick; the *names* column is the same for the name hash; the *sponge* column is the digest width at which the sponge term alone equals $\delta$. The main term reaches $1/2$ at $q=2^{63.63}$ for supply and $2^{61.18}$ for theft; with $\kappa'$, at $2^{63.53}$ and $2^{61.18}$. With $\delta=2^{-3}$ and 576/272, the whole per-leaf bound reaches $1/2$ at $2^{61.24}$ for supply and $2^{59.52}$ for theft (and 1 at $2^{61.50}$ and $2^{59.76}$), because the 272-bit names then limit. With the design's 480/255, the per-leaf bound reaches $1/2$ at $2^{50.59}$ for supply and $2^{49.09}$ for theft. Wider hashes move the per-leaf $1/2$ thresholds:
+
+| Widths (digests/names) | supply $1/2$ | supply 1 | theft $1/2$ | theft 1 |
+| --- | --: | --: | --: | --: |
+| 576/272 | $2^{61.24}$ | $2^{61.50}$ | $2^{59.52}$ | $2^{59.76}$ |
+| 576/288 | $2^{63.30}$ | $2^{63.82}$ | $2^{60.96}$ | $2^{61.56}$ |
+| 600/288 | $2^{63.30}$ | $2^{63.83}$ | $2^{60.96}$ | $2^{61.56}$ |
+| 576/320 | $2^{63.32}$ | $2^{63.87}$ | $2^{60.97}$ | $2^{61.57}$ |
+
+So 288-bit names bring the per-leaf threshold close to the main term's.
+
+The per-leaf total at $q=2^{60}$ and $2^{64}$:
+
+| Widths | supply $2^{60}$ | supply $2^{64}$ | theft $2^{60}$ | theft $2^{64}$ |
+| --- | --: | --: | --: | --: |
+| 480/255 | $3.89\times10^{16}$ | $1.99\times10^{28}$ | $1.24\times10^{21}$ | $3.24\times10^{35}$ |
+| 576/272 | 0.136 | $1.45\times10^{4}$ | 2.24 | $3.1\times10^{7}$ |
+| 576/288 | 0.129 | 1.56 | 0.223 | $4.09\times10^{6}$ |
+| 600/288 | 0.129 | 1.31 | 0.223 | 436 |
+
+The whole-block union bound ($N=2^{18}$ leaves, per-leaf slack $\delta/N$, reader error once):
+
+| Case | $q$ | main only | 576/272 | 480/255 |
+| --- | --: | --: | --: | --: |
+| supply | $2^{50}$ | 0.126 | 57 | $4.5\times10^{30}$ |
+| supply | $2^{55}$ | 0.962 | $1.94\times10^{15}$ | $1.54\times10^{44}$ |
+| supply | $2^{60}$ | 857 | $2.23\times10^{33}$ | $1.77\times10^{62}$ |
+| theft | $2^{50}$ | 0.149 | $1.45\times10^{5}$ | $1.14\times10^{34}$ |
+| theft | $2^{55}$ | 25.1 | $2.04\times10^{22}$ | $1.62\times10^{51}$ |
+| theft | $2^{60}$ | $2.56\times10^{4}$ | $2.36\times10^{40}$ | $1.87\times10^{69}$ |
+
+"Main only" includes the slack $\delta=2^{-3}$, so at $q=2^{54.42}$ supply the main term plus $\delta$ reaches $1/2$, and at $q=2^{51.97}$ theft. With 576/272 the whole-block bound reaches $1/2$ at $2^{48.79}$ supply and $2^{47.40}$ theft. With the design's cap of $N=2^{14}$ leaves, the main-only $1/2$ crossings are $2^{56.42}$ supply and $2^{53.97}$ theft, and 576/272 gives $2^{52.59}$ and $2^{51.17}$. So the conservative $N=2^{18}$ costs about 2 bits in $q$ for the main term and about 4 bits for 576/272.
+
+The whole-ledger union bound ($N^*=2^{46}$ views, per-leaf slack $\delta/N^*$, reader error once per view):
+
+| Case | main only | with $\kappa'$ per view | 576/272 |
+| --- | --: | --: | --: |
+| supply | $2^{40.42}$ | $2^{40.32}$ | $2^{21.97}$ |
+| theft | $2^{37.97}$ | $2^{37.97}$ | $2^{20.67}$ |
+
+The 576/272 whole-ledger crossing is dominated by the digest term, not the main term: the per-view slack $\delta/2^{46}$ makes the reductions much slower. At supply $q=2^{21.97}$, the extractor is $2^{144.5}T$, the first hash stage $2^{148.6}T$, the digest term $5.38\times10^{-15}$ per view and $N^*$ times it $2^{-1.4}$, while the main term times $N^*$ is negligible; the total is 0.503. At $q=2^{40.42}$ the digest term times $N^*$ is $2^{121.3}$, and the whole bound is $3.2\times10^{36}$. The whole-ledger union bound is therefore not useful at the query sizes of interest; the per-leaf and single-block bounds are the meaningful figures.
+
+**The honest work.** The time model counts the honest prover's work, because the reduction reruns it. A four-slot merge proof's honest prover does $2^{25.83}$ extra field multiplications, so a run of $T=2^{60}$ steps allows only $2^{34.2}$ merge proofs, and $T=2^{64}$ allows $2^{38.2}$. A full chain has at most $2^{31}$ block proofs ([the soundness page](../systems/logged-ledger-theorems-soundness.md)) and each block proof at most $2^{13}$ items ([the design](../systems/logged-design.md)), so at most $2^{44}$ merge proofs; at $2^{25.83}$ each, a full chain's merges cost $2^{69.8}$, more than $T=2^{60}$ or $2^{64}$. A single block has at most $2^{14}$ leaves and $2^{14}-1$ merges, which cost at most $2^{39.8}$, within $T=2^{60}$. So the per-leaf and single-block figures at $T=2^{60}$ are meaningful, but the whole-ledger figures at $q=2^{40.4}$ or $2^{22.0}$ assume less honest merge work than a full chain. This is the same kind of limit as in the first stage: there a full chain filled to capacity needs $T>2^{67}$ ([the stages page](../systems/logged-ledger-theorems-stages.md)), and a full chain without mining needs about $2^{68}$ steps. Increasing $T$ from $2^{60}$ to $2^{70}$ adds about 30 bits to the digest widths (the collision term is cubic in $T$) and about 20 bits to the name widths (square in $T$); from $2^{60}$ to $2^{68}$, about 24 and 16 bits.
+
+**Comparison with the first stage.** The first-stage table of [the stages page](../systems/logged-ledger-theorems-stages.md) reaches $1/2$ near $q=2^{63.7}$ for supply and $2^{60.7}$ for theft with the design's 480-bit digests and 255-bit names. Those are optimized values: the first-stage script [quantum_digits.py](../../code/systems/logged-ledger-theorems-stages/quantum_digits.py) searches over the free parameters of Theorem S9.6 (its $y,e,d_e,z,C,b_b,l,J,d_l,m_d$), and at $q=2^{60}$ the supply total is 0.00224, with main term 0.00186 and hash terms negligible at 512 bits in its reduction games. The second-stage figures above are a direct evaluation of Theorem 1 of [the logged theorem](logged-pcd-quantum-bound.md) with its stated choices $\tau_0=\delta/(7\Lambda^2)$, $\zeta=\delta/3$, $\zeta'=\delta/(3d)$, $\delta=1/8$, and the forest's parameters; its reductions are slower (at $q=2^{60}$ supply the first hash stage is $2^{173.2}$, against about $2^{160.6}$ for the first-stage extractor's programs), and its digest terms are evaluated at 480 bits, hence the vacuous figure at 480/255. So the comparison is not direct: with the design's widths the second-stage evaluation is far worse than the first-stage table, but optimizing the free parameters, as the first-stage script does, could lower it; this note does not do that optimization. The first-stage note's worked instance (Ligero, $\ell=2^{25}$, depth 64) also needed 576/272 to reach 0.20, so the second stage's need for wider hashes is not out of line with that instance, though it is worse than the first stage's ledger bound.
+
+## 6. What is still open
+
+- **The long challenge.** The matrix $A$ is assumed to be a single uniform answer of $G$ at the round-2 point, with the cell split into blocks. A derivation by hashing the point first would need indifferentiability, which is open in [the logged theorem](logged-pcd-quantum-bound.md).
+- **Naming the leaf.** The per-leaf bound applies to a leaf named by an efficient rule. The ledger's safety argument needs a witness for some group or for the named bundle's approval proofs, and the classical selection rule selects a set. A proof of whole-ledger safety by this route needs either an efficient rule that names a failing leaf from the accepted event (then the per-leaf figures apply directly) or the union bound, which is much weaker. "Naming the leaf" is open in [the logged theorem](logged-pcd-quantum-bound.md).
+- **One leaf, not a whole chain.** Theorem 2 of [the logged theorem](logged-pcd-quantum-bound.md), which extracts a whole accepted chain, needs nodes with efficient extractors that give a valid word meeting a predicate. S2' meets (N), not that stronger condition. The bound here is for one leaf.
+- **The modified proof.** S2' changes the round-2 challenge, the round-3 symbol and the right chain of the merge proof; it must be implemented in the circuit, the log format and the verifier. The challenge cell grows to about 505 kB, a significant log and bandwidth cost, and the body grows by about 15 kB. The verifier's work grows to $2^{15.74}$ field multiplications with four slots. The $\lambda$ count (about 1,600 elements) is an estimate from the equation layout.
+- **Ideal hashes and oracle.** The hash terms are evaluated with an ideal sponge and ideal random functions, and $G$ is held in superposition. The figures are heuristic, as in [the logged theorem](logged-pcd-quantum-bound.md).
+- **The block proof's reader.** The script uses the $\kappa$ of step 1 of S9, the error of reading the block proof from the oracle, paid once per leaf or once per view. The fixed-$G'$ reader bound (Se) is much smaller but is not the relevant error in the quantum reduction. The block proof's own parameters ($\varepsilon_{\mathrm s}=2^{-133}$, $N_g$, $p_0$) are taken from the stages page.
+- **Grinding.** The theft figures use the approval proof's ungrounded round 2 ($\hat\varepsilon=2^{-125.4}$) and round 1 ($b=0$). Grinding all three approval rounds by 7 bits lifts theft to the supply figures; grinding rounds 2 and 3 only lowers $\hat\varepsilon$ but leaves $b=0$.

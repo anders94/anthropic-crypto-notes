@@ -1,0 +1,7 @@
+# Code for the quantum bound for the second stage of the logged design
+
+These programs evaluate the bounds of [the main page](../../../notes/quantum-proofs/logged-second-stage-quantum-bound.md). They need Python only. Run each from this folder. The `.out` files hold their outputs.
+
+| Program | What it does |
+|-|-|
+| `second_stage.py` | Takes the round errors and grinding of the group, approval and merge proofs from Theorem S10, forms ε̂ and the least test-site threshold, and evaluates Theorem 1 for the forest of a block: main term, times, digest and name lengths, the block proof's reader error κ', per-leaf totals and crossings, and the union bounds over a block's leaves and a run's views. It also counts the challenge cells, the verifier's extra work and the sponge's cost |

@@ -417,6 +417,7 @@ quantum-proofs/logged-pcd-quantum-bound	.	prints	operator_checks_forks.out			10	
 quantum-proofs/logged-pcd-quantum-bound	.	prints	classical_queries.out			81	python3 classical_queries.py
 quantum-proofs/logged-pcd-quantum-bound	.	prints	fill_channel.out			42	python3 fill_channel.py
 quantum-proofs/logged-pcd-quantum-bound	.	prints	end_to_end.out			41	for k in 0 1 2 3 4 5; do python3 end_to_end.py $k; done
+quantum-proofs/logged-second-stage-quantum-bound	.	prints	second_stage.out			1	python3 second_stage.py
 quantum-proofs/one-layer-fold-quantum	.	prints	bits.out			1	python3 bits.py
 quantum-proofs/one-layer-fold-quantum	.	prints	rounds.out			3	python3 rounds.py
 quantum-proofs/one-layer-fold-quantum	.	prints	wide_runs.out			36	sh wide_runs.sh

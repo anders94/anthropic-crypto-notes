@@ -1,0 +1,79 @@
+eps hat and tb from S10 (tau0 units):
+ supply, no approvals: eps hat 2^-130.3, tb 7
+ theft, with approvals: eps hat 2^-125.4, tb 0
+ supply, approval grinding 5: eps hat 2^-130.3, tb 5
+ supply, approval grinding 6: eps hat 2^-130.3, tb 6
+ supply, approval grinding 7: eps hat 2^-130.3, tb 7
+ theft, approval rounds 2 and 3 grinding 6 more: eps hat 2^-130.3, tb 0
+
+forest: r 8, l 2^16, 40 columns opened, 32 test sites, bo 20, d 16, delta 2^-3
+supply, eps hat 2^-130.3, tb 7:
+ q 2^60: main 0.0033 nu 12.4 C 29 J 59; read 2^61.33, T1 2^65.55, extractor 2^108.80, reductions 2^113.28; Lam r l delta^-2.5 2^87.5
+ q 2^62: main 0.0523 nu 33.7 C 29 J 59; read 2^63.33, T1 2^67.55, extractor 2^111.80, reductions 2^116.29; Lam r l delta^-2.5 2^89.5
+ q 2^64: main 0.8366 nu 374.9 C 29 J 59; read 2^65.33, T1 2^69.55, extractor 2^116.80, reductions 2^122.26; Lam r l delta^-2.5 2^91.5
+theft, eps hat 2^-125.4, tb 0:
+ q 2^60: main 0.0976 nu 53.4 C 29 J 59; read 2^61.33, T1 2^68.55, extractor 2^113.80, reductions 2^118.27; Lam r l delta^-2.5 2^87.5
+ q 2^62: main 1.5612 nu 690.0 C 29 J 59; read 2^63.33, T1 2^70.55, extractor 2^118.80, reductions 2^124.25; Lam r l delta^-2.5 2^89.5
+ q 2^64: main 24.9790 nu 10875.7 C 29 J 59; read 2^65.33, T1 2^72.55, extractor 2^124.80, reductions 2^130.25; Lam r l delta^-2.5 2^91.5
+
+block proof reader error kappa' (eps_s 2^-133, N_g 2^38.42, p0 2^-256):
+ q 2^60: kappa' 2^-11.0
+ q 2^64: kappa' 2^-3.0
+ kappa' 1/2 at q 2^65.0, 1 at q 2^65.5
+
+per-leaf bound, d 16, delta 2^-3, with the block proof's reader error:
+ supply q 2^60: main 0.003268, kappa' 2^-11.0; digests 1 at 534.2, delta at 537.2; names 1 at 264.9, delta at 267.9; sponge delta at 538.1; stages 2^173.2, 2^169.1
+ supply q 2^62: main 0.05229, kappa' 2^-7.0; digests 1 at 549.2, delta at 552.2; names 1 at 274.4, delta at 277.4; sponge delta at 553.2; stages 2^178.2, 2^174.4
+ supply q 2^64: main 0.8366, kappa' 2^-3.0; digests 1 at 573.2, delta at 576.2; names 1 at 285.8, delta at 288.8; sponge delta at 577.0; stages 2^186.2, 2^181.7
+ theft q 2^60: main 0.09757, kappa' 2^-11.0; digests 1 at 549.2, delta at 552.2; names 1 at 273.0, delta at 276.0; sponge delta at 553.1; stages 2^178.2, 2^174.0
+ theft q 2^62: main 1.561, kappa' 2^-7.0; digests 1 at 573.2, delta at 576.2; names 1 at 284.7, delta at 287.7; sponge delta at 577.0; stages 2^186.2, 2^181.6
+ theft q 2^64: main 24.98, kappa' 2^-3.0; digests 1 at 597.2, delta at 600.2; names 1 at 296.7, delta at 299.7; sponge delta at 601.0; stages 2^194.2, 2^189.6
+ thresholds in q:
+ supply: main 1/2 at 2^63.63, 1 at 2^64.13; main+kappa' 1/2 at 2^63.53, 1 at 2^64.03; with delta 2^-3: 576/272 at 2^61.24 (1/2), 2^61.50 (1); 480/255 at 2^50.59 (1/2)
+ theft: main 1/2 at 2^61.18, 1 at 2^61.68; main+kappa' 1/2 at 2^61.18, 1 at 2^61.68; with delta 2^-3: 576/272 at 2^59.52 (1/2), 2^59.76 (1); 480/255 at 2^49.09 (1/2)
+
+per-leaf total at q = 2^60 and 2^64, delta 2^-3, for width pairs (digests, names):
+ supply q 2^60, 480/255: 3.89e+16
+ supply q 2^60, 576/272: 0.136
+ supply q 2^60, 576/288: 0.129
+ supply q 2^60, 600/288: 0.129
+ supply q 2^64, 480/255: 1.99e+28
+ supply q 2^64, 576/272: 1.45e+04
+ supply q 2^64, 576/288: 1.56
+ supply q 2^64, 600/288: 1.31
+ theft q 2^60, 480/255: 1.24e+21
+ theft q 2^60, 576/272: 2.24
+ theft q 2^60, 576/288: 0.223
+ theft q 2^60, 600/288: 0.223
+ theft q 2^64, 480/255: 3.24e+35
+ theft q 2^64, 576/272: 3.1e+07
+ theft q 2^64, 576/288: 4.09e+06
+ theft q 2^64, 600/288: 436
+
+whole block: leaves 2^18, per-leaf slack delta/2^18, reader error once:
+ supply q 2^50: main only 0.126, 576/272 57, 480/255 4.5e+30
+ supply q 2^55: main only 0.962, 576/272 1.94e+15, 480/255 1.54e+44
+ supply q 2^60: main only 857, 576/272 2.23e+33, 480/255 1.77e+62
+ supply: main only 1/2 at 2^54.42; 576/272 1/2 at 2^48.79
+ theft q 2^50: main only 0.149, 576/272 1.45e+05, 480/255 1.14e+34
+ theft q 2^55: main only 25.1, 576/272 2.04e+22, 480/255 1.62e+51
+ theft q 2^60: main only 2.56e+04, 576/272 2.36e+40, 480/255 1.87e+69
+ theft: main only 1/2 at 2^51.97; 576/272 1/2 at 2^47.40
+
+whole ledger: N* 2^46 views, per-leaf slack delta/2^46, reader error once per view:
+ supply: main only 1/2 at 2^40.42; with kappa' per view 1/2 at 2^40.32; 576/272 1/2 at 2^21.97
+ theft: main only 1/2 at 2^37.97; with kappa' per view 1/2 at 2^37.97; 576/272 1/2 at 2^20.67
+
+challenge cell: A is a k1 x k2 matrix shared by all slots, plus lambda; k1 64, k2 13j, 16 bytes per element:
+ j 36: k2 468, |Pi2| 147, |Pi'| 36; A 29952 + lambda 1,584 = 31536 elements, 504576 bytes, 2^21.94 bits
+ j 35: k2 455, |Pi2| 143, |Pi'| 35; A 29120 + lambda 1,584 = 30704 elements, 491264 bytes, 2^21.91 bits
+ j 31: k2 403, |Pi2| 127, |Pi'| 31; A 25792 + lambda 1,584 = 27376 elements, 438016 bytes, 2^21.74 bits
+
+verifier work in field multiplications (four-slot j 36, one-slot j 36):
+ 4 slots: A and W^* 31656, right chain 9942, left chain 12748, S hat 244; total 54590 = 2^15.74
+ 1 slot: A and W^* 31656, right chain 3708, left chain 3187, S hat 244; total 38795 = 2^15.24
+ sponge on the challenge cell: 3710 permutations, 2^11.86; Check 1,965 calls 2^10.94
+ AND gates: 2^14.0 per GF(2^128) product, 2^15.2 per Keccak permutation; cell 2^27.09, Check 2^26.17
+ merge proofs in a run of T steps: T/2^15.7 by the verifier's multiplications, T/2^25.8 by the honest prover's extra work, T/2^11.9 by the sponge; 44.3, 34.2, 48.1 at T 2^60; 48.3, 38.2, 52.1 at T 2^64
+ honest prover, 4 slots: one slot 2^23.83 multiplications, all slots 2^25.83
+ honest prover, 1 slot: one slot 2^23.83 multiplications, all slots 2^23.83

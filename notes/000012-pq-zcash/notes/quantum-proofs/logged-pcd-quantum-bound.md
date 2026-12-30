@@ -58,7 +58,7 @@ The challenge $a$ is as long as the word, and a node's commitment must decode to
 
 Section 10 [evaluates the bound](../../code/quantum-proofs/logged-pcd-quantum-bound/bound_digits.py) for that instance. For $q=2^{60}$ and $\hat{\varepsilon}=2^{-127}$, the main term is 0.032. With $\delta=1/8$, the extractor takes time $2^{117.5}T$ at depth 1, and $2^{117.9}T$ at depth 1,024. The reductions are slower still, and the hash has to withstand them. At depth 64 and $T=q$, with a random function as a yardstick for the hash, our bound is vacuous for digests shorter than 570 bits. With a sponge on a random permutation as the yardstick, digests and capacity of 576 bits, and names of 272 bits from a random function, it is 0.20. The bound for a whole chain (Theorem 2) is vacuous for digests shorter than 628 bits.
 
-Against classical attackers, [a different node](../recursion/merging-cutting-proofs.md) also gives extraction at any depth.
+Against classical attackers, [a different node](../recursion/merging-cutting-proofs.md) also gives extraction at any depth. [A later page](logged-second-stage-quantum-bound.md) modifies that node to meet (N) and applies Theorem 1 to the logged design's second stage, for one named leaf.
 
 ## 2. Model
 
@@ -566,7 +566,7 @@ The three lemmas here are proved in Sections 2 to 4 of [the supplement](logged-p
 
 Let the hashes have $w$-bit digests and circuits of at most $\gamma(L'+w)$ AND gates on $L'$ bits, and let there be at most $\ell/8$ ports and $w\log_2\ell\le\kappa\ell/8$. If $\ell$ is a power of two with $c(1+\gamma)\kappa k_2\le\ell\le|K|$, for a constant $c$ that depends only on the numbers of slots and of children in a slot, then for some $k_1\le\ell/8$ a node can check bodies of its own size. An efficient Acc tests (A1) to (A5), and honest provers then pass it at every depth.
 
-A node has room for its children because the native values carry the wiring, so Check grows as the square root of the circuit. But the instance is impractical. With two children, a Keccak sponge and round errors of $2^{-128}$ after grinding, [a body takes 2.4 GB](../../code/quantum-proofs/logged-pcd-quantum-bound/ligero_sizes.py), and the verifier's work for one entry of the log exceeds the circuit's $2^{40.5}$ wires. An IOP of FRI type, with later strings and a challenge that selects one word from the list of decodings, should give short bodies. Proving (N) for one is an open problem. The node of [our classical construction](../recursion/merging-cutting-proofs.md) is not an instance: it takes the inner product with a matrix of rank one, and each of its queries quotes part of the previous answer.
+A node has room for its children because the native values carry the wiring, so Check grows as the square root of the circuit. But the instance is impractical. With two children, a Keccak sponge and round errors of $2^{-128}$ after grinding, [a body takes 2.4 GB](../../code/quantum-proofs/logged-pcd-quantum-bound/ligero_sizes.py), and the verifier's work for one entry of the log exceeds the circuit's $2^{40.5}$ wires. An IOP of FRI type, with later strings and a challenge that selects one word from the list of decodings, should give short bodies. Proving (N) for one is an open problem. The node of [our classical construction](../recursion/merging-cutting-proofs.md) is not an instance: it takes the inner product with a matrix of rank one, and each of its queries quotes part of the previous answer. [A later page](logged-second-stage-quantum-bound.md) modifies it to log a full matrix instead and applies Theorem 1 to the logged design's second stage.
 
 Many of the experiment's queries, such as the verifier's, are classical. Such a query leaves its address behind, so we can rewind straight to it, and it costs linearly rather than quadratically.
 
@@ -641,7 +641,7 @@ With $\hat{\varepsilon}=2^{-127}$, the main term reaches 1 at $q=2^{62.5}$, shor
 
 **Ports.** Theorem 1 returns the leaf's ports, but does not tie them to anything higher in the tree. The exception is an efficient invariant that is fixed in advance and passed to all the records, since Dn can test it.
 
-**The long challenge.** The cell that holds $a$ may consist of blocks $G(z,1),G(z,2),\ldots$. Hashing $z$ first would need an indifferentiability argument, like Theorem 4 of [Zhandry](https://eprint.iacr.org/2018/276), which our theorems do not include. Nor do they cover a low-rank matrix in place of $a$.
+**The long challenge.** The cell that holds $a$ may consist of blocks $G(z,1),G(z,2),\ldots$. Hashing $z$ first would need an indifferentiability argument, like Theorem 4 of [Zhandry](https://eprint.iacr.org/2018/276), which our theorems do not include. Nor do they cover a low-rank matrix in place of $a$. [The second-stage bound](logged-second-stage-quantum-bound.md) assumes the long challenge and uses a full-rank matrix.
 
 **Tightness.** We conjecture that the main term is tight up to a constant when bad challenges can be recognized, because the success probability of Grover search also grows as $q^2$. [Don, Fehr and Majenz](https://eprint.iacr.org/2020/282) show in this way that the loss of order $q^2$ in the Fiat–Shamir transformation of a three-move proof is optimal, up to a small constant factor. Whether the factor $d+1$ on the hash terms, or the factor $\ell$ in the time, is needed is open.
 
