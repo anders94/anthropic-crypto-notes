@@ -92,21 +92,21 @@ whole block 1/2 crossings:
  theft main only N 2^18: optimized (no delta) 2^52.18, stated (with delta) 2^51.97
  theft main only N 2^14: optimized (no delta) 2^54.18, stated (with delta) 2^53.97
 
-whole ledger, N* = 2^46 views (optimized, no extra delta; N times (E_opt plus kappa')):
+whole ledger, min(N*, T) views (N* = 2^46; T bounds the items in the output; optimized, no extra delta; N times (E_opt plus kappa')):
  1/2 crossings:
- supply 576/272: optimized 2^23.73, stated 2^21.97
- theft 576/272: optimized 2^22.44, stated 2^20.67
- supply main only: optimized (no delta) 2^40.63, stated (with delta) 2^40.42
- supply with kappa' per view: optimized (no delta) 2^40.53, stated (with delta) 2^40.32
- theft main only: optimized (no delta) 2^38.18, stated (with delta) 2^37.97
- theft with kappa' per view: optimized (no delta) 2^38.18, stated (with delta) 2^37.97
+ supply 576/272: optimized 2^34.60, stated 2^33.79
+ theft 576/272: optimized 2^33.92, stated 2^33.00
+ supply main only: optimized (no delta) 2^42.42, stated (with delta) 2^42.28
+ supply with kappa' per view: optimized (no delta) 2^42.35, stated (with delta) 2^42.21
+ theft main only: optimized (no delta) 2^40.79, stated (with delta) 2^40.65
+ theft with kappa' per view: optimized (no delta) 2^40.78, stated (with delta) 2^40.65
 
 whole ledger breakdown at the optimized 576/272 1/2 crossings:
- supply q 2^23.73: tau0 2^-99.12, C 142, zeta' 2^-52.25; extractor 2^146.23 T, first stage 2^146.23 T, second stage 2^140.67 T
-  per view: additive 5.5111e-15 (main 4.7596e-25), digests 1.5646e-15, names 4.2538e-33; N* times: additive 0.38781, digests 0.1101, names 2.9934e-19, block 5.5979e-12, total 0.49791
- theft q 2^22.44: tau0 2^-96.50, C 148, zeta' 2^-52.25; extractor 2^147.51 T, first stage 2^147.51 T, second stage 2^141.95 T
-  per view: additive 5.5603e-15 (main 2.3766e-24), digests 1.5342e-15, names 4.1985e-33; N* times: additive 0.39127, digests 0.10796, names 2.9545e-19, block 1.0895e-12, total 0.49923
+ supply q 2^34.60: tau0 2^-109.75, C 115, zeta' 2^-40.56; extractor 2^139.14 T, first stage 2^139.14 T, second stage 2^133.90 T
+  per view: additive 1.5681e-11 (main 1.675e-18), digests 3.4786e-12, names 2.1276e-23; N times: additive 0.4093, digests 0.090798, names 5.5535e-13, block 6.5329e-09, total 0.5001
+ theft q 2^33.92: tau0 2^-108.06, C 120, zeta' 2^-39.62; extractor 2^139.93 T, first stage 2^139.93 T, second stage 2^134.75 T
+  per view: additive 2.6503e-11 (main 1.9428e-17), digests 4.2427e-12, names 1.0202e-22; N times: additive 0.43115, digests 0.069022, names 1.6597e-12, block 1.5818e-09, total 0.50018
 
 whole ledger 576/272 at the optimized main-only 1/2 crossings:
- supply q 2^40.63: tau0 2^-116.12, C 101, zeta' 2^-33.81; per view additive 1.3941e-09 (main 7.1185e-15), digests 1.7923e-10, names 7.0529e-18; N* times: main 0.50092, additive 98098, digests 12612, block 0.074843, total 1.1071e+05
- theft q 2^38.18: tau0 2^-111.38, C 108, zeta' 2^-35.75; per view additive 5.3205e-10 (main 7.1185e-15), digests 1.627e-10, names 3.6839e-19; N* times: main 0.50092, additive 37439, digests 11449, block 0.0025067, total 48888
+ supply q 2^42.42: tau0 2^-116.69, C 93, zeta' 2^-32.81; per view additive 4.4221e-09 (main 8.5024e-14), digests 1.4276e-09, names 1.1972e-16; N times: main 0.5, additive 26005, digests 8395.1, block 0.074705, total 34400
+ theft q 2^40.79: tau0 2^-114.06, C 101, zeta' 2^-32.81; per view additive 3.623e-09 (main 2.6377e-13), digests 8.9199e-10, names 8.7521e-17; N times: main 0.5, additive 6867.7, digests 1690.8, block 0.0025021, total 8558.6

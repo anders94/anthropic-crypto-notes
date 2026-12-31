@@ -253,15 +253,19 @@ if __name__ == "__main__":
             )
         )
 
-    print("\nwhole ledger: N* 2^46 views, per-leaf slack delta/2^46, reader error once per view:")
+    print("\nwhole ledger: min(N*, T) views (N* 2^46; T bounds the items in the output), per-leaf slack delta/N, reader error once per view:")
     for name, le, b in (("supply", 130.3, 7), ("theft", 125.4, 0)):
+        def wl(lq, w, wn, kappa):
+            N = min(2.0**46, 2.0**lq)
+            return whole(lq, le, b, N, w, wn) + ((N - 1) * block(lq) if kappa else 0)
+
         print(
             " %s: main only 1/2 at 2^%.2f; with kappa' per view 1/2 at 2^%.2f; 576/272 1/2 at 2^%.2f"
             % (
                 name,
-                crossing(lambda lq: whole(lq, le, b, 2.0**46, 1000, 1000), 0.5),
-                crossing(lambda lq: whole(lq, le, b, 2.0**46, 1000, 1000) + (2.0**46 - 1) * block(lq), 0.5),
-                crossing(lambda lq: whole(lq, le, b, 2.0**46, 576, 272), 0.5),
+                crossing(lambda lq: wl(lq, 1000, 1000, False), 0.5),
+                crossing(lambda lq: wl(lq, 1000, 1000, True), 0.5),
+                crossing(lambda lq: wl(lq, 576, 272, True), 0.5),
             )
         )
 

@@ -60,9 +60,9 @@ whole block: leaves 2^18, per-leaf slack delta/2^18, reader error once:
  theft q 2^60: main only 2.56e+04, 576/272 2.36e+40, 480/255 1.87e+69
  theft: main only 1/2 at 2^51.97; 576/272 1/2 at 2^47.40
 
-whole ledger: N* 2^46 views, per-leaf slack delta/2^46, reader error once per view:
- supply: main only 1/2 at 2^40.42; with kappa' per view 1/2 at 2^40.32; 576/272 1/2 at 2^21.97
- theft: main only 1/2 at 2^37.97; with kappa' per view 1/2 at 2^37.97; 576/272 1/2 at 2^20.67
+whole ledger: min(N*, T) views (N* 2^46; T bounds the items in the output), per-leaf slack delta/N, reader error once per view:
+ supply: main only 1/2 at 2^42.28; with kappa' per view 1/2 at 2^42.21; 576/272 1/2 at 2^33.79
+ theft: main only 1/2 at 2^40.65; with kappa' per view 1/2 at 2^40.65; 576/272 1/2 at 2^33.00
 
 challenge cell: A is a k1 x k2 matrix shared by all slots, plus lambda; k1 64, k2 13j, 16 bytes per element:
  j 36: k2 468, |Pi2| 147, |Pi'| 36; A 29952 + lambda 1,584 = 31536 elements, 504576 bytes, 2^21.94 bits

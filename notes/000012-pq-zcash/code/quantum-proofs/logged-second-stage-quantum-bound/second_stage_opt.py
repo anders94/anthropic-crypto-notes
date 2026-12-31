@@ -265,10 +265,13 @@ def cross_wb_main(a):
 
 
 def cross_wl(a):
-    name, w, wn, N, conv = a
+    name, w, wn, Nstar, conv = a
     le, b = CASE[name]
 
     def f(lq):
+        # T bounds the main line together with one decoding; each item takes at least
+        # one step to decode, so the list of views holds at most T items; the cap is N*.
+        N = min(Nstar, 2.0 ** lq)
         if conv == "stated":
             return S.whole(lq, le, b, N, w, wn) + (N - 1) * S.block(lq)
         return N * (opt(lq, le, b, w, wn)[0] + S.block(lq))
@@ -286,11 +289,12 @@ def cross_wl(a):
 
 
 def cross_wl_main(a):
-    name, N, with_kappa, with_delta = a
+    name, Nstar, with_kappa, with_delta = a
     le, b = CASE[name]
 
     def f(lq):
         T = 2.0 ** lq
+        N = min(Nstar, T)
         Lam2 = (2 * T + sqrt(R * (D + 1))) ** 2
         v = N * 1.03 * Lam2 * 2.0 ** -le + (N * S.block(lq) if with_kappa else S.block(lq))
         return v + (DELTA if with_delta else 0)
@@ -433,7 +437,7 @@ if __name__ == "__main__":
                 )
             )
 
-    print("\nwhole ledger, N* = 2^46 views (optimized, no extra delta; N times (E_opt plus kappa')):")
+    print("\nwhole ledger, min(N*, T) views (N* = 2^46; T bounds the items in the output; optimized, no extra delta; N times (E_opt plus kappa')):")
     print(" 1/2 crossings:")
     tasks = [(name, 576, 272, 2.0 ** 46, conv) for name, le, b in CASES for conv in ("opt", "stated")]
     wlres = dict(((a, q) for a, q in pool.map(cross_wl, tasks)))
@@ -458,12 +462,12 @@ if __name__ == "__main__":
             )
 
     print("\nwhole ledger breakdown at the optimized 576/272 1/2 crossings:")
-    for name, lq in (("supply", 23.73), ("theft", 22.44)):
-        le, b = CASE[name]
+    for name, le, b in CASES:
+        lq = wlres[(name, 576, 272, 2.0 ** 46, "opt")]
         v, p = opt(lq, le, b, 576, 272)
         r = parts(lq, le, b, 576, 272, p[0], p[1], p[2])
-        N = 2.0 ** 46
         T = 2.0 ** lq
+        N = min(2.0 ** 46, T)
         main = 1.03 * (2 * T + sqrt(R * (D + 1))) ** 2 * 2.0 ** -le
         blk = S.block(lq)
         print(
@@ -476,7 +480,7 @@ if __name__ == "__main__":
         )
         print(
             "  per view: additive %.5g (main %.5g), digests %.5g, names %.5g; "
-            "N* times: additive %.5g, digests %.5g, names %.5g, block %.5g, total %.5g"
+            "N times: additive %.5g, digests %.5g, names %.5g, block %.5g, total %.5g"
             % (
                 r["add"], main, r["hd"], r["hn"],
                 N * r["add"], N * r["hd"], N * r["hn"], N * blk, N * (v + blk),
@@ -484,17 +488,17 @@ if __name__ == "__main__":
         )
 
     print("\nwhole ledger 576/272 at the optimized main-only 1/2 crossings:")
-    for name, lq in (("supply", 40.63), ("theft", 38.18)):
-        le, b = CASE[name]
+    for name, le, b in CASES:
+        lq = wlmain[(name, 2.0 ** 46, False, False)]
         v, p = opt(lq, le, b, 576, 272)
         r = parts(lq, le, b, 576, 272, p[0], p[1], p[2])
-        N = 2.0 ** 46
         T = 2.0 ** lq
+        N = min(2.0 ** 46, T)
         main = 1.03 * (2 * T + sqrt(R * (D + 1))) ** 2 * 2.0 ** -le
         blk = S.block(lq)
         print(
             " %s q 2^%.2f: tau0 2^%.2f, C %d, zeta' 2^%.2f; per view additive %.5g (main %.5g), "
-            "digests %.5g, names %.5g; N* times: main %.5g, additive %.5g, digests %.5g, block %.5g, total %.5g"
+            "digests %.5g, names %.5g; N times: main %.5g, additive %.5g, digests %.5g, block %.5g, total %.5g"
             % (
                 name, lq, log2(p[0]), p[1], log2(p[2]),
                 r["add"], main, r["hd"], r["hn"],
