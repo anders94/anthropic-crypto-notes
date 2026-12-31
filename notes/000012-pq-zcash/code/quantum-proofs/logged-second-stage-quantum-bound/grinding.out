@@ -1,0 +1,62 @@
+approval proof grinding: S10 round errors 2^-133.2, 2^-125.4, 2^-125.8 and no grinding in the design
+the four-slot merge proof caps eps_hat at 2^-130.3 (round 7) and b at 7 (round 6)
+eps_hat and b from eps_hat() and tb() over the block's types; cost 2^g1 + 2^g2 + 2^g3 oracle calls
+per approval proof, at the benchmark's 25.9 ns a call (grinding/grind.out)
+
+scenario                     g        eps_hat    b   expected calls   expected time
+ supply, no approval          -        2^-130.3    7               -   -
+ theft, no grinding           0,0,0    2^-125.4    0               3   77.7 ns
+ round 1 only, 7 bits         7,0,0    2^-125.4    0             130   3.37 us
+ round 3 only, 7 bits         0,0,7    2^-125.4    0             130   3.37 us
+ rounds 1 and 2, 7 bits       7,7,0    2^-125.8    0             257   6.66 us
+ rounds 2 and 3, 5 bits       0,5,5    2^-130.3    0              65   1.68 us
+ rounds 2 and 3, 7 bits       0,7,7    2^-130.3    0             257   6.66 us
+ all three, 4 bits            4,4,4    2^-129.4    4              48   1.24 us
+ all three, 5 bits            5,5,5    2^-130.3    5              96   2.49 us
+ all three, 6 bits            6,6,6    2^-130.3    6             192   4.97 us
+ all three, 7 bits            7,7,7    2^-130.3    7             384   9.95 us
+ all three, 8 bits            8,8,8    2^-130.3    7             768   19.9 us
+
+optimized per-leaf totals at q = 2^60 and 2^62, 576/272 (with kappa'):
+ supply, no approval          q 2^60 0.040484, q 2^62 0.61717
+ theft, no grinding           q 2^60 0.4308, q 2^62 6.8549
+ round 1 only, 7 bits         q 2^60 0.4308, q 2^62 6.8549
+ round 3 only, 7 bits         q 2^60 0.4308, q 2^62 6.8549
+ rounds 1 and 2, 7 bits       q 2^60 0.39222, q 2^62 6.2389
+ rounds 2 and 3, 5 bits       q 2^60 0.25772, q 2^62 4.0885
+ rounds 2 and 3, 7 bits       q 2^60 0.25772, q 2^62 4.0885
+ all three, 4 bits            q 2^60 0.085234, q 2^62 1.3319
+ all three, 5 bits            q 2^60 0.061907, q 2^62 0.95727
+ all three, 6 bits            q 2^60 0.049354, q 2^62 0.75857
+ all three, 7 bits            q 2^60 0.040484, q 2^62 0.61717
+ all three, 8 bits            q 2^60 0.040484, q 2^62 0.61717
+
+optimized per-leaf 1/2 crossings (with kappa'):
+ scenario                     576/272   576/288   480/255
+ supply, no approval          2^61.84  2^63.39  2^52.46
+ theft, no grinding           2^60.11  2^61.09  2^50.96
+ round 1 only, 7 bits         2^60.11  2^61.09  2^50.96
+ round 3 only, 7 bits         2^60.11  2^61.09  2^50.96
+ rounds 1 and 2, 7 bits       2^60.18  2^61.28  2^50.96
+ rounds 2 and 3, 5 bits       2^60.48  2^63.15  2^50.96
+ rounds 2 and 3, 7 bits       2^60.48  2^63.15  2^50.96
+ all three, 4 bits            2^61.29  2^62.97  2^51.88
+ all three, 5 bits            2^61.53  2^63.36  2^52.11
+ all three, 6 bits            2^61.69  2^63.38  2^52.28
+ all three, 7 bits            2^61.84  2^63.39  2^52.46
+ all three, 8 bits            2^61.84  2^63.39  2^52.46
+
+breakdown at q = 2^60, 576/272 (with kappa'):
+ scenario                     total      additive   digests    names      tau0       C   zeta'
+ supply, no approval          0.040484   0.023972   0.00010118   0.015923   2^-128.69  36   2^-16.31
+ theft, no grinding           0.4308   0.29716   0.00015335   0.133   2^-125.38  36   2^-15.00
+ round 1 only, 7 bits         0.4308   0.29716   0.00015335   0.133   2^-125.38  36   2^-15.00
+ round 3 only, 7 bits         0.4308   0.29716   0.00015335   0.133   2^-125.38  36   2^-15.00
+ rounds 1 and 2, 7 bits       0.39222   0.25701   0.00017799   0.13454   2^-125.50  36   2^-15.12
+ rounds 2 and 3, 5 bits       0.25772   0.13317   3.5334e-05   0.12403   2^-126.00  36   2^-14.69
+ rounds 2 and 3, 7 bits       0.25772   0.13317   3.5334e-05   0.12403   2^-126.00  36   2^-14.69
+ all three, 4 bits            0.085234   0.048732   3.8952e-05   0.035975   2^-127.62  36   2^-15.44
+ all three, 5 bits            0.061907   0.036331   2.5639e-05   0.025062   2^-128.00  36   2^-15.50
+ all three, 6 bits            0.049354   0.027744   0.00016281   0.020959   2^-128.44  36   2^-16.38
+ all three, 7 bits            0.040484   0.023972   0.00010118   0.015923   2^-128.69  36   2^-16.31
+ all three, 8 bits            0.040484   0.023972   0.00010118   0.015923   2^-128.69  36   2^-16.31
