@@ -1,0 +1,112 @@
+exact Theorem 1 bound at the stated choices, against second_stage.leaf_total, q = 2^60:
+ supply 576/272: leaf_total 0.136098, exact 0.1350268, leaf_total minus exact 0.0010712
+ supply 480/255: leaf_total 3.8928926e+16, exact 3.8928926e+16, leaf_total minus exact 0
+ theft 576/272: leaf_total 2.2383201, exact 2.2372489, leaf_total minus exact 0.0010712
+ theft 480/255: leaf_total 1.2371625e+21, exact 1.2371625e+21, leaf_total minus exact 0
+
+optimized per-leaf bound (with the block proof's reader error kappa'):
+ supply q 2^60 480/255: total 101.419 (stated 3.89289e+16); tau0 2^-117.50, C 3, zeta' 2^0.00; additive 70.366, digests 30.642, names 0.4105; stages 2^156.6, 2^153.8
+ supply q 2^60 576/272: total 0.0404845 (stated 0.136098); tau0 2^-128.69, C 36, zeta' 2^-16.31; additive 0.023972, digests 0.00010118, names 0.015923; stages 2^182.3, 2^178.0
+ supply q 2^60 576/288: total 0.00692979 (stated 0.128756); tau0 2^-132.25, C 48, zeta' 2^-14.00; additive 0.0060134, digests 0.0004183, names 9.8084e-06; stages 2^183.0, 2^178.8
+ supply q 2^60 600/288: total 0.00444241 (stated 0.128756); tau0 2^-134.44, C 52, zeta' 2^-17.00; additive 0.0037742, digests 1.3025e-05, names 0.00016689; stages 2^189.3, 2^184.9
+ supply q 2^62 480/255: total 2040.68 (stated 1.35043e+21); tau0 2^-116.81, C 1, zeta' 2^0.00; additive 1230.2, digests 806.88, names 3.6332; stages 2^158.1, 2^155.3
+ supply q 2^62 576/272: total 0.617175 (stated 5.29071); tau0 2^-128.81, C 25, zeta' 2^-14.44; additive 0.35833, digests 7.2362e-05, names 0.25096; stages 2^182.1, 2^178.0
+ supply q 2^62 576/288: total 0.0801734 (stated 0.185179); tau0 2^-133.94, C 42, zeta' 2^-10.88; additive 0.069834, digests 0.0012575, names 0.0012689; stages 2^183.5, 2^179.6
+ supply q 2^62 600/288: total 0.0689048 (stated 0.185179); tau0 2^-134.50, C 42, zeta' 2^-16.00; additive 0.058329, digests 8.5149e-05, names 0.0026785; stages 2^190.2, 2^185.9
+ supply q 2^64 480/255: total 56001.4 (stated 1.99022e+28); tau0 2^-116.00, C 1, zeta' 2^0.00; additive 33781, digests 22187, names 33.099; stages 2^159.7, 2^156.9
+ supply q 2^64 576/272: total 9.33709 (stated 14522.6); tau0 2^-128.88, C 15, zeta' 2^-13.50; additive 5.5448, digests 0.00042512, names 3.6669; stages 2^183.0, 2^178.9
+ supply q 2^64 576/288: total 1.1295 (stated 1.5594); tau0 2^-134.25, C 32, zeta' 2^-9.69; additive 0.96711, digests 0.0094673, names 0.027926; stages 2^184.5, 2^180.7
+ supply q 2^64 600/288: total 1.09384 (stated 1.3082); tau0 2^-134.56, C 32, zeta' 2^-14.06; additive 0.9264, digests 5.7813e-05, names 0.042382; stages 2^190.0, 2^185.9
+ theft q 2^60 480/255: total 1239.91 (stated 1.23716e+21); tau0 2^-113.56, C 1, zeta' 2^0.00; additive 743.28, digests 494.01, names 2.6199; stages 2^157.9, 2^155.1
+ theft q 2^60 576/272: total 0.430801 (stated 2.23832); tau0 2^-125.38, C 36, zeta' 2^-15.00; additive 0.29716, digests 0.00015335, names 0.133; stages 2^182.5, 2^178.3
+ theft q 2^60 576/288: total 0.116298 (stated 0.223093); tau0 2^-129.69, C 51, zeta' 2^-11.25; additive 0.11455, digests 0.00089208, names 0.00036361; stages 2^183.4, 2^179.4
+ theft q 2^60 600/288: total 0.104668 (stated 0.223093); tau0 2^-130.94, C 51, zeta' 2^-15.75; additive 0.10209, digests 0.00011035, names 0.0019785; stages 2^190.3, 2^186.0
+ theft q 2^62 480/255: total 33706.7 (stated 1.93926e+28); tau0 2^-112.75, C 1, zeta' 2^0.00; additive 20099, digests 13584, names 23.866; stages 2^159.5, 2^156.7
+ theft q 2^62 576/272: total 6.85494 (stated 6663.54); tau0 2^-125.44, C 25, zeta' 2^-14.06; additive 4.6165, digests 0.001099, names 2.2295; stages 2^183.4, 2^179.4
+ theft q 2^62 576/288: total 1.70987 (stated 2.04042); tau0 2^-130.62, C 40, zeta' 2^-9.50; additive 1.6683, digests 0.013323, names 0.02042; stages 2^184.7, 2^180.9
+ theft q 2^62 600/288: total 1.66887 (stated 1.79565); tau0 2^-131.00, C 41, zeta' 2^-13.81; additive 1.6269, digests 8.4716e-05, names 0.034103; stages 2^190.2, 2^186.1
+ theft q 2^64 480/255: total 937714 (stated 3.23964e+35); tau0 2^-111.94, C 1, zeta' 2^0.00; additive 5.6398e+05, digests 3.7352e+05, names 217.42; stages 2^161.1, 2^158.3
+ theft q 2^64 576/272: total 109.069 (stated 3.09672e+07); tau0 2^-125.44, C 15, zeta' 2^-12.19; additive 73.873, digests 0.00077623, names 35.071; stages 2^183.3, 2^179.3
+ theft q 2^64 576/288: total 26.7937 (stated 4.08944e+06); tau0 2^-131.00, C 30, zeta' 2^-7.31; additive 26.119, digests 0.011701, names 0.53815; stages 2^184.7, 2^181.0
+ theft q 2^64 600/288: total 26.6778 (stated 435.6); tau0 2^-131.00, C 30, zeta' 2^-12.88; additive 26.014, digests 0.00056177, names 0.53815; stages 2^191.1, 2^187.0
+
+optimized per-leaf 1/2 and 1 crossings:
+ supply 480/255 target 0.5: optimized 2^52.46, stated 2^50.59
+ supply 480/255 target 1: optimized 2^53.48, stated 2^50.79
+ supply 576/272 target 0.5: optimized 2^61.84, stated 2^61.24
+ supply 576/272 target 1: optimized 2^62.35, stated 2^61.50
+ supply 576/288 target 0.5: optimized 2^63.39, stated 2^63.30
+ supply 576/288 target 1: optimized 2^63.91, stated 2^63.82
+ supply 600/288 target 0.5: optimized 2^63.43, stated 2^63.30
+ supply 600/288 target 1: optimized 2^63.94, stated 2^63.83
+ supply 576/320 target 0.5: optimized 2^63.42, stated 2^63.32
+ supply 576/320 target 1: optimized 2^63.95, stated 2^63.87
+ theft 480/255 target 0.5: optimized 2^50.96, stated 2^49.09
+ theft 480/255 target 1: optimized 2^52.03, stated 2^49.29
+ theft 576/272 target 0.5: optimized 2^60.11, stated 2^59.52
+ theft 576/272 target 1: optimized 2^60.61, stated 2^59.76
+ theft 576/288 target 0.5: optimized 2^61.09, stated 2^60.96
+ theft 576/288 target 1: optimized 2^61.61, stated 2^61.56
+ theft 600/288 target 0.5: optimized 2^61.13, stated 2^60.96
+ theft 600/288 target 1: optimized 2^61.63, stated 2^61.56
+ theft 576/320 target 0.5: optimized 2^61.10, stated 2^60.97
+ theft 576/320 target 1: optimized 2^61.62, stated 2^61.57
+
+main terms at q = 2^60 and 2^64:
+ supply: q 2^60 0.003268, q 2^64 0.83662
+ theft: q 2^60 0.097574, q 2^64 24.979
+
+widths for an optimized per-leaf total of 0.20:
+ supply q 2^60, names 272: digests 533.7
+ supply q 2^60, names 288: digests 533.4
+ supply q 2^60, names 320: digests 533.4
+ supply q 2^64, names 272: none
+ supply q 2^64, names 288: none
+ supply q 2^64, names 320: none
+ theft q 2^60, names 272: none
+ theft q 2^60, names 288: digests 555.2
+ theft q 2^60, names 320: digests 555.2
+ theft q 2^64, names 272: none
+ theft q 2^64, names 288: none
+ theft q 2^64, names 320: none
+
+whole block, N = 2^18 leaves (optimized, no extra delta; N times E_opt plus kappa'):
+ supply q 2^50: main only 0.000817, 576/272 0.3395, 480/255 2.383e+04
+ supply q 2^55: main only 0.8366, 576/272 18.97, 480/255 6.651e+05
+ supply q 2^60: main only 856.7, 576/272 1.048e+04, 480/255 2.659e+07
+ theft q 2^50: main only 0.02439, 576/272 0.9683, 480/255 6.745e+04
+ theft q 2^55: main only 24.98, 576/272 129.3, 480/255 1.758e+06
+ theft q 2^60: main only 2.558e+04, 576/272 1.128e+05, 480/255 3.25e+08
+
+whole block 1/2 crossings:
+ supply 576/272 N 2^18: optimized 2^50.56, stated 2^48.79
+ supply 576/272 N 2^14: optimized 2^54.13, stated 2^52.59
+ supply 480/255 N 2^18: optimized 2^34.57, stated 2^32.79
+ supply 480/255 N 2^14: optimized 2^38.42, stated 2^36.60
+ theft 576/272 N 2^18: optimized 2^49.14, stated 2^47.40
+ theft 576/272 N 2^14: optimized 2^52.48, stated 2^51.17
+ theft 480/255 N 2^18: optimized 2^33.18, stated 2^31.40
+ theft 480/255 N 2^14: optimized 2^37.02, stated 2^35.19
+ supply main only N 2^18: optimized (no delta) 2^54.63, stated (with delta) 2^54.42
+ supply main only N 2^14: optimized (no delta) 2^56.63, stated (with delta) 2^56.42
+ theft main only N 2^18: optimized (no delta) 2^52.18, stated (with delta) 2^51.97
+ theft main only N 2^14: optimized (no delta) 2^54.18, stated (with delta) 2^53.97
+
+whole ledger, N* = 2^46 views (optimized, no extra delta; N times (E_opt plus kappa')):
+ 1/2 crossings:
+ supply 576/272: optimized 2^23.73, stated 2^21.97
+ theft 576/272: optimized 2^22.44, stated 2^20.67
+ supply main only: optimized (no delta) 2^40.63, stated (with delta) 2^40.42
+ supply with kappa' per view: optimized (no delta) 2^40.53, stated (with delta) 2^40.32
+ theft main only: optimized (no delta) 2^38.18, stated (with delta) 2^37.97
+ theft with kappa' per view: optimized (no delta) 2^38.18, stated (with delta) 2^37.97
+
+whole ledger breakdown at the optimized 576/272 1/2 crossings:
+ supply q 2^23.73: tau0 2^-99.12, C 142, zeta' 2^-52.25; extractor 2^146.23 T, first stage 2^146.23 T, second stage 2^140.67 T
+  per view: additive 5.5111e-15 (main 4.7596e-25), digests 1.5646e-15, names 4.2538e-33; N* times: additive 0.38781, digests 0.1101, names 2.9934e-19, block 5.5979e-12, total 0.49791
+ theft q 2^22.44: tau0 2^-96.50, C 148, zeta' 2^-52.25; extractor 2^147.51 T, first stage 2^147.51 T, second stage 2^141.95 T
+  per view: additive 5.5603e-15 (main 2.3766e-24), digests 1.5342e-15, names 4.1985e-33; N* times: additive 0.39127, digests 0.10796, names 2.9545e-19, block 1.0895e-12, total 0.49923
+
+whole ledger 576/272 at the optimized main-only 1/2 crossings:
+ supply q 2^40.63: tau0 2^-116.12, C 101, zeta' 2^-33.81; per view additive 1.3941e-09 (main 7.1185e-15), digests 1.7923e-10, names 7.0529e-18; N* times: main 0.50092, additive 98098, digests 12612, block 0.074843, total 1.1071e+05
+ theft q 2^38.18: tau0 2^-111.38, C 108, zeta' 2^-35.75; per view additive 5.3205e-10 (main 7.1185e-15), digests 1.627e-10, names 3.6839e-19; N* times: main 0.50092, additive 37439, digests 11449, block 0.0025067, total 48888
