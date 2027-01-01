@@ -3415,3 +3415,4 @@ zero-knowledge/untraceable-steps-barriers	.	prints	tester_toys.out			30	python3 
 ../lean/zero-knowledge/proof-cycle-node-hiding/circuit-files/tools	.	writes	RunCheck.out RunInputs.out RunInputs-planted.out			1700	RUSTFLAGS="-C target-cpu=native" sh run.sh $PWD/../../../../../code/build/circuits
 ../lean/zero-knowledge/proof-cycle-node-hiding/tools	.	try				1	python3 field_constants.py
 quantum-proofs/logged-second-stage-quantum-bound	.	prints	s2_format.out			1	python3 s2_format.py
+quantum-proofs/logged-second-stage-quantum-bound	.	prints	depth_study.out			7	python3 depth_study.py

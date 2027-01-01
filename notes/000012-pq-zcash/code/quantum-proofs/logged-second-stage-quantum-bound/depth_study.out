@@ -1,0 +1,47 @@
+validated at d = 16 against second_stage_opt: opt 0.039996214 vs 0.039996214, stated 0.1350268 vs 0.1350268
+
+stated choices (tau0 = delta/7 Lam^2, zeta = delta/3, zeta' = delta/(3d)), q = 2^60,
+per-leaf total with kappa'; main term is 0.003268 (supply) and 0.09757 (theft) at every d:
+ supply 576/272: 0.1278 0.1286 0.1299 0.1311 0.1332 0.135 0.1571 0.6387
+ supply 480/255: 3.301e+11 5.515e+12 1.002e+14 1.963e+15 2.503e+16 3.893e+16 1.62e+19 1.808e+25
+ theft 576/272: 0.4552 0.5737 0.8106 1.285 1.761 2.237 7.979 124.9
+ theft 480/255: 1.217e+16 1.96e+17 3.443e+18 6.427e+19 8.119e+20 1.237e+21 4.805e+23 6.983e+28
+ columns: d = 1, 2, 4, 8, 12, 16, 64, 1024
+
+stated choices, terms at d = 1 and d = 16 (576/272), and nu:
+ supply: names 0.0007719 at d 1, 0.007342 at d 16; digests 4.167e-18, 4.914e-13; additive 0.1266, 0.08813; nu 12.42, 12.42
+ theft: names 0.2339 at d 1, 2.015 at d 16; digests 1.536e-13, 1.562e-08; additive 0.2209, 0.1824; nu 53.44, 53.44
+
+optimized per-leaf total (with kappa') at q = 2^60, d = 1, 2, 4, 8, 12, 16, 64, 1024:
+ supply 576/272: 0.01766 0.02043 0.02472 0.03112 0.03617 0.04048 0.07331 0.279
+ supply 576/288: 0.004808 0.005059 0.005459 0.006008 0.006474 0.00693 0.01032 0.04355
+ supply 480/255: 33.49 40.66 52.37 71.18 87.09 101.4 217.8 1405
+ theft 576/272: 0.2397 0.2639 0.3006 0.3544 0.3959 0.4308 0.6871 2.182
+ theft 576/288: 0.1043 0.1057 0.1079 0.1113 0.1141 0.1163 0.1345 0.2603
+ theft 480/255: 516.9 609.2 749.8 953.9 1109 1240 2175 7457
+
+optimized breakdown at q = 2^60, 576/272, d = 1, 8, 16:
+ supply d  1: total 0.01766; additive 0.01161, digests 4.362e-06, names 0.005562; C 29, zeta' 2^-15.12; extractor 2^121.78 T, first stage 2^121.78 T, second 2^117.65 T
+ supply d  8: total 0.03112; additive 0.01859, digests 8.222e-05, names 0.01196; C 34, zeta' 2^-16.25; extractor 2^122.46 T, first stage 2^122.46 T, second 2^118.23 T
+ supply d 16: total 0.04048; additive 0.02397, digests 0.0001012, names 0.01592; C 36, zeta' 2^-16.31; extractor 2^122.25 T, first stage 2^122.25 T, second 2^118.01 T
+ theft d  1: total 0.2397; additive 0.1851, digests 5.587e-05, names 0.05412; C 29, zeta' 2^-14.50; extractor 2^123.01 T, first stage 2^123.01 T, second 2^118.90 T
+ theft d  8: total 0.3544; additive 0.2514, digests 0.00012, names 0.1024; C 34, zeta' 2^-14.88; extractor 2^122.65 T, first stage 2^122.65 T, second 2^118.52 T
+ theft d 16: total 0.4308; additive 0.2972, digests 0.0001533, names 0.133; C 36, zeta' 2^-15.00; extractor 2^122.47 T, first stage 2^122.47 T, second 2^118.31 T
+
+optimized 1/2 crossing in q, d = 1, 2, 4, 8, 12, 16, 64:
+ supply 576/272: 2^62.45 2^62.34 2^62.20 2^62.04 2^61.93 2^61.84 2^61.41
+ supply 576/288: 2^63.47 2^63.46 2^63.45 2^63.43 2^63.41 2^63.39 2^63.29
+ supply 480/255: 2^55.06 2^54.52 2^53.87 2^53.19 2^52.88 2^52.46 2^50.97
+ theft 576/272: 2^60.53 2^60.46 2^60.37 2^60.25 2^60.17 2^60.11 2^59.77
+ theft 576/288: 2^61.14 2^61.14 2^61.13 2^61.11 2^61.10 2^61.09 2^61.02
+ theft 480/255: 2^53.53 2^52.99 2^52.35 2^51.68 2^51.38 2^50.96 2^49.49
+
+effect of a tighter depth cap (optimized total at q = 2^60; 1/2 crossing in q):
+ supply 576/272: total 0.03112 (d 8), 0.02472 (d 4), 0.01766 (d 1), against 0.04048 (d 16); crossing 2^62.04, 2^62.20, 2^62.45 against 2^61.84
+ supply 576/288: total 0.006008 (d 8), 0.005459 (d 4), 0.004808 (d 1), against 0.00693 (d 16); crossing 2^63.43, 2^63.45, 2^63.47 against 2^63.39
+ theft 576/272: total 0.3544 (d 8), 0.3006 (d 4), 0.2397 (d 1), against 0.4308 (d 16); crossing 2^60.25, 2^60.37, 2^60.53 against 2^60.11
+ theft 576/288: total 0.1113 (d 8), 0.1079 (d 4), 0.1043 (d 1), against 0.1163 (d 16); crossing 2^61.11, 2^61.13, 2^61.14 against 2^61.09
+
+main term at q = 2^60 and its relative change from d = 1 to d = 16:
+ supply: 0.00326805, relative change d 1 to d 16 = 6.65e-18 (2^-57.1)
+ theft: 0.0975743, relative change d 1 to d 16 = 6.65e-18 (2^-57.1)
