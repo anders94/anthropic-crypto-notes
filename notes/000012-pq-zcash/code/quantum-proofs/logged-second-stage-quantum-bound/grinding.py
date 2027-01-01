@@ -3,8 +3,15 @@
 # The approval proof's round errors and grinding bits are those of the S10 table (second_stage.TYPES).
 # With g = (g1, g2, g3) bits in its three rounds, eps_hat and b come from eps_hat() and tb() over the
 # block's types. The four-slot merge proof's round 7 caps eps_hat at 2^-130.3 and its round 6 caps b at 7.
-# The expected grinding cost is 2^g1 + 2^g2 + 2^g3 oracle calls per approval proof; the time uses the
-# 25.9 ns a call of the grinding benchmark (systems/logged-ledger-theorems-stages/grinding/grind.out).
+# Format change for grinding: round i's 32-bit nonce x_i is the low 32 bits of its digest call number dg
+# (UT(30, g<<36 | (i+1)<<32 | x_i)), stored in the body as 4 bytes per grounded round, as the reference
+# prover (systems/logged-design/chain/approval/approval.h: last, gpre, gfin) already lays out. The stub
+# stays 180 bytes. The validator tests that the low g_i bits of the q a query's answer block 0 are zero
+# and refuses otherwise, as groupCoins does for the group proof, and does not test the nonce bound.
+# The prover takes the least nonce below 2^{g_i+11}; the expected trials are 2^g1 + 2^g2 + 2^g3 and the
+# worst case is 2^{g_i+11} in each grounded round (one trial in an ungrounded one). A trial is one H_dg
+# call (one Keccak-p12 permutation) and one BLAKE2b compression of the query's final block: 363-364 ns
+# in approval_grind/approval_grind.out (digest 135 ns, query block 225 ns).
 import sys
 from math import log2
 from multiprocessing import Pool
@@ -12,7 +19,17 @@ from multiprocessing import Pool
 import second_stage as S
 import second_stage_opt as O
 
-CALL_NS = 25.9
+TRIAL_NS = (363.2, 364.4, 363.6)  # approval_grind.out, one trial of rounds 1, 2 and 3
+
+
+def trials(g):
+    """Expected trials and worst-case trials over the three rounds (nonce 0 in an ungrounded round)."""
+    return sum(2.0 ** x if x else 1 for x in g), sum(2.0 ** (x + 11) if x else 1 for x in g)
+
+
+def trial_time(g, cap):
+    """Time of the expected (cap False) or worst-case (cap True) trials, by round."""
+    return sum((2.0 ** (x + (11 if cap else 0)) if x else 1) * TRIAL_NS[i] for i, x in enumerate(g))
 
 SCENARIOS = (
     ("supply, no approval", None),
@@ -72,6 +89,10 @@ def cross(a):
 
 
 def time_str(ns):
+    if ns >= 1e9:
+        return "%.3g s" % (ns / 1e9)
+    if ns >= 1e6:
+        return "%.3g ms" % (ns / 1e6)
     return "%.3g us" % (ns / 1000.0) if ns >= 1000 else "%.3g ns" % ns
 
 
@@ -80,18 +101,24 @@ if __name__ == "__main__":
 
     print("approval proof grinding: S10 round errors 2^-133.2, 2^-125.4, 2^-125.8 and no grinding in the design")
     print("the four-slot merge proof caps eps_hat at 2^-130.3 (round 7) and b at 7 (round 6)")
-    print("eps_hat and b from eps_hat() and tb() over the block's types; cost 2^g1 + 2^g2 + 2^g3 oracle calls")
-    print("per approval proof, at the benchmark's 25.9 ns a call (grinding/grind.out)")
-    print("\nscenario                     g        eps_hat    b   expected calls   expected time")
+    print("format change: round i's nonce x_i is the low 32 bits of its digest call number dg, 4 bytes in the")
+    print("body per grounded round (the stub stays 180 bytes); the validator tests the low g_i bits of the q a")
+    print("query's answer block 0 are zero (as groupCoins does), and the prover takes the least x_i < 2^{g_i+11}")
+    print("cost: 2^g1 + 2^g2 + 2^g3 trials expected, 2^{g_i+11} a grounded round at the cap; a trial is one H_dg")
+    print("call (Keccak-p12) and one BLAKE2b compression of the query's final block, 363-364 ns in approval_grind.out")
+    print("\nscenario                     g        eps_hat    b   expected trials  time      worst trials  time")
     for name, g in SCENARIOS:
         le, b = PARAMS[name]
         if g is None:
-            print(" %-28s %-8s 2^%-8.1f %2d  %14s   %s" % (name, "-", -le, b, "-", "-"))
+            print(" %-28s %-8s 2^%-8.1f %2d  %14s   %-9s %14s   %s" % (name, "-", -le, b, "-", "-", "-", "-"))
         else:
-            calls = sum(2.0 ** x for x in g)
+            e, w = trials(g)
             print(
-                " %-28s %-8s 2^%-8.1f %2d  %14d   %s"
-                % (name, ",".join(map(str, g)), -le, b, calls, time_str(calls * CALL_NS))
+                " %-28s %-8s 2^%-8.1f %2d  %14d   %-9s %14d   %s"
+                % (
+                    name, ",".join(map(str, g)), -le, b, e, time_str(trial_time(g, False)),
+                    w, time_str(trial_time(g, True)),
+                )
             )
 
     print("\noptimized per-leaf totals at q = 2^60 and 2^62, 576/272 (with kappa'):")

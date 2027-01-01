@@ -1,0 +1,6 @@
+model name	: AMD Ryzen 5 7600 6-Core Processor
+round 1: 64 searches at 16 bits, mean nonce 2^15.42, 363.2 ns a trial
+round 2: 64 searches at 16 bits, mean nonce 2^12.35, 364.4 ns a trial
+round 3: 64 searches at 16 bits, mean nonce 2^16.42, 363.6 ns a trial
+7 bits in all three rounds: expected 384 trials, 140 us; worst case 3 * 2^18 trials, 286 ms
+split of a round-1 trial: digest H_dg 134.8 ns, query block 0 225.1 ns
