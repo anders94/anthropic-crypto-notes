@@ -1,0 +1,62 @@
+S2' merge-proof formats against the reference chain (merge.h MergeType, node_slot.h NT::bio)
+
+messages (bytes) and Check calls; room is the 64G table of the proof's own slot type:
+ kind        G   round3  round4  round6    body   Check   room  fits
+ four-slot old 31    21248   42896     320  231888    1965   1984  yes
+ four-slot old 35    21248   48336     320  245520    2069   2240  yes
+ four-slot old 36    21248   49696     320  248928    2111   2304  yes
+ four-slot S2' 31    28352   50432     272  246480    2072   1984  no
+ four-slot S2' 35    28352   56832     272  261072    2183   2240  yes
+ four-slot S2' 36    28352   58432     272  264720    2227   2304  yes
+ one-slot old 31     6080   10096       0  108912    1001   1984  yes
+ one-slot old 35     6080   11376       0  113136    1033   2240  yes
+ one-slot old 36     6080   11696       0  114192    1036   2304  yes
+ one-slot S2' 31     7088   10096       0  109920    1009   1984  yes
+ one-slot S2' 35     7088   11376       0  114144    1041   2240  yes
+ one-slot S2' 36     7088   11696       0  115200    1044   2304  yes
+
+body growth with four slots (bytes):
+ G 31: round 3 +444, round 4 +471, round 6 -3; total +912 elements, +14592 bytes; body 231888 -> 246480
+ G 35: round 3 +444, round 4 +531, round 6 -3; total +972 elements, +15552 bytes; body 245520 -> 261072
+ G 36: round 3 +444, round 4 +546, round 6 -3; total +987 elements, +15792 bytes; body 248928 -> 264720
+ one slot, G 31: round 3 +63 elements; body 108912 -> 109920 (+1008 bytes)
+ one slot, G 35: round 3 +63 elements; body 113136 -> 114144 (+1008 bytes)
+
+Check calls against the room:
+ four-slot S2', G 31: 2072 calls, room 1984, does not fit
+ four-slot S2', G 32: 2116 calls, room 2048, does not fit
+ four-slot S2', G 33: 2128 calls, room 2112, does not fit
+ four-slot S2', G 34: 2172 calls, room 2176, fits
+ four-slot S2', G 35: 2183 calls, room 2240, fits
+ four-slot S2', G 36: 2227 calls, room 2304, fits
+ one-slot S2', G 31: 1009 calls, room 1984; G 35: 1041 calls, room 2240
+ group proofs (slots/run.out): K 128 group 1202, with approval 1553; K 256 1413, 1764;
+ K 512 1876, 2227; all fit 64 x 35 = 2240
+ so the four-slot merge proof must use the j = 35 tables at every capacity
+
+test equations and symbols:
+ test equations: four-slot old 54 -> S2' 63 (+9: the 4 single right-chain tests become 4 + 4 + 4 per slot and 1 single);
+ one-slot 29 -> 29
+ four-slot G 35: tested symbols 256; free symbols 124808 -> 132584 (+7776)
+ one-slot G 31: tested symbols 192; free symbols 55992 -> 56496 (+504)
+ one-slot G 35: tested symbols 192; free symbols 58104 -> 58608 (+504)
+
+log and query bytes:
+ log entry mean bytes per node: four-slot 30.08, S2' 78.08 (+48); one-slot 28.44, unchanged
+ the 20-byte base holds ty/reg 1, mk 1, the evaluation omb 16 and the root placement; omb becomes 4 x 16 = 64 with four slots
+ round-3 query: y 16 bytes -> 64 bytes with four slots (+48); 16 unchanged with one slot
+ block proof's merge item: om 16 -> 64 bytes (+48), and the round-2 digest input grows by 48
+ the shared digest block (513 bytes per batch) and the nonce bits are unchanged
+
+challenge cell (A a 64 x 13j matrix shared by all slots, plus lambda 768 elements, 16 bytes each):
+ j 31: A 64 x 403 = 25792 + 768 = 26560 elements, 424960 bytes, 2^21.70 bits; sponge 3124 perms, 2^11.61
+ j 35: A 64 x 455 = 29120 + 768 = 29888 elements, 478208 bytes, 2^21.87 bits; sponge 3516 perms, 2^11.78
+ j 36: A 64 x 468 = 29952 + 768 = 30720 elements, 491520 bytes, 2^21.91 bits; sponge 3614 perms, 2^11.82
+ old cell at j = 36: a has 64 + 4 x 468 = 1936 elements (532 with one slot), and the old lambda estimate is 1584,
+ giving 3520 elements, 2^18.78 bits with four slots and 2116, 2^18.05 with one
+
+verifier extra multiplications and honest prover work (second_stage.py):
+ j 35, 4 slots: A and W* 30824, right 9902, left 12668, S hat 244; total 53638 = 2^15.71; prover 14182720 per slot = 2^23.76, four slots 2^25.76
+ j 35, 1 slot: A and W* 30824, right 3698, left 3167, S hat 244; total 37933 = 2^15.21; prover 14182720 per slot = 2^23.76, four slots 2^23.76
+ j 36, 4 slots: A and W* 31656, right 9942, left 12748, S hat 244; total 54590 = 2^15.74; prover 14883000 per slot = 2^23.83, four slots 2^25.83
+ j 36, 1 slot: A and W* 31656, right 3708, left 3187, S hat 244; total 38795 = 2^15.24; prover 14883000 per slot = 2^23.83, four slots 2^23.83
