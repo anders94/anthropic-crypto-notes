@@ -150,10 +150,13 @@ def show(name, x):
     )
 
 
+LAM = 768  # the design's round-2 weight block less a1: 64 wa + 64 wb + 64 uz + 128 UF + 64 lq + 320 s + 64 lf
+
+
 def sizes(j, slots):
-    """The challenge cell: A is a k1 x k2 matrix, shared by all slots, and lambda has 1,584 elements."""
+    """The challenge cell: A is a k1 x k2 matrix, shared by all slots, and lambda has LAM = 768 elements."""
     k, k1, k2 = 1640, 64, 13 * j
-    elems = k1 * k2 + 1584
+    elems = k1 * k2 + LAM
     return dict(j=j, slots=slots, k2=k2, Pi2=4 * j + 3, Pip=j, elems=elems, bytes=16 * elems, bits=128 * elems)
 
 
@@ -273,9 +276,14 @@ if __name__ == "__main__":
     for j in (36, 35, 31):
         s = sizes(j, 4)
         print(
-            " j %d: k2 %d, |Pi2| %d, |Pi'| %d; A %d + lambda 1,584 = %d elements, %d bytes, 2^%.2f bits"
-            % (j, s["k2"], s["Pi2"], s["Pip"], 64 * s["k2"], s["elems"], s["bytes"], log2(s["bits"]))
+            " j %d: k2 %d, |Pi2| %d, |Pi'| %d; A %d + lambda %d = %d elements, %d bytes, 2^%.2f bits"
+            % (j, s["k2"], s["Pi2"], s["Pip"], 64 * s["k2"], LAM, s["elems"], s["bytes"], log2(s["bits"]))
         )
+    print(" lambda is the design's Weights block less a1 (wa 64, wb 64, uz 64, UF 128, lq 64, s 320, lf 64);")
+    print(" the design's round-2 answer also has a1 64 and (G+3)/4 x 64 per slot for A2:")
+    for j, G in ((36, 36), (35, 35), (31, 31)):
+        print("  j %d, G %d: weights 832 + 4 x %d x 64 = %d elements with four slots, %d with one"
+              % (j, G, (G + 3) // 4, 832 + 4 * ((G + 3) // 4) * 64, 832 + ((G + 3) // 4) * 64))
 
     print("\nverifier work in field multiplications (four-slot j 36, one-slot j 36):")
     for slots in (4, 1):

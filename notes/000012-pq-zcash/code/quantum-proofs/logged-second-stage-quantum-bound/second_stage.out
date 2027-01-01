@@ -65,15 +65,20 @@ whole ledger: min(N*, T) views (N* 2^46; T bounds the items in the output), per-
  theft: main only 1/2 at 2^40.65; with kappa' per view 1/2 at 2^40.65; 576/272 1/2 at 2^33.00
 
 challenge cell: A is a k1 x k2 matrix shared by all slots, plus lambda; k1 64, k2 13j, 16 bytes per element:
- j 36: k2 468, |Pi2| 147, |Pi'| 36; A 29952 + lambda 1,584 = 31536 elements, 504576 bytes, 2^21.94 bits
- j 35: k2 455, |Pi2| 143, |Pi'| 35; A 29120 + lambda 1,584 = 30704 elements, 491264 bytes, 2^21.91 bits
- j 31: k2 403, |Pi2| 127, |Pi'| 31; A 25792 + lambda 1,584 = 27376 elements, 438016 bytes, 2^21.74 bits
+ j 36: k2 468, |Pi2| 147, |Pi'| 36; A 29952 + lambda 768 = 30720 elements, 491520 bytes, 2^21.91 bits
+ j 35: k2 455, |Pi2| 143, |Pi'| 35; A 29120 + lambda 768 = 29888 elements, 478208 bytes, 2^21.87 bits
+ j 31: k2 403, |Pi2| 127, |Pi'| 31; A 25792 + lambda 768 = 26560 elements, 424960 bytes, 2^21.70 bits
+ lambda is the design's Weights block less a1 (wa 64, wb 64, uz 64, UF 128, lq 64, s 320, lf 64);
+ the design's round-2 answer also has a1 64 and (G+3)/4 x 64 per slot for A2:
+  j 36, G 36: weights 832 + 4 x 9 x 64 = 3136 elements with four slots, 1408 with one
+  j 35, G 35: weights 832 + 4 x 9 x 64 = 3136 elements with four slots, 1408 with one
+  j 31, G 31: weights 832 + 4 x 8 x 64 = 2880 elements with four slots, 1344 with one
 
 verifier work in field multiplications (four-slot j 36, one-slot j 36):
  4 slots: A and W^* 31656, right chain 9942, left chain 12748, S hat 244; total 54590 = 2^15.74
  1 slot: A and W^* 31656, right chain 3708, left chain 3187, S hat 244; total 38795 = 2^15.24
- sponge on the challenge cell: 3710 permutations, 2^11.86; Check 1,965 calls 2^10.94
- AND gates: 2^14.0 per GF(2^128) product, 2^15.2 per Keccak permutation; cell 2^27.09, Check 2^26.17
- merge proofs in a run of T steps: T/2^15.7 by the verifier's multiplications, T/2^25.8 by the honest prover's extra work, T/2^11.9 by the sponge; 44.3, 34.2, 48.1 at T 2^60; 48.3, 38.2, 52.1 at T 2^64
+ sponge on the challenge cell: 3614 permutations, 2^11.82; Check 1,965 calls 2^10.94
+ AND gates: 2^14.0 per GF(2^128) product, 2^15.2 per Keccak permutation; cell 2^27.05, Check 2^26.17
+ merge proofs in a run of T steps: T/2^15.7 by the verifier's multiplications, T/2^25.8 by the honest prover's extra work, T/2^11.8 by the sponge; 44.3, 34.2, 48.2 at T 2^60; 48.3, 38.2, 52.2 at T 2^64
  honest prover, 4 slots: one slot 2^23.83 multiplications, all slots 2^25.83
  honest prover, 1 slot: one slot 2^23.83 multiplications, all slots 2^23.83
