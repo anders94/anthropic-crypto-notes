@@ -1,0 +1,90 @@
+stated choices for Theorem 2: tau0 = delta/7 Lam^2, zeta = delta/(d+2)^2,
+(3/4)^C <= delta/(4 (d+2)^2), delta = 2^-3; additive slack is
+(main + (d+2)^2/2 (eta + zeta) - 1.03 Lam^2 eps_hat) / delta, which is below 1:
+ supply q 2^60 576/272: total 0.309251, nu 179.2, alpha 1.1777, additive slack 0.8919 delta; extractor 2^124.63 T, first stage 2^124.63 T, second 2^115.70 T
+ supply q 2^64 576/272: total 4.60093e+10, nu 6341.1, alpha 46.4861, additive slack 0.8919 delta; extractor 2^133.63 T, first stage 2^133.63 T, second 2^124.83 T
+ theft q 2^60 576/272: total 2618.93, nu 876.5, alpha 6.3050, additive slack 0.8919 delta; extractor 2^129.61 T, first stage 2^129.61 T, second 2^120.95 T
+ theft q 2^64 576/272: total 7.24922e+17, nu 184854.2, alpha 1359.0820, additive slack 0.8919 delta; extractor 2^141.61 T, first stage 2^141.61 T, second 2^132.66 T
+
+stated whole-chain total (with kappa') at q = 2^60, 2^62, 2^64:
+ supply 480/255: 6.616e+27 2.184e+32 3.645e+39
+ supply 576/272: 0.3093 2842 4.601e+10
+ supply 576/288: 0.1988 2757 4.601e+10
+ supply 600/288: 0.1152 0.1731 2747
+ theft 480/255: 2.048e+32 3.424e+39 5.743e+46
+ theft 576/272: 2619 4.322e+10 7.249e+17
+ theft 576/288: 2586 4.322e+10 7.249e+17
+ theft 600/288: 0.2102 2579 4.321e+10
+
+stated whole-chain 1/2 and 1 crossings:
+ supply 480/255: 1/2 at 2^44.87, 1 at 2^45.07
+ supply 576/272: 1/2 at 2^60.19, 1 at 2^60.42
+ supply 576/288: 1/2 at 2^60.37, 1 at 2^60.57
+ supply 600/288: 1/2 at 2^62.77, 1 at 2^62.97
+ theft 480/255: 1/2 at 2^43.38, 1 at 2^43.58
+ theft 576/272: 1/2 at 2^58.64, 1 at 2^58.87
+ theft 576/288: 1/2 at 2^58.87, 1 at 2^58.92
+ theft 600/288: 1/2 at 2^60.87, 1 at 2^60.95
+
+optimized whole-chain total (with kappa'):
+ supply 480/255: 121010 3.36363e+06 9.3678e+07
+ supply 576/272: 0.204205 2.19481 31.2881
+ supply 576/288: 0.125248 0.605335 3.81904
+ supply 600/288: 0.0147931 0.127555 1.45121
+ theft 480/255: 2.02338e+06 5.63708e+07 1.57e+09
+ theft 576/272: 1.31583 18.9088 296.163
+ theft 576/288: 0.53592 4.09231 38.8346
+ theft 600/288: 0.158544 1.98129 29.6792
+
+optimized breakdown at q = 2^60 (additive is main + (d+2)^2/2 (eta + zeta)):
+ supply 576/272: total 0.204205; tau0 2^-126.88, C 39, zeta 2^-11.25; nu 167.7, alpha 1.0931, J 68; additive 0.14216 (main 0.073469, zeta 0.06652, eta 0.002172), digests 0.0041473, names 0.057412; extractor 2^123.19 T, first stage 2^123.19 T, second 2^115.07 T
+ supply 576/288: total 0.125248; tau0 2^-128.25, C 42, zeta 2^-11.06; nu 187.8, alpha 1.2415, J 67; additive 0.107 (main 0.030334, zeta 0.07575, eta 0.0009164), digests 0.017758, names 2.6144e-06; extractor 2^123.89 T, first stage 2^123.89 T, second 2^115.75 T
+ supply 600/288: total 0.0147931; tau0 2^-130.69, C 53, zeta 2^-15.00; nu 332.9, alpha 2.3081, J 79; additive 0.013247 (main 0.0082646, zeta 0.004944, eta 3.87e-05), digests 0.0010303, names 2.7405e-05; extractor 2^130.45 T, first stage 2^130.45 T, second 2^122.06 T
+ supply 480/255: total 121010; tau0 2^-106.88, C 1, zeta 2^0.00; nu 155.0, alpha 1.0000, J 33; additive 73895 (main 73612, zeta 162, eta 121.5), digests 47115, names 0.0032629; extractor 2^99.34 T, first stage 2^99.34 T, second 2^91.86 T
+ theft 576/272: total 1.31583; tau0 2^-123.62, C 39, zeta 2^-11.06; nu 194.7, alpha 1.2922, J 67; additive 0.84337 (main 0.76545, zeta 0.07575, eta 0.002172), digests 0.062257, names 0.40972; extractor 2^124.50 T, first stage 2^124.50 T, second 2^116.41 T
+ theft 576/288: total 0.53592; tau0 2^-125.75, C 46, zeta 2^-9.44; nu 328.3, alpha 2.2746, J 62; additive 0.48461 (main 0.25068, zeta 0.2336, eta 0.00029), digests 0.050773, names 4.6348e-05; extractor 2^124.43 T, first stage 2^124.43 T, second 2^116.46 T
+ theft 600/288: total 0.158544; tau0 2^-128.12, C 57, zeta 2^-12.50; nu 1054.2, alpha 7.6116, J 72; additive 0.15507 (main 0.12709, zeta 0.02797, eta 1.225e-05), digests 0.0022057, names 0.00078073; extractor 2^130.86 T, first stage 2^130.86 T, second 2^122.62 T
+ theft 480/255: total 2.02338e+06; tau0 2^-102.81, C 1, zeta 2^0.00; nu 155.0, alpha 1.0000, J 33; additive 1.2302e+06 (main 1.2299e+06, zeta 162, eta 121.5), digests 7.9316e+05, names 0.021432; extractor 2^100.70 T, first stage 2^100.70 T, second 2^93.22 T
+
+optimized whole-chain 1/2 and 1 crossings:
+ supply 480/255: 1/2 at 2^46.18, 1 at 2^47.18
+ supply 576/272: 1/2 at 2^60.82, 1 at 2^61.37
+ supply 576/288: 1/2 at 2^61.72, 1 at 2^62.57
+ supply 600/288: 1/2 at 2^63.14, 1 at 2^63.71
+ theft 480/255: 1/2 at 2^44.71, 1 at 2^45.71
+ theft 576/272: 1/2 at 2^59.24, 1 at 2^59.79
+ theft 576/288: 1/2 at 2^59.92, 1 at 2^60.61
+ theft 600/288: 1/2 at 2^60.93, 1 at 2^61.47
+
+comparison with the per-leaf optimized bound at q = 2^60 (with kappa'):
+ supply 480/255: per-leaf 101.419, whole chain 121010, ratio 1.19e+03
+ supply 576/272: per-leaf 0.0404845, whole chain 0.204205, ratio 5.04
+ supply 576/288: per-leaf 0.00692979, whole chain 0.125248, ratio 18.1
+ supply 600/288: per-leaf 0.00444241, whole chain 0.0147931, ratio 3.33
+ theft 480/255: per-leaf 1239.91, whole chain 2.02338e+06, ratio 1.63e+03
+ theft 576/272: per-leaf 0.430801, whole chain 1.31583, ratio 3.05
+ theft 576/288: per-leaf 0.116298, whole chain 0.53592, ratio 4.61
+ theft 600/288: per-leaf 0.104668, whole chain 0.158544, ratio 1.51
+
+widths for an optimized whole-chain total of 0.20 at q = 2^60:
+ supply q 2^60, names 272: digests 576.1
+ supply q 2^60, names 288: digests 571.9
+ theft q 2^60, names 272: none
+ theft q 2^60, names 288: digests 592.9
+
+main terms at q = 2^60 and 2^64:
+ supply: q 2^60 0.003268, q 2^64 0.83662
+ theft: q 2^60 0.097574, q 2^64 24.979
+
+way down in the forest (the remark after Theorem 2: the way down is part of each site):
+ ways down from the top 4^15 * 2 = 2^31.0; test sites at the top 4 * 2^31 = 2^33.0; read sites 32 * 2^29 = 2^34.0
+ eps hat 2^-99.3 (round 7 of the top four-slot merge, for both supply and theft); least test-site threshold 2^-24 tau0; read-site threshold 2^-14 tau0
+ q 2^60 480/255: total 4.564e+10; tau0 2^-88.38, C 1, zeta 2^0.00; main 2.7297e+10, zeta 162, eta 121.5, digests 1.834e+10, names 17.4; extractor 2^105.53 T, first stage 2^105.53 T, second 2^98.06 T
+ q 2^60 576/272: total 7.08536e+06; tau0 2^-107.62, C 1, zeta 2^-3.06; main 7.0618e+06, zeta 19.39, eta 121.5, digests 3.698, names 2.337e+04; extractor 2^126.68 T, first stage 2^126.68 T, second 2^119.38 T
+ q 2^60 576/288: total 7.02133e+06; tau0 2^-112.19, C 1, zeta 2^0.00; main 7.0199e+06, zeta 162, eta 121.5, digests 919.1, names 198.4; extractor 2^129.44 T, first stage 2^129.44 T, second 2^122.63 T
+ q 2^60 600/288: total 7.01986e+06; tau0 2^-112.88, C 5, zeta 2^-2.88; main 7.0192e+06, zeta 22.08, eta 38.44, digests 1.804, names 569.8; extractor 2^134.33 T, first stage 2^134.33 T, second 2^127.09 T
+ optimized way-down 1/2 crossings:
+ 480/255: 1/2 at 2^38.57
+ 576/272: 1/2 at 2^48.06
+ 576/288: 1/2 at 2^48.06
+ 600/288: 1/2 at 2^48.12

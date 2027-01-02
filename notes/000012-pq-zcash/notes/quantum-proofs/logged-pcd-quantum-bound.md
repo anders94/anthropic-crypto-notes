@@ -58,7 +58,7 @@ The challenge $a$ is as long as the word, and a node's commitment must decode to
 
 Section 10 [evaluates the bound](../../code/quantum-proofs/logged-pcd-quantum-bound/bound_digits.py) for that instance. For $q=2^{60}$ and $\hat{\varepsilon}=2^{-127}$, the main term is 0.032. With $\delta=1/8$, the extractor takes time $2^{117.5}T$ at depth 1, and $2^{117.9}T$ at depth 1,024. The reductions are slower still, and the hash has to withstand them. At depth 64 and $T=q$, with a random function as a yardstick for the hash, our bound is vacuous for digests shorter than 570 bits. With a sponge on a random permutation as the yardstick, digests and capacity of 576 bits, and names of 272 bits from a random function, it is 0.20. The bound for a whole chain (Theorem 2) is vacuous for digests shorter than 628 bits.
 
-Against classical attackers, [a different node](../recursion/merging-cutting-proofs.md) also gives extraction at any depth. [A later page](logged-second-stage-quantum-bound.md) modifies that node to meet (N) and applies Theorem 1 to the logged design's second stage, for one named leaf.
+Against classical attackers, [a different node](../recursion/merging-cutting-proofs.md) also gives extraction at any depth. [A later page](logged-second-stage-quantum-bound.md) modifies that node to meet (N) and applies Theorem 1 to the logged design's second stage, for one named leaf. It also evaluates Theorem 2 for a chain of the forest's proofs; the step-down hypothesis fails in the forest, where the way down is not a function of the item, so the whole-chain bound is vacuous there.
 
 ## 2. Model
 
