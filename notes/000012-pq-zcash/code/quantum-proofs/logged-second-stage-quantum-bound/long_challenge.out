@@ -1,0 +1,44 @@
+The long challenge and the sponge indifferentiability bound
+Theorem 1 of sponge-quantum-indifferentiability.md: delta(s) = 22 s^{3/2} 2^{-c/2} + 9 s^{3/2} N^{-1/2}
+TurboSHAKE256: rate 136 bytes, capacity 512 bits, N = 2^1600; s counts primitive queries, 2k-1 per construction query of length k
+
+The challenge cell (A of 64 x 13j elements plus lambda's 768, 16 bytes each):
+ j=31: 424960 bytes = 2^21.70 bits; 3124 full blocks of 136 bytes, 3125 output blocks (2^11.61)
+       one answer is a construction query of k=3125 blocks (1 input block), cost 2k-1=6249 = 2^12.61;
+       with 5 input blocks, k=3129, cost 6257 = 2^12.61
+ j=35: 478208 bytes = 2^21.87 bits; 3516 full blocks of 136 bytes, 3517 output blocks (2^11.78)
+       one answer is a construction query of k=3517 blocks (1 input block), cost 2k-1=7033 = 2^12.78;
+       with 5 input blocks, k=3521, cost 7041 = 2^12.78
+ j=36: 491520 bytes = 2^21.91 bits; 3614 full blocks of 136 bytes, 3615 output blocks (2^11.82)
+       one answer is a construction query of k=3615 blocks (1 input block), cost 2k-1=7229 = 2^12.82;
+       with 5 input blocks, k=3619, cost 7237 = 2^12.82
+
+At the design's 136-byte rate the answer is about 3,516 full blocks at j=35 (3,614 at j=36), the note's sponge cost
+
+Theorem 1's bound at capacity 512:
+ void (first term = 1) at s = 2^167.69; the N term is negligible at these sizes
+  s = 2^60.00    delta = 2^-161.54
+  s = 2^64.00    delta = 2^-155.54
+  s = 2^78.00    delta = 2^-134.54
+  s = 2^130.00   delta = 2^-56.54
+  s = 2^150.00   delta = 2^-26.54
+  s = 2^167.69   delta = 2^-0.01
+  s = 2^168.80   delta = 2^1.66
+  s = 2^173.20   delta = 2^8.26
+  s = 2^182.30   delta = 2^21.91
+
+Capacity needed for delta <= 2^-3 (and for delta < 1):
+  s = 2^78.00    c >= 248.9 bits (delta <= 2^-3), 242.9 bits (delta < 1)
+  s = 2^168.80   c >= 521.3 bits (delta <= 2^-3), 515.3 bits (delta < 1)
+  s = 2^173.20   c >= 534.5 bits (delta <= 2^-3), 528.5 bits (delta < 1)
+  s = 2^182.30   c >= 561.8 bits (delta <= 2^-3), 555.8 bits (delta < 1)
+
+A run of T steps reading the challenge cell at the time-model limit T/2^11.78 times:
+  T = 2^60: 2^48.22 answers, each k=3,517 blocks, 2k-1=7,033 primitive queries, total 2^61.00
+  T = 2^64: 2^52.22 answers, each k=3,517 blocks, 2k-1=7,033 primitive queries, total 2^65.00
+The attacker's q = 2^60 answers at the challenge point cost 2^72.78 primitive queries; with the extractor's C = 36 runs, 2^77.95
+
+The design's G is a chain of one-block BLAKE2b-512 calls, whose compression function is built from a block cipher;
+Theorem 25 covers a chain only with each call a random function and says nothing about the block cipher.
+The reduction's first hash stage at q=2^60, 576/272 supply is 2^182.3 calls (2^173.2 at the stated choices), above the void threshold 2^167.69.
+Theorem 1 composes only with single-stage games; the extraction rewinds the attacker and reads the challenge cell in superposition.

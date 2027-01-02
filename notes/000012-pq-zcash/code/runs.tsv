@@ -3417,3 +3417,4 @@ zero-knowledge/untraceable-steps-barriers	.	prints	tester_toys.out			30	python3 
 quantum-proofs/logged-second-stage-quantum-bound	.	prints	s2_format.out			1	python3 s2_format.py
 quantum-proofs/logged-second-stage-quantum-bound	.	prints	depth_study.out			7	python3 depth_study.py
 quantum-proofs/logged-second-stage-quantum-bound	.	prints	whole_chain.out			7	python3 whole_chain.py
+quantum-proofs/logged-second-stage-quantum-bound	.	prints	long_challenge.out			1	python3 long_challenge.py
