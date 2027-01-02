@@ -1,0 +1,47 @@
+Honest work at the optimized 1/2 crossings (T = 2^q steps)
+A four-slot merge proof's honest prover does 2^25.83 extra field multiplications; a run allows 2^(q - 25.83) merge proofs
+A block: at most 2^14 - 1 merges, cost 2^39.83; a full chain: at most 2^44 merges, cost 2^69.83
+
+crossing                     case        q   merges   one  block  chain
+per-leaf 480/255             supply  52.46    26.63   yes    yes     no
+per-leaf 480/255             theft   50.96    25.13   yes    yes     no
+per-leaf 576/272             supply  61.84    36.01   yes    yes     no
+per-leaf 576/272             theft   60.11    34.28   yes    yes     no
+per-leaf 576/288             supply  63.39    37.56   yes    yes     no
+per-leaf 576/288             theft   61.09    35.26   yes    yes     no
+per-leaf 600/288             supply  63.43    37.60   yes    yes     no
+per-leaf 600/288             theft   61.13    35.30   yes    yes     no
+whole block N 2^18 480/255   supply  34.57     8.74   yes     no     no
+whole block N 2^18 480/255   theft   33.18     7.35   yes     no     no
+whole block N 2^14 480/255   supply  38.42    12.59   yes     no     no
+whole block N 2^14 480/255   theft   37.02    11.19   yes     no     no
+whole block N 2^18 576/272   supply  50.56    24.73   yes    yes     no
+whole block N 2^18 576/272   theft   49.14    23.31   yes    yes     no
+whole block N 2^14 576/272   supply  54.13    28.30   yes    yes     no
+whole block N 2^14 576/272   theft   52.48    26.65   yes    yes     no
+whole chain 480/255          supply  46.18    20.35   yes    yes     no
+whole chain 480/255          theft   44.71    18.88   yes    yes     no
+whole chain 576/272          supply  60.82    34.99   yes    yes     no
+whole chain 576/272          theft   59.24    33.41   yes    yes     no
+whole chain 576/288          supply  61.72    35.89   yes    yes     no
+whole chain 576/288          theft   59.92    34.09   yes    yes     no
+whole chain 600/288          supply  63.14    37.31   yes    yes     no
+whole chain 600/288          theft   60.93    35.10   yes    yes     no
+way down 480/255             both    38.57    12.74   yes     no     no
+way down 576/272             both    48.06    22.23   yes    yes     no
+way down 576/288             both    48.06    22.23   yes    yes     no
+way down 600/288             both    48.12    22.29   yes    yes     no
+whole ledger 576/272         supply  34.60     8.77   yes     no     no
+whole ledger 576/272         theft   33.92     8.09   yes     no     no
+whole ledger main only       supply  42.42    16.59   yes    yes     no
+whole ledger main only       theft   40.79    14.96   yes    yes     no
+
+one merge              fit at 32 of 32 crossings
+a block's merges       fit at 25 of 32 crossings
+a full chain's merges  fit at  0 of 32 crossings
+
+Per-leaf crossings all fit one merge; the 480/255 per-leaf crossings (2^52.46, 2^50.96) fit a block's merges.
+Whole-block 480/255 crossings (2^34.57, 2^38.42, 2^33.18, 2^37.02) do not fit a block's merges.
+Whole-chain crossings (2^44.71 to 2^63.14) fit a block's merges but none fits a full chain's.
+Way down: 480/255 at 2^38.57 fits 12.74 merges, less than a block's; the others at 2^48.06 fit a block's, not a chain's.
+Whole ledger 576/272 at 2^34.60 and 2^33.92 fit 8.77 and 8.09 merges, less than a block's; the main-only ones fit a block's, not a chain's.

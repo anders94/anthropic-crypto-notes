@@ -3418,3 +3418,4 @@ quantum-proofs/logged-second-stage-quantum-bound	.	prints	s2_format.out			1	pyth
 quantum-proofs/logged-second-stage-quantum-bound	.	prints	depth_study.out			7	python3 depth_study.py
 quantum-proofs/logged-second-stage-quantum-bound	.	prints	whole_chain.out			7	python3 whole_chain.py
 quantum-proofs/logged-second-stage-quantum-bound	.	prints	long_challenge.out			1	python3 long_challenge.py
+quantum-proofs/logged-second-stage-quantum-bound	.	prints	honest_work.out			1	python3 honest_work.py
